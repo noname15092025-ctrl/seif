@@ -6,7 +6,7 @@ name: Android APK
 on:
   push:
     branches: [main]
-    paths-ignore: ["**.md", "sync-worker*.js", "tests.html"]
+    paths-ignore: ["**.md", "sync-worker*.js", "tests.html", "desktop/**", ".github/workflows/desktop.yml"]
   workflow_dispatch:
 
 permissions:

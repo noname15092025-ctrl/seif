@@ -1903,6 +1903,8 @@ function nativeStatusBar() {
   if (android) { sb.setOverlaysWebView({ overlay: false }).catch(() => {}); sb.setBackgroundColor({ color: theme === "dark" ? "#121212" : "#F2F1EC" }).catch(() => {}); }
 }
 const NATIVE = isNative();
+// приложение для компьютера (Electron, папка desktop/): как и мобильное — сразу экран входа, без стартовой страницы
+const DESKTOP_APP = /Electron\//.test(navigator.userAgent);
 const IS_ANDROID = (() => { try { return NATIVE && window.Capacitor.getPlatform() === "android"; } catch { return false; } })();
 // Название места хранения ключа для текстов: iPhone Keychain или Android Keystore
 const DEVICE_STORE = () => IS_ANDROID ? T("защищённом хранилище телефона (Android Keystore)", "the phone's secure Android Keystore") : T("защищённом хранилище iPhone (Keychain)", "the iPhone Keychain");
@@ -2017,5 +2019,5 @@ if ($("set-bio")) $("set-bio").onchange = async e => {
 };
 nativeStatusBar();
 
-initWords().then(async () => { applyLang(); clearForm(); updGenUi(); if (!(await tryResume())) { if (NATIVE && store.all().length) gotoUnlock(); else home(); } })
+initWords().then(async () => { applyLang(); clearForm(); updGenUi(); if (!(await tryResume())) { if ((NATIVE || DESKTOP_APP) && store.all().length) gotoUnlock(); else home(); } })
   .catch(err => { $("loading-msg").textContent = "Ошибка: " + err.message + ". Обновите страницу."; });

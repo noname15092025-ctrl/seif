@@ -12,3 +12,15 @@ ios/App/build/
 *.apk
 *.p12
 *.jks
+
+# приложение для компьютера (собирается в GitHub Actions)
+/desktop/www/
+/desktop/dist/
+/desktop/node_modules/
+/desktop/icon.png
+
+# приложение для компьютера (собирается в GitHub Actions)
+/desktop/www/
+/desktop/dist/
+/desktop/node_modules/
+/desktop/icon.png

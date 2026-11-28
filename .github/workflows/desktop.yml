@@ -1,0 +1,85 @@
+# Сборка SHUT для компьютера: Windows (установщик и переносная версия) и macOS (DMG для Intel и Apple Silicon).
+# Запускается при каждом пуше в main и вручную (Actions → Desktop → Run workflow).
+# Готовые файлы: Releases → «SHUT для компьютера» (тег desktop-latest).
+name: Desktop
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "sync-worker*.js", "tests.html", "native/**", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: desktop
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+          - os: macos-latest
+            target: mac
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Файлы сайта → desktop/www
+        shell: bash
+        run: |
+          node scripts/build-www.mjs
+          rm -rf desktop/www
+          cp -R www desktop/www
+          cp icon-512.png desktop/icon.png
+
+      - name: Сборка
+        shell: bash
+        working-directory: desktop
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm install --no-audit --no-fund
+          npm run dist:${{ matrix.target }}
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHUT-${{ matrix.target }}
+          path: |
+            desktop/dist/SHUT-Setup.exe
+            desktop/dist/SHUT-Portable.exe
+            desktop/dist/SHUT-mac.dmg
+          if-no-files-found: ignore
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Выложить в Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          ls -la out
+          NOTES="Сборка ${{ github.run_number }} от $(date -u +'%Y-%m-%d %H:%M') UTC.
+          Windows: SHUT-Setup.exe — установщик, SHUT-Portable.exe — без установки.
+          macOS: SHUT-mac.dmg (Intel и Apple Silicon). Первый запуск: правый клик по SHUT → «Открыть»."
+          if gh release view desktop-latest >/dev/null 2>&1; then
+            gh release upload desktop-latest out/* --clobber
+            gh release edit desktop-latest --notes "$NOTES"
+          else
+            gh release create desktop-latest out/* --title "SHUT для компьютера" --notes "$NOTES" --latest=false
+          fi
