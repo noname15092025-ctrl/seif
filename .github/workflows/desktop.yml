@@ -40,7 +40,7 @@ jobs:
           node scripts/build-www.mjs
           rm -rf desktop/www
           cp -R www desktop/www
-          cp icon-512.png desktop/icon.png
+          cp assets/icon-only.png desktop/icon.png
 
       - name: Сборка
         shell: bash

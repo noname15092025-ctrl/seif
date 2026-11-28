@@ -33,7 +33,7 @@ https://github.com/noname15092025-ctrl/seif/releases/tag/desktop-latest
 Нужен Node.js (LTS).
 ```bash
 node scripts/build-www.mjs
-cp -R www desktop/www && cp icon-512.png desktop/icon.png
+cp -R www desktop/www && cp assets/icon-only.png desktop/icon.png
 cd desktop
 npm install
 npm start            # запустить

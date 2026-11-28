@@ -31,6 +31,8 @@ function createWindow() {
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, devTools: !app.isPackaged }
   });
   win.once("ready-to-show", () => win.show());
+  // в заголовке окна и на панели задач — просто «SHUT», без «— хранилище» из заголовка страницы
+  win.on("page-title-updated", e => e.preventDefault());
   win.loadURL(ORIGIN + "/index.html");
 
   // ссылки «в новой вкладке» — во внешний браузер, а не новым окном приложения
