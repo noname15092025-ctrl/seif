@@ -6,7 +6,7 @@
    Безопасность окна: без Node.js в странице, изоляция контекста, песочница,
    ссылки наружу открываются в обычном браузере, уйти со страницы SHUT нельзя.
    ====================================================================== */
-const { app, BrowserWindow, protocol, net, shell, session } = require("electron");
+const { app, BrowserWindow, protocol, net, shell, session, screen } = require("electron");
 const path = require("path");
 const { pathToFileURL } = require("url");
 
@@ -23,12 +23,17 @@ if (!app.requestSingleInstanceLock()) { app.quit(); }
 
 let win = null;
 function createWindow() {
+  // окно — почти на весь рабочий стол (но не больше 1600×1000), чтобы сайт не выглядел «увеличенным»
+  const wa = screen.getPrimaryDisplay().workAreaSize;
+  const W = Math.min(1600, Math.round(wa.width * 0.88)), H = Math.min(1000, Math.round(wa.height * 0.9));
   win = new BrowserWindow({
-    width: 1280, height: 840, minWidth: 900, minHeight: 620,
+    width: W, height: H, minWidth: 900, minHeight: 620, center: true,
     backgroundColor: "#08080A", title: "SHUT", show: false,
     icon: path.join(__dirname, "icon.png"),
     autoHideMenuBar: true,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, devTools: !app.isPackaged }
+    // масштаб 90%: при увеличенном масштабе Windows (125–150%) интерфейс иначе выглядит крупнее, чем в браузере.
+    // Ctrl+колесо / Ctrl+«+» / Ctrl+«−» меняют масштаб, Ctrl+0 — сброс.
+    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, spellcheck: false, devTools: !app.isPackaged, zoomFactor: 0.9 }
   });
   win.once("ready-to-show", () => win.show());
   // в заголовке окна и на панели задач — просто «SHUT», без «— хранилище» из заголовка страницы
