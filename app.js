@@ -1245,6 +1245,7 @@ function setViewChrome(v) {
   $("search").placeholder = v === "notes" ? T("Поиск заметок", "Search notes") : v === "tasks" ? T("Поиск задач", "Search tasks") : v === "calendar" ? T("Поиск событий", "Search events") : T("Поиск по хранилищу", "Search the vault");
   const head = $("ws-head"); if (head) head.classList.toggle("hidden", !(v === "notes" || v === "tasks"));
   const vc = $("vault-chips"); if (vc) vc.classList.toggle("hidden", v !== "vault");
+  if (v !== "notes") $("list").classList.remove("tiles-mode"); // плитки — только у заметок, иначе календарь/задачи сжимаются в одну колонку
   const vv = $("v-vault"); if (vv) { vv.classList.remove("ws-notes", "ws-tasks", "ws-home", "ws-cal"); if (v === "calendar") vv.classList.add("ws-cal"); if (v === "notes") vv.classList.add("ws-notes"); else if (v === "tasks") vv.classList.add("ws-tasks"); else if (v === "home") vv.classList.add("ws-home"); }
 }
 function setView(v) {

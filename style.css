@@ -2875,3 +2875,6 @@ html[lang="en"] .side-foot #b-logout::after{ content:"Lock vault"; }
 .side-foot .who{ display:flex !important; flex-direction:column; justify-content:center; gap:2px; align-self:center; }
 #v-vault .side .side-foot .who{ display:flex !important; flex-direction:column !important; justify-content:center !important; gap:2px !important; min-height:0 !important; height:auto !important; }
 #v-vault .side .side-foot .who br{ display:none !important; }
+
+/* Плитки — только у заметок: календарь, задачи и сейф никогда не раскладываются сеткой из 3 колонок */
+.app:not(.ws-notes) #list.tiles-mode{ display:flex !important; flex-direction:column !important; }
