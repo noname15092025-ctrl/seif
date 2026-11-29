@@ -40,6 +40,27 @@ function createWindow() {
   win.on("page-title-updated", e => e.preventDefault());
   win.loadURL(ORIGIN + "/index.html");
 
+  // масштаб: Ctrl+колесо, Ctrl+«+»/«−», Ctrl+0 — и запоминаем между запусками
+  const fs = require("fs");
+  const ZF = path.join(app.getPath("userData"), "zoom.json");
+  let zoom = 0.9;
+  try { const z = JSON.parse(fs.readFileSync(ZF, "utf8")).zoom; if (z >= 0.5 && z <= 2) zoom = z; } catch (_) {}
+  const wc = win.webContents;
+  const setZoom = z => {
+    zoom = Math.round(Math.min(2, Math.max(0.5, z)) * 10) / 10;
+    wc.setZoomFactor(zoom);
+    try { fs.writeFileSync(ZF, JSON.stringify({ zoom })); } catch (_) {}
+  };
+  wc.on("did-finish-load", () => wc.setZoomFactor(zoom));
+  wc.on("zoom-changed", (e, dir) => setZoom(zoom + (dir === "in" ? 0.1 : -0.1)));
+  wc.on("before-input-event", (e, i) => {
+    if (i.type !== "keyDown" || !(i.control || i.meta) || i.alt) return;
+    const k = i.key;
+    if (k === "=" || k === "+") { e.preventDefault(); setZoom(zoom + 0.1); }
+    else if (k === "-" || k === "_") { e.preventDefault(); setZoom(zoom - 0.1); }
+    else if (k === "0") { e.preventDefault(); setZoom(0.9); }
+  });
+
   // ссылки «в новой вкладке» — во внешний браузер, а не новым окном приложения
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//i.test(url)) shell.openExternal(url);

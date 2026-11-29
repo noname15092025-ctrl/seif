@@ -19,11 +19,11 @@
   "build": {
     "appId": "app.shut.wallet",
     "productName": "SHUT",
-    "files": ["main.js", "icon.png", "www/**/*"],
+    "files": ["main.js", "icon.png", "icon.ico", "www/**/*"],
     "directories": { "output": "dist" },
     "win": {
       "target": [{ "target": "nsis", "arch": ["x64"] }, { "target": "portable", "arch": ["x64"] }],
-      "icon": "icon.png"
+      "icon": "icon.ico"
     },
     "nsis": {
       "oneClick": false,
