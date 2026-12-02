@@ -15,6 +15,43 @@ async function sha256hex(s) {
   const b = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
   return [...b].map(x => x.toString(16).padStart(2, "0")).join("");
 }
+// Максимальный размер зашифрованного сейфа на этом сервере
+const MAX_VAULT = 20 * 1024 * 1024;
+// ---------- Защита от злоупотреблений (лимиты считаются в памяти воркера, без лишних записей в хранилище) ----------
+// С одного IP: не больше 120 запросов в минуту, 30 сохранений в минуту и 10 новых сейфов в час.
+// Мусорные id/токены и слишком большие сейфы отклоняются до обращения к хранилищу — квоты Cloudflare не тратятся.
+const RL = new Map();
+function rateHit(key, limit, windowMs) {
+  const now = Date.now();
+  let r = RL.get(key);
+  if (!r || now - r.t > windowMs) { r = { t: now, n: 0 }; RL.set(key, r); }
+  r.n++;
+  if (RL.size > 20000) for (const [k, v] of RL) { if (now - v.t > 3600000) RL.delete(k); } // уборка старых счётчиков
+  return r.n > limit;
+}
+const clientIp = req => req.headers.get("CF-Connecting-IP") || "unknown";
+const tooMany = () => new Response(JSON.stringify({ error: "rate" }), { status: 429, headers: { ...CORS, "Content-Type": "application/json", "Retry-After": "60" } });
+const tooBig = () => new Response(JSON.stringify({ error: "too large", max: MAX_VAULT }), { status: 413, headers: { ...CORS, "Content-Type": "application/json" } });
+function guard(req) {
+  const ip = clientIp(req);
+  if (rateHit("a:" + ip, 120, 60000)) return tooMany();
+  if (req.method === "PUT" && rateHit("p:" + ip, 30, 60000)) return tooMany();
+  const len = +req.headers.get("Content-Length") || 0;
+  if (len > MAX_VAULT + 4096) return tooBig();
+  return null;
+}
+// id и токен выводятся из фразы (HKDF) — у настоящих клиентов они ровно такой длины
+const validIds = (id, auth) => /^[A-Za-z0-9_-]{22}$/.test(id) && /^[A-Za-z0-9_-]{43}$/.test(auth);
+async function readVaultBody(req) {
+  const text = await req.text();
+  if (text.length > MAX_VAULT + 4096) return { err: tooBig() };
+  let body; try { body = JSON.parse(text); } catch { return { err: new Response("bad body", { status: 400, headers: CORS }) }; }
+  if (!body || !body.vault || typeof body.vault !== "object") return { err: new Response("bad body", { status: 400, headers: CORS }) };
+  if (typeof body.name === "string" && body.name.length > 2048) body.name = "";
+  return { body };
+}
+const newVaultLimited = req => rateHit("n:" + clientIp(req), 10, 3600000);
+
 // Одноразовые ссылки «Поделиться»: зашифрованная запись лежит здесь, пока её не откроют один раз.
 // Ключ расшифровки остаётся в ссылке после «#» и сюда не попадает. Положить может только владелец сейфа.
 const SHARE_MAX = 200 * 1024, SHARE_TTL_MAX = 7 * 86400;
@@ -47,11 +84,12 @@ async function shareTake(env, sid) { const o = await env.BUCKET.get("s/" + sid);
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+    { const g = guard(req); if (g) return g; }
     { const u0 = new URL(req.url); if (u0.pathname === "/s") { try { return await shareRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
     const url = new URL(req.url);
     const id = (url.searchParams.get("id") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
     const auth = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-    if (!id || !auth) return new Response("bad request", { status: 400, headers: CORS });
+    if (!validIds(id, auth)) return new Response("bad request", { status: 400, headers: CORS });
     const authHash = await sha256hex(auth);
     const key = "v/" + id;
     try {
@@ -63,9 +101,9 @@ export default {
         return new Response(JSON.stringify({ v: rec.v, vault: rec.vault, name: rec.name }), { headers: { ...CORS, "Content-Type": "application/json" } });
       }
       if (req.method === "PUT") {
-        const body = await req.json();
-        if (!body || !body.vault) return new Response("bad body", { status: 400, headers: CORS });
+        const rb = await readVaultBody(req); if (rb.err) return rb.err; const body = rb.body;
         const existingObj = await env.BUCKET.get(key);
+        if (!existingObj && newVaultLimited(req)) return tooMany(); // много новых сейфов с одного адреса — похоже на скрипт
         if (existingObj) {
           const ex = JSON.parse(await existingObj.text());
           if (ex.a !== authHash) return new Response("forbidden", { status: 403, headers: CORS });

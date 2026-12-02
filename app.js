@@ -701,7 +701,17 @@ async function syncPush(s) {
   }
   if (!ok && lastErr) throw lastErr;
 }
-const schedulePush = debounce(() => { const s = store.get(); if (s && vaultKey && syncUrls().length) syncPush(s).catch(() => {}); }, 1500);
+// Ошибку синхронизации показываем, но не чаще раза в 10 минут; без сети — молчим (сохранится при следующей правке)
+let syncErrShown = 0;
+function syncErrToast(e) {
+  const m = String(e && e.message || "");
+  if (!/HTTP (413|429|5\d\d)/.test(m) || Date.now() - syncErrShown < 600000) return;
+  syncErrShown = Date.now();
+  toast(/413/.test(m) ? T("Сейф слишком большой для облака — уменьшите вложения. На устройстве всё сохранено.", "Vault is too large for the cloud — reduce attachments. Everything is saved on this device.")
+    : /429/.test(m) ? T("Облако просит подождать минуту — синхронизация повторится позже.", "The cloud asks to wait a minute — sync will retry later.")
+    : T("Облако временно недоступно. На устройстве всё сохранено.", "Cloud is temporarily unavailable. Everything is saved on this device."));
+}
+const schedulePush = debounce(() => { const s = store.get(); if (s && vaultKey && syncUrls().length) syncPush(s).catch(syncErrToast); }, 1500);
 function attentionSet() {
   const withPass = live().filter(x => x.pass && x.type !== "card");
   const counts = {}; withPass.forEach(x => counts[x.pass] = (counts[x.pass] || 0) + 1);
