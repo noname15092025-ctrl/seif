@@ -2878,3 +2878,6 @@ html[lang="en"] .side-foot #b-logout::after{ content:"Lock vault"; }
 
 /* Плитки — только у заметок: календарь, задачи и сейф никогда не раскладываются сеткой из 3 колонок */
 .app:not(.ws-notes) #list.tiles-mode{ display:flex !important; flex-direction:column !important; }
+
+/* Большой заголовок входа: запас по высоте строки, иначе overflow:hidden срезает низ букв «щ», «р», «у» */
+.center-page .p-title.big{ line-height:1.25 !important; margin-top:-.1em; margin-bottom:2px; }
