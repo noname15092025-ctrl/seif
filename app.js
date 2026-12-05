@@ -1327,6 +1327,7 @@ function renderHome() {
   const agenda = occ.map(o => `<button type="button" class="g2-ag" data-home-occ="${esc(occKey(o))}"><span class="g2-ag-t"><span>${esc(o.e.title || T("Без названия", "(No title)"))}</span><i>${T("событие", "event")}</i></span><span class="g2-ag-v">${cSameDay(o.s, now) ? (o.e.allDay ? T("весь день", "all day") : tm(o.s)) : T("завтра", "tomorrow")}</span></button>`)
     .concat(tasksList().filter(x => !x.done).slice(0, 4 - Math.min(occ.length, 3)).map(x => `<button type="button" class="g2-ag" data-view="tasks"><span class="g2-ag-t"><span>${esc(x.title || "")}</span><i>${T("задача", "task")}</i></span><span class="g2-ag-v">›</span></button>`)).join("")
     || `<div class="g2-ag-empty">${T("На сегодня ничего не запланировано", "Nothing planned for today")}</div>`;
+  const calendarAgenda = occ.length ? occ.slice(0, 2).map(o => `<button type="button" class="g2-cal-event" data-home-occ="${esc(occKey(o))}"><span>${esc(o.e.title || T("Без названия", "(No title)"))}</span><small>${cSameDay(o.s, now) ? (o.e.allDay ? T("весь день", "all day") : tm(o.s)) : T("завтра", "tomorrow")}</small></button>`).join("") : `<div class="g2-cal-empty">${T("Нет ближайших событий", "No upcoming events")}</div>`;
   const tile = (k, v, attr, warn) => `<a class="g2-tile${warn ? " warn" : ""}" ${attr}><span>${k}</span><b>${v}</b></a>`;
   const words = n => T(plural(n, "запись", "записи", "записей"), n === 1 ? "entry" : "entries");
   $("list").innerHTML = backupBannerHtml() + `
@@ -1338,6 +1339,7 @@ function renderHome() {
       <div class="g2-home-grid">
         <a class="g2-vaultcard" data-filter="all">${door}<span class="g2-vc-txt"><span class="g2-vc-badge"><i></i>${T("Заперт · шифрование на устройстве", "Locked · on-device encryption")}</span><span class="g2-vc-main"><span class="g2-sub">${T("Сейф", "Vault")}</span><b>${d.total}</b><span class="g2-vc-s">${words(d.total)} · ${T("всё зашифровано", "all encrypted")}</span></span><span class="g2-vc-stats"><span><em>${pwEntries().length}</em>${T("паролей", "passwords")}</span><span><em>${d.score}%</em>${T("надёжность", "strength")}</span><span${d.weak ? ' class="w"' : ""}><em>${d.weak}</em>${T("стоит обновить", "to update")}</span></span><span class="g2-vc-meter"><i class="p${Math.round(d.score / 10)}"></i></span><span class="g2-vc-cta">${T("Открыть сейф", "Open vault")} →</span></span></a>
         <div class="g2-card g2-today"><div class="g2-card-h"><span class="g2-sub">${T("Сегодня", "Today")}</span><button type="button" class="g2-link" data-view="calendar">${T("Календарь", "Calendar")} ›</button></div>${agenda}</div>
+        <div class="g2-card g2-calendar"><div class="g2-card-h"><span class="g2-sub">${T("Календарь", "Calendar")}</span><button type="button" class="g2-link" data-view="calendar">${T("Открыть", "Open")} ›</button></div><div class="g2-cal-date">${now.toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", { weekday:"long", day:"numeric", month:"long" })}</div>${calendarAgenda}</div>
       </div>
       <div class="g2-tiles">
         ${tile(T("Пароли", "Passwords"), pwEntries().length, 'data-filter="all"')}
