@@ -33,6 +33,7 @@ const INCLUDE = [
   "sw.js",
   "manifest.webmanifest",
   "argon2.js",
+  "xchacha.js",
   "argon2-worker.js",
   "wordlist.js",
   "fonts",
