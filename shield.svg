@@ -1,1 +1,14 @@
-<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M32 5 10 12v16c0 13.5 8.7 23.3 22 27.5C45.3 51.3 54 41.5 54 28V12z" fill="#C8E27A"/><circle cx="32" cy="27.5" r="5" fill="#141414"/><rect x="29.5" y="29" width="5" height="11" rx="2.5" fill="#141414"/></svg>
+<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#121316"/><stop offset="1" stop-color="#050506"/></linearGradient><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#33363C"/><stop offset=".5" stop-color="#1A1B1F"/><stop offset="1" stop-color="#0C0D0F"/></linearGradient><radialGradient id="fc" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#1C1D21"/><stop offset="1" stop-color="#08090A"/></radialGradient></defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><circle cx="256" cy="256" r="178" fill="url(#rg)"/><circle cx="256" cy="256" r="150" fill="url(#fc)" stroke="#26282D" stroke-width="3"/>
+<rect x="248" y="86" width="16" height="22" rx="4" fill="#454950" transform="rotate(0 256 256)"/>
+<rect x="248" y="86" width="16" height="22" rx="4" fill="#454950" transform="rotate(45 256 256)"/>
+<rect x="248" y="86" width="16" height="22" rx="4" fill="#454950" transform="rotate(90 256 256)"/>
+<rect x="248" y="86" width="16" height="22" rx="4" fill="#454950" transform="rotate(135 256 256)"/>
+<rect x="248" y="86" width="16" height="22" rx="4" fill="#454950" transform="rotate(180 256 256)"/>
+<rect x="248" y="86" width="16" height="22" rx="4" fill="#454950" transform="rotate(225 256 256)"/>
+<rect x="248" y="86" width="16" height="22" rx="4" fill="#454950" transform="rotate(270 256 256)"/>
+<rect x="248" y="86" width="16" height="22" rx="4" fill="#454950" transform="rotate(315 256 256)"/>
+<circle cx="256" cy="256" r="82" fill="none" stroke="#6E737B" stroke-width="14"/>
+<rect x="249" y="174" width="14" height="164" rx="7" fill="#6E737B" transform="rotate(0 256 256)"/>
+<rect x="249" y="174" width="14" height="164" rx="7" fill="#6E737B" transform="rotate(60 256 256)"/>
+<rect x="249" y="174" width="14" height="164" rx="7" fill="#6E737B" transform="rotate(120 256 256)"/>
+<circle cx="256" cy="256" r="28" fill="#1A1B1F" stroke="#6E737B" stroke-width="10"/><circle cx="256" cy="140" r="7" fill="#9C7F5C"/></svg>
