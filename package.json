@@ -6,11 +6,11 @@
   "scripts": {
     "build:www": "node scripts/build-www.mjs",
     "ios:setup": "npm run build:www && npx cap add ios && npm run ios:assets && npm run ios:sync",
-    "ios:assets": "npx @capacitor/assets generate --ios --assetPath assets --iconBackgroundColor \"#121212\" --iconBackgroundColorDark \"#121212\" --splashBackgroundColor \"#121212\" --splashBackgroundColorDark \"#121212\"",
+    "ios:assets": "npx @capacitor/assets generate --ios --assetPath assets --iconBackgroundColor \"#0B0C0E\" --iconBackgroundColorDark \"#0B0C0E\" --splashBackgroundColor \"#0B0C0E\" --splashBackgroundColorDark \"#0B0C0E\"",
     "ios:sync": "npm run build:www && npx cap sync ios && node scripts/ios-patch.mjs",
     "ios:open": "npx cap open ios",
     "android:setup": "npm run build:www && npx cap add android && npm run android:assets && npm run android:sync",
-    "android:assets": "npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor \"#121212\" --iconBackgroundColorDark \"#121212\" --splashBackgroundColor \"#121212\" --splashBackgroundColorDark \"#121212\"",
+    "android:assets": "npx @capacitor/assets generate --android --assetPath assets --iconBackgroundColor \"#0B0C0E\" --iconBackgroundColorDark \"#0B0C0E\" --splashBackgroundColor \"#0B0C0E\" --splashBackgroundColorDark \"#0B0C0E\"",
     "android:sync": "npm run build:www && npx cap sync android && node scripts/android-patch.mjs",
     "android:open": "npx cap open android"
   },
