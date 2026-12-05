@@ -644,3 +644,27 @@ html:root body .cal .cg-adrow .cg-adl{ font-size:10px !important; color:#5F666E 
 html:root body .cal .cg-h{ font-size:11px !important; color:#5F666E !important; }
 html:root body .cal .cg-ev{ background:rgba(255,255,255,.05) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.09) !important; border:0 !important; border-left:0 !important; border-radius:12px !important; padding:8px 10px !important; color:#F2F3F5 !important; font-size:12px !important; }
 html:root body .cal .cg-now{ background:#F2F3F5 !important; }
+/* v188: restore top search bar on home; lighter glass cards */
+html:root body .app.ws-home .list-top{ display:flex !important; }
+html:root body .m-home .m-search{ display:none !important; }
+html:root body .m-home .gl{ background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035)) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.08) !important; backdrop-filter:blur(18px) saturate(1.2); -webkit-backdrop-filter:blur(18px) saturate(1.2); }
+/* v188: same glass for every card/list on every page */
+html:root body #v-vault .m-home .gl,
+html:root body #v-vault .g2-list,
+html:root body #v-vault .tile,
+html:root body #v-vault .note-tile,
+html:root body #v-vault .notes-grid > a,
+html:root body #v-vault .cal-main,
+html:root body #v-vault #detail-view:not(.hidden),
+html:root body .app.ws-tasks #list,
+html:root body .app.ws-notes #list .row, html:root body .app.ws-notes #list .note-row{
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035)) !important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.08) !important;
+  border:0 !important;
+  backdrop-filter:blur(18px) saturate(1.2) !important; -webkit-backdrop-filter:blur(18px) saturate(1.2) !important; }
+html:root body .app.ws-tasks #list{ border-radius:24px !important; padding:6px 16px !important; }
+html:root body .app.ws-tasks #list .task-add{ background:none !important; }
+html:root body #v-vault.app #list .tile, html:root body #v-vault.app.ws-notes #list .tile, html:root body #v-vault.app #list .note-row{
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035)) !important; background-image:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035)) !important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.08) !important; border:0 !important;
+  backdrop-filter:blur(18px) saturate(1.2) !important; -webkit-backdrop-filter:blur(18px) saturate(1.2) !important; }
