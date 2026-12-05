@@ -36,18 +36,18 @@ html body .g2-act .ib{ background:transparent !important; border:0 !important; c
 @keyframes g2-in{ from{ opacity:0; transform:translateY(4px); } }
 
 /* --- оболочка экрана сейфа --- */
-html body .app.ws-vault{ background:#000 !important; }
-html body .app.ws-vault .list-pane{ background:transparent !important; }
-html body .app.ws-vault .list-sub{ padding:0 8px; }
-html body .app.ws-vault .list-sub .muted{ color:#7D848D !important; font-size:12px; }
-html body .app.ws-vault #sort{ background:transparent !important; border:0 !important; color:#B8BEC6 !important; box-shadow:none !important; }
-html body .app.ws-vault .ws-head{ background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; }
+html body .app{ background:#000 !important; }
+html body .app .list-pane{ background:transparent !important; }
+html body .app .list-sub{ padding:0 8px; }
+html body .app .list-sub .muted{ color:#7D848D !important; font-size:12px; }
+html body .app #sort{ background:transparent !important; border:0 !important; color:#B8BEC6 !important; box-shadow:none !important; }
+html body .app .ws-head{ background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; }
 
 /* --- живой фон: дверь сейфа --- */
 .g-door{ position:fixed; z-index:0; pointer-events:none; border-radius:50%; width:min(80vmin,560px); aspect-ratio:1; right:max(-26vmin,-200px); top:2vh; opacity:.55;
   -webkit-mask:radial-gradient(circle,#000 55%,transparent 72%); mask:radial-gradient(circle,#000 55%,transparent 72%); display:none; }
-.app.ws-vault > .g-door{ display:block; }
-.app.ws-vault{ isolation:isolate; } .app.ws-vault .list-pane{ position:relative; z-index:1; }
+.app > .g-door{ display:block; }
+.app{ isolation:isolate; } .app .list-pane{ position:relative; z-index:1; }
 .g-door > *{ position:absolute; border-radius:50%; }
 .g-door .r{ inset:0; background:conic-gradient(from 0deg,#2A2E35,#0C0D10,#24282E,#0A0B0D,#2A2E35); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); animation:g-spin 90s linear infinite; }
 .g-door .b{ inset:4%; background:repeating-conic-gradient(rgba(255,255,255,.16) 0 3deg,transparent 3deg 30deg);
@@ -62,7 +62,7 @@ html body .app.ws-vault .ws-head{ background:transparent !important; border:0 !i
 @keyframes g-spin{ to{ transform:rotate(360deg); } } @keyframes g-spinr{ to{ transform:rotate(-360deg); } } @keyframes g-pulse{ 0%,100%{ opacity:.35; } 50%{ opacity:.9; } }
 @media (prefers-reduced-motion:reduce){ .g-door *{ animation:none !important; } }
 @media (min-width:981px){ .g-door{ right:-140px; top:-120px; width:620px; opacity:.4; } }
-html body .app.ws-vault .app-title{ display:none !important; }
+html body .app .app-title{ display:none !important; }
 
 /* --- общая оболочка: капсула вкладок и белая кнопка «+» (как в макете) --- */
 html:root body .app-tabs{ background:rgba(20,22,26,.85) !important; backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4);
@@ -75,77 +75,232 @@ html:root body .app #b-new-entry{ background:#F2F3F5 !important; color:#000 !imp
 
 /* ===== ПК (≥1100px): меню слева · список · открытая запись (макет «Windows · сейф») ===== */
 @media (min-width:1100px){
-  html body .app.ws-vault .side{ transform:none !important; top:16px !important; left:16px !important; height:calc(100vh - 32px) !important; width:240px !important;
+  html body .app .side{ transform:none !important; top:16px !important; left:16px !important; height:calc(100vh - 32px) !important; width:240px !important;
     background:rgba(255,255,255,.03) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.07) !important; border-radius:24px !important;
     -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); z-index:5; }
-  html body .app.ws-vault .nav-backdrop, html body .app.ws-vault .menu-btn, html body .app.ws-vault .top-brand{ display:none !important; }
+  html body .app .nav-backdrop, html body .app .menu-btn, html body .app .top-brand{ display:none !important; }
   html body .app.ws-vault .list-pane{ margin:0 0 0 272px !important; width:440px !important; max-width:440px !important; padding:16px 16px 40px !important; }
-  html body .app.ws-vault .list-top{ gap:8px; }
-  html body .app.ws-vault #search{ background:rgba(255,255,255,.05) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important; border-radius:22px !important; color:#F2F3F5 !important; }
-  html body .app.ws-vault #b-new-entry{ border-radius:22px !important; }
+  html body .app .list-top{ gap:8px; }
+  html body .app #search{ background:rgba(255,255,255,.05) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important; border-radius:22px !important; color:#F2F3F5 !important; }
+  html body .app #b-new-entry{ border-radius:22px !important; }
   html body .app.ws-vault .g2-type, html body .app.ws-vault .g2-d{ display:none; }
-  html body .app.ws-vault .g2-str{ width:auto; }
+  html body .app .g2-str{ width:auto; }
   html body .app.ws-vault .detail{ display:flex !important; position:fixed !important; inset:16px 16px 16px 744px !important; width:auto !important; z-index:4;
     padding:0 !important; background:rgba(255,255,255,.035) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.07) !important; border-radius:24px !important;
     -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); overflow:auto; align-items:stretch !important; justify-content:flex-start !important; }
   html body .app.ws-vault .detail > #detail-view, html body .app.ws-vault .detail > #form-card, html body .app.ws-vault .detail > #note-editor{
     max-width:none !important; width:100%; margin:0 !important; background:transparent !important; border:0 !important; box-shadow:none !important; padding:32px 36px !important; }
   html body .app.ws-vault .detail .ib.back{ display:none !important; }
-  html body .app.ws-vault > .g-door{ right:auto; left:520px; top:auto; bottom:-260px; width:760px; opacity:.35; }
+  html body .app > .g-door{ right:auto; left:520px; top:auto; bottom:-260px; width:760px; opacity:.35; }
 }
 
 /* --- боковое меню в стиле макета --- */
-html body .app.ws-vault .side{ color:#F2F3F5 !important; }
-html body .app.ws-vault .side .nav-item{ color:#B8BEC6 !important; border-radius:999px !important; background:transparent !important; }
-html body .app.ws-vault .side .nav-item span{ color:#7D848D !important; }
-html body .app.ws-vault .side .nav-item:hover{ background:rgba(255,255,255,.06) !important; color:#fff !important; }
-html body .app.ws-vault .side .nav-item.active{ background:#F2F3F5 !important; color:#000 !important; }
-html body .app.ws-vault .side .nav-item.active span{ color:#555 !important; }
-html body .app.ws-vault .side .nav-head{ color:#7D848D !important; }
-html body .app.ws-vault .side .badge-warn{ color:#E0B880 !important; }
+html body .app .side{ color:#F2F3F5 !important; }
+html body .app .side .nav-item{ color:#B8BEC6 !important; border-radius:999px !important; background:transparent !important; }
+html body .app .side .nav-item span{ color:#7D848D !important; }
+html body .app .side .nav-item:hover{ background:rgba(255,255,255,.06) !important; color:#fff !important; }
+html body .app .side .nav-item.active{ background:#F2F3F5 !important; color:#000 !important; }
+html body .app .side .nav-item.active span{ color:#555 !important; }
+html body .app .side .nav-head{ color:#7D848D !important; }
+html body .app .side .badge-warn{ color:#E0B880 !important; }
 
 /* --- открытая запись в стиле макета --- */
-html body .app.ws-vault #detail-view{ color:#F2F3F5 !important; }
-html body .app.ws-vault #detail-view .d-title{ font-weight:300 !important; font-size:32px !important; letter-spacing:-.01em !important; color:#F2F3F5 !important; }
-html body .app.ws-vault #detail-view .d-meta{ color:#7D848D !important; }
-html body .app.ws-vault #detail-view .ava{ width:64px !important; height:64px !important; border-radius:20px !important; font-weight:300 !important; color:#F2F3F5 !important;
+html body .app #detail-view{ color:#F2F3F5 !important; }
+html body .app #detail-view .d-title{ font-weight:300 !important; font-size:32px !important; letter-spacing:-.01em !important; color:#F2F3F5 !important; }
+html body .app #detail-view .d-meta{ color:#7D848D !important; }
+html body .app #detail-view .ava{ width:64px !important; height:64px !important; border-radius:20px !important; font-weight:300 !important; color:#F2F3F5 !important;
   background:radial-gradient(circle at 35% 25%,#2E323A,#0B0C0E 75%) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.16) !important; }
-html body .app.ws-vault #detail-view .d-empty{ color:#7D848D !important; }
-html body .app.ws-vault .detail #detail-view, html body .app.ws-vault .detail #form-card{ background:transparent !important; }
-html body .app.ws-vault #detail-view .d-label{ color:#7D848D !important; font-size:12px !important; text-transform:none !important; letter-spacing:0 !important; margin:18px 0 6px !important; }
-html body .app.ws-vault #detail-view .d-field{ background:transparent !important; border:0 !important; border-bottom:1px solid rgba(255,255,255,.06) !important; border-radius:0 !important; box-shadow:none !important; padding:4px 0 14px !important; color:#F2F3F5 !important; font-size:16px; }
-html body .app.ws-vault #detail-view .d-field .ib{ width:40px; height:40px; border-radius:20px !important; background:rgba(255,255,255,.06) !important; border:0 !important; color:#F2F3F5 !important; }
-html body .app.ws-vault #detail-view .d-strength .bar{ height:3px !important; background:rgba(255,255,255,.14) !important; }
-html body .app.ws-vault #detail-view .d-strength .bar *, html body .app.ws-vault #detail-view .d-strength .bar::before, html body .app.ws-vault #detail-view .d-strength .bar::after{ background:#F2F3F5 !important; }
-html body .app.ws-vault #detail-view .d-strength{ color:#7D848D !important; }
-html body .app.ws-vault #detail-view .d-btns button{ height:44px !important; border-radius:22px !important; font-weight:500 !important; box-shadow:none !important; }
-html body .app.ws-vault #detail-view .d-btns button:not(.ghost):not(.danger){ background:#F2F3F5 !important; color:#000 !important; border:0 !important; }
-html body .app.ws-vault #detail-view .d-btns button.ghost{ background:rgba(255,255,255,.06) !important; color:#F2F3F5 !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1) !important; }
-html body .app.ws-vault #detail-view .d-btns button.danger{ background:transparent !important; color:#E0B880 !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(224,184,128,.35) !important; }
-html body .app.ws-vault .side .avatar{ background:radial-gradient(circle at 35% 25%,#2E323A,#0B0C0E 75%) !important; color:#F2F3F5 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.14) !important; }
-html body .app.ws-vault .side .ic.accent, html body .app.ws-vault .side-brand .ic{ color:#F2F3F5 !important; }
-html body .app.ws-vault .side .side-foot, html body .app.ws-vault .side .side-tools{ background:rgba(255,255,255,.03) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.07) !important; }
-html body #v-vault.ws-vault #detail > #detail-view, html body #v-vault.ws-vault #detail > #form-card{ background:transparent !important; }
-html body #v-vault.ws-vault .side-brand svg, html body #v-vault.ws-vault .side-brand .ic{ color:#F2F3F5 !important; fill:currentColor; }
+html body .app #detail-view .d-empty{ color:#7D848D !important; }
+html body .app .detail #detail-view, html body .app .detail #form-card{ background:transparent !important; }
+html body .app #detail-view .d-label{ color:#7D848D !important; font-size:12px !important; text-transform:none !important; letter-spacing:0 !important; margin:18px 0 6px !important; }
+html body .app #detail-view .d-field{ background:transparent !important; border:0 !important; border-bottom:1px solid rgba(255,255,255,.06) !important; border-radius:0 !important; box-shadow:none !important; padding:4px 0 14px !important; color:#F2F3F5 !important; font-size:16px; }
+html body .app #detail-view .d-field .ib{ width:40px; height:40px; border-radius:20px !important; background:rgba(255,255,255,.06) !important; border:0 !important; color:#F2F3F5 !important; }
+html body .app #detail-view .d-strength .bar{ height:3px !important; background:rgba(255,255,255,.14) !important; }
+html body .app #detail-view .d-strength .bar *, html body .app #detail-view .d-strength .bar::before, html body .app #detail-view .d-strength .bar::after{ background:#F2F3F5 !important; }
+html body .app #detail-view .d-strength{ color:#7D848D !important; }
+html body .app #detail-view .d-btns button{ height:44px !important; border-radius:22px !important; font-weight:500 !important; box-shadow:none !important; }
+html body .app #detail-view .d-btns button:not(.ghost):not(.danger){ background:#F2F3F5 !important; color:#000 !important; border:0 !important; }
+html body .app #detail-view .d-btns button.ghost{ background:rgba(255,255,255,.06) !important; color:#F2F3F5 !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1) !important; }
+html body .app #detail-view .d-btns button.danger{ background:transparent !important; color:#E0B880 !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(224,184,128,.35) !important; }
+html body .app .side .avatar{ background:radial-gradient(circle at 35% 25%,#2E323A,#0B0C0E 75%) !important; color:#F2F3F5 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.14) !important; }
+html body .app .side .ic.accent, html body .app .side-brand .ic{ color:#F2F3F5 !important; }
+html body .app .side .side-foot, html body .app .side .side-tools{ background:rgba(255,255,255,.03) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.07) !important; }
+html body #v-vault #detail > #detail-view, html body #v-vault #detail > #form-card{ background:transparent !important; }
+html body #v-vault .side-brand svg, html body #v-vault .side-brand .ic{ color:#F2F3F5 !important; fill:currentColor; }
 
 /* --- меню: порядок как в макете (лого · разделы · инструменты · профиль снизу) --- */
 @media (min-width:1100px){
-  html body .app.ws-vault .side{ display:flex !important; flex-direction:column !important; gap:4px; padding:18px 12px 12px !important; }
-  html body .app.ws-vault .side-brand{ order:0; padding:6px 12px 18px !important; }
-  html body .app.ws-vault #nav{ order:1; }
-  html body .app.ws-vault .side-tools{ order:2; margin-top:auto !important; }
-  html body .app.ws-vault .side-foot{ order:3; margin-top:10px !important; }
+  html body .app .side{ display:flex !important; flex-direction:column !important; gap:4px; padding:18px 12px 12px !important; }
+  html body .app .side-brand{ order:0; padding:6px 12px 18px !important; }
+  html body .app #nav{ order:1; }
+  html body .app .side-tools{ order:2; margin-top:auto !important; }
+  html body .app .side-foot{ order:3; margin-top:10px !important; }
 }
-html body .app.ws-vault .side .nav-item.ws{ height:40px; display:flex !important; align-items:center; gap:12px; padding:0 14px !important; font-size:14px !important; }
-html body .app.ws-vault .side .nav-item.ws > span{ margin-left:auto; font-size:12px; }
-html body .app.ws-vault .side .nav-item.ws.active .wsico{ color:#000 !important; }
-html body .app.ws-vault .side .nav-sec{ margin-top:6px; }
-html body .app.ws-vault .side .nav-head{ font-size:11px !important; letter-spacing:.08em; opacity:.8; }
-html body .app.ws-vault .side-brand span{ letter-spacing:.2em; font-weight:500 !important; color:#F2F3F5 !important; }
+html body .app .side .nav-item.ws{ height:40px; display:flex !important; align-items:center; gap:12px; padding:0 14px !important; font-size:14px !important; }
+html body .app .side .nav-item.ws > span{ margin-left:auto; font-size:12px; }
+html body .app .side .nav-item.ws.active .wsico{ color:#000 !important; }
+html body .app .side .nav-sec{ margin-top:6px; }
+html body .app .side .nav-head{ font-size:11px !important; letter-spacing:.08em; opacity:.8; }
+html body .app .side-brand span{ letter-spacing:.2em; font-weight:500 !important; color:#F2F3F5 !important; }
 /* --- кнопки записи: белая «Копировать пароль», остальные стекло --- */
-html body #v-vault.ws-vault #detail-view .d-btns{ display:flex !important; flex-wrap:wrap; gap:10px !important; }
-html body #v-vault.ws-vault #detail-view .d-btns button.g2-primary{ background:#F2F3F5 !important; color:#000 !important; border:0 !important; padding:0 22px !important; }
-html body #v-vault.ws-vault #detail-view .d-btns button.ghost{ padding:0 18px !important; }
-html body .app.ws-vault .side .nav-sec .nav-item.active{ background:rgba(255,255,255,.08) !important; color:#F2F3F5 !important; }
-html body .app.ws-vault .side .nav-sec .nav-item.active span{ color:#B8BEC6 !important; }
-html body #v-vault.ws-vault #detail-view .d-btns button{ padding:0 14px !important; font-size:13px !important; }
+html body #v-vault #detail-view .d-btns{ display:flex !important; flex-wrap:wrap; gap:10px !important; }
+html body #v-vault #detail-view .d-btns button.g2-primary{ background:#F2F3F5 !important; color:#000 !important; border:0 !important; padding:0 22px !important; }
+html body #v-vault #detail-view .d-btns button.ghost{ padding:0 18px !important; }
+html body .app .side .nav-sec .nav-item.active{ background:rgba(255,255,255,.08) !important; color:#F2F3F5 !important; }
+html body .app .side .nav-sec .nav-item.active span{ color:#B8BEC6 !important; }
+html body #v-vault #detail-view .d-btns button{ padding:0 14px !important; font-size:13px !important; }
+
+/* ===================== ОБЩАЯ ОБОЛОЧКА ВСЕХ РАЗДЕЛОВ ===================== */
+html:root body .app, html:root body .app .list-pane{ background:transparent !important; }
+html:root, html:root body{ background:#000 !important; }
+html:root body .app{ --lime:#F2F3F5; --accent:#F2F3F5; --accent-soft:rgba(255,255,255,.1); --ring:rgba(255,255,255,.25); color:#F2F3F5; }
+html:root body .app .list-top #search{ background:rgba(255,255,255,.05) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important; border-radius:22px !important; color:#F2F3F5 !important; }
+html:root body .app .menu-btn{ background:transparent !important; border:0 !important; }
+html:root body .app .top-brand, html:root body .app .top-brand *{ color:#F2F3F5 !important; letter-spacing:.2em; font-weight:500 !important; }
+html:root body .app .empty, html:root body .app .dash-empty{ color:#7D848D !important; }
+@media (min-width:1100px){
+  html:root body .app:not(.ws-vault) .list-pane{ margin:0 16px 0 272px !important; width:auto !important; max-width:none !important; padding:16px 8px 40px !important; }
+}
+/* модальные карточки (заметка, форма) — стекло на чёрном */
+html:root body .app:not(.ws-vault) .detail{ background:rgba(0,0,0,.7) !important; }
+html:root body .app .detail > #detail-view, html:root body .app .detail > #form-card, html:root body .app .detail > #note-editor{ background:#0B0C0E !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.09),0 40px 120px rgba(0,0,0,.8) !important; color:#F2F3F5 !important; }
+html:root body .app .detail .field, html:root body .app .detail input:not([type=checkbox]):not([type=radio]), html:root body .app .detail textarea, html:root body .app .detail select, html:root body .app .detail .input-group{
+  background:rgba(255,255,255,.05) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.09) !important; border-radius:14px !important; color:#F2F3F5 !important; }
+html:root body .app .detail .tab{ background:rgba(255,255,255,.05) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important; color:#B8BEC6 !important; border-radius:999px !important; }
+html:root body .app .detail .tab.active, html:root body .app .detail .tab.on, html:root body .app .detail .tab[aria-selected="true"]{ background:#F2F3F5 !important; color:#000 !important; }
+html:root body .app .detail #b-add, html:root body .app .detail .d-btns button:not(.ghost):not(.danger){ background:#F2F3F5 !important; color:#000 !important; border:0 !important; border-radius:999px !important; }
+html:root body .app .detail .d-btns button.ghost{ background:rgba(255,255,255,.06) !important; color:#F2F3F5 !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1) !important; border-radius:999px !important; }
+html:root body .app .detail label{ color:#7D848D !important; }
+html:root body .app .detail h2, html:root body .app .detail .d-title, html:root body .app .note-title{ font-weight:300 !important; color:#F2F3F5 !important; }
+html:root body .app .note-ed .note-body{ color:#D7DBE0 !important; }
+html:root body .app .meter-bar{ background:#F2F3F5 !important; }
+/* фильтры-чипы разделов как «таблетки» */
+html:root body .app .ws-chip{ height:34px; padding:0 14px !important; border-radius:17px !important; display:inline-flex; align-items:center; font-size:13px !important; flex:none;
+  background:transparent !important; color:#B8BEC6 !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.12) !important; }
+html:root body .app .ws-chip.on{ background:#F2F3F5 !important; color:#000 !important; box-shadow:none !important; }
+html:root body .app .ws-chip *{ color:inherit !important; background:transparent !important; }
+html:root body .app .ws-head{ background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; margin:0 0 14px !important; }
+
+/* ===================== ГЛАВНАЯ ===================== */
+.g2-home{ display:flex; flex-direction:column; gap:18px; padding:4px 8px 24px; color:#F2F3F5; font-family:"SF Pro Text","Segoe UI Variable Text","Segoe UI",Inter,system-ui,sans-serif; }
+.g2-home-top{ display:flex; justify-content:space-between; align-items:flex-end; gap:12px; }
+html body .app .g2-greet{ font-size:clamp(34px,5vw,46px) !important; line-height:1.08 !important; }
+.g2-prot{ display:flex; flex-direction:column; align-items:flex-end; gap:2px; font-size:12px; color:#7D848D; }
+.g2-prot b{ font-size:26px; font-weight:300; color:#F2F3F5; }
+.g2-home-grid{ display:grid; grid-template-columns:1fr; gap:14px; }
+.g2-card{ border-radius:24px; background:rgba(255,255,255,.035); box-shadow:inset 0 0 0 1px rgba(255,255,255,.07); padding:16px 18px; }
+.g2-card-h{ display:flex; justify-content:space-between; align-items:center; margin-bottom:4px; }
+html body .g2-link{ all:unset; cursor:pointer; font-size:12px; color:#B8BEC6; }
+.g2-vaultcard{ position:relative; overflow:hidden; min-height:330px; border-radius:28px; display:flex; align-items:flex-end; text-decoration:none; color:#F2F3F5; cursor:pointer;
+  background:radial-gradient(ellipse at 50% 35%,rgba(110,130,165,.14),transparent 60%),rgba(255,255,255,.02); box-shadow:inset 0 0 0 1px rgba(255,255,255,.07); }
+.g-door.g2-door-in{ display:block; position:absolute; left:50%; top:18px; right:auto; bottom:auto; width:270px; margin-left:-135px; opacity:1; z-index:0; -webkit-mask:none; mask:none; }
+.g2-vc-txt{ position:relative; z-index:1; display:flex; flex-direction:column; gap:3px; padding:18px 20px; width:100%; background:linear-gradient(transparent,rgba(0,0,0,.85) 45%); }
+.g2-vc-txt b{ font-size:40px; font-weight:300; line-height:1; }
+.g2-vc-s{ font-size:13px; color:#B8BEC6; } .g2-vc-w{ font-size:13px; color:#E0B880; }
+html body .g2-ag{ all:unset; cursor:pointer; display:flex; align-items:center; justify-content:space-between; gap:12px; min-height:54px; border-bottom:1px solid rgba(255,255,255,.06); width:100%; box-sizing:border-box; }
+html body .g2-ag:last-child{ border-bottom:0; }
+.g2-ag-t{ display:flex; flex-direction:column; gap:2px; font-size:15px; color:#F2F3F5; } .g2-ag-t i{ font-style:normal; font-size:12px; color:#7D848D; }
+.g2-ag-v{ font-size:13px; color:#B8BEC6; } .g2-ag-empty{ padding:14px 0; font-size:13px; color:#7D848D; }
+.g2-tiles{ display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.g2-tile{ display:flex; flex-direction:column; justify-content:space-between; gap:10px; min-height:92px; padding:14px 16px; border-radius:20px; text-decoration:none; cursor:pointer;
+  background:rgba(255,255,255,.035); box-shadow:inset 0 0 0 1px rgba(255,255,255,.07); color:#7D848D; font-size:12px; }
+.g2-tile b{ font-size:30px; font-weight:300; color:#F2F3F5; } .g2-tile.warn b{ color:#E0B880; }
+.g2-tile:hover{ background:rgba(255,255,255,.06); }
+.g2-recent{ padding:12px 16px; } .g2-recent .g2-row{ cursor:pointer; }
+@media (min-width:900px){
+  .g2-home-grid{ grid-template-columns:1.25fr 1fr; }
+  .g2-vaultcard{ min-height:360px; } .g-door.g2-door-in{ left:auto; right:-60px; top:-40px; margin:0; width:340px; }
+  .g2-tiles{ grid-template-columns:repeat(4,minmax(0,1fr)); }
+}
+
+/* ===================== ЗАДАЧИ ===================== */
+html:root body .app .task-add{ background:rgba(255,255,255,.05) !important; background-image:none !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important; border-radius:26px !important; }
+html:root body .app .task-add input.field:not([type=checkbox]){ background:transparent !important; border:0 !important; box-shadow:none !important; color:#F2F3F5 !important; }
+html:root body .app .task-add *{ color:#B8BEC6; }
+html:root body .app .task-row{ background:transparent !important; border:0 !important; border-bottom:1px solid rgba(255,255,255,.06) !important; border-radius:0 !important; box-shadow:none !important; min-height:58px; color:#F2F3F5 !important; }
+html:root body .app .task-text{ color:#F2F3F5 !important; font-size:15px !important; }
+html:root body .app .task-row.done .task-text{ color:#7D848D !important; }
+html:root body .app .task-check{ width:22px !important; height:22px !important; border-radius:7px !important; background:transparent !important; border:0 !important; box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35) !important; color:#000 !important; }
+html:root body .app .task-row.done .task-check{ background:#F2F3F5 !important; box-shadow:none !important; }
+html:root body .app .task-due, html:root body .app .task-date, html:root body .app .task-cal{ background:transparent !important; border:0 !important; color:#7D848D !important; box-shadow:none !important; }
+html:root body .app .task-pri{ color:#E0B880 !important; background:transparent !important; }
+html:root body .app .task-divider{ color:#7D848D !important; background:transparent !important; border:0 !important; font-size:12px !important; text-transform:none !important; letter-spacing:0 !important; }
+html:root body .app.ws-tasks #list{ border-radius:24px; }
+
+/* ===================== ЗАМЕТКИ ===================== */
+html:root body .app #list .note-row, html:root body .app.ws-notes #list .tile{ background:rgba(255,255,255,.04) !important; background-image:none !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important; border-radius:20px !important; color:#F2F3F5 !important; }
+html:root body .app #list .note-row *, html:root body .app.ws-notes #list .tile *{ color:inherit; }
+html:root body .app #list .note-row:hover{ background:rgba(255,255,255,.07) !important; }
+html:root body .app .nt-bg, html:root body .app .tile-glow{ display:none !important; }
+
+/* ===================== КАЛЕНДАРЬ ===================== */
+html:root body .app .cal, html:root body .app .cal-bar{ background:transparent !important; color:#F2F3F5 !important; }
+html:root body .app .cal-bar h2, html:root body .app .cal-title, html:root body .app .cal-bar b{ font-weight:300 !important; color:#F2F3F5 !important; }
+html:root body .app .cal-segs{ background:rgba(255,255,255,.05) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important; border:0 !important; border-radius:17px !important; padding:3px !important; }
+html:root body .app .cal-seg{ background:transparent !important; color:#B8BEC6 !important; border:0 !important; box-shadow:none !important; border-radius:14px !important; }
+html:root body .app .cal-seg.on{ background:#F2F3F5 !important; color:#000 !important; }
+html:root body .app .cal-bar button:not(.cal-seg){ background:rgba(255,255,255,.05) !important; color:#F2F3F5 !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1) !important; border-radius:999px !important; }
+html:root body .app .aw-d{ background:transparent !important; border:0 !important; box-shadow:none !important; border-radius:16px !important; color:#7D848D !important; }
+html:root body .app .aw-d b{ color:#F2F3F5 !important; font-weight:400 !important; }
+html:root body .app .aw-d.on{ background:#F2F3F5 !important; } html:root body .app .aw-d.on *{ color:#000 !important; }
+html:root body .app .aw-d.today b{ color:#F2F3F5 !important; }
+html:root body .app .cal [class*="now"]{ background:#F2F3F5 !important; border-color:#F2F3F5 !important; }
+html:root body .app .cal *{ border-color:rgba(255,255,255,.06) !important; }
+html:root body .app .cg-ev, html:root body .app .cg-chip{ background:rgba(255,255,255,.09) !important; color:#F2F3F5 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.16) !important; border:0 !important; }
+html:root body .app .cg-ev *, html:root body .app .cg-chip *{ color:#F2F3F5 !important; }
+html:root body .app .cal-dot{ background:#B8BEC6 !important; }
+
+/* ===================== МЕНЮ (телефон: выезжающая панель) ===================== */
+html:root body .app .side{ background:rgba(10,11,13,.96) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.07) !important; }
+html:root body .app .side .avatar{ background:radial-gradient(circle at 35% 25%,#2E323A,#0B0C0E 75%) !important; color:#F2F3F5 !important; }
+html:root body .app .side-foot button, html:root body .app .side-foot .ib{ background:rgba(255,255,255,.06) !important; color:#F2F3F5 !important; border:0 !important; }
+html:root body .app .side-tools .nav-item{ color:#B8BEC6 !important; }
+html:root body .app .side .ic.accent{ color:#F2F3F5 !important; }
+
+/* домашняя/старые блоки, которые больше не нужны на главной */
+html:root body .app.ws-home .list-sub{ display:none !important; }
+html:root body .app.ws-home > .g-door{ display:none !important; }
+html:root body #v-vault .task-add input#task-new{ background:transparent !important; background-image:none !important; box-shadow:none !important; border:0 !important; color:#F2F3F5 !important; }
+html:root body #v-vault .task-add::after, html:root body #v-vault .task-add::before{ display:none !important; }
+html:root body #v-vault #list .task-row{ background:transparent !important; border-radius:0 !important; box-shadow:none !important; border:0 !important; border-bottom:1px solid rgba(255,255,255,.06) !important; margin:0 !important; }
+html:root body #v-vault.ws-tasks #list{ background:rgba(255,255,255,.035); box-shadow:inset 0 0 0 1px rgba(255,255,255,.07); border-radius:24px; padding:0 16px 8px; }
+html:root body #v-vault.ws-tasks #list .task-add{ margin:12px 0 6px !important; }
+html:root body #v-vault #list .task-row .ib{ background:transparent !important; border:0 !important; box-shadow:none !important; color:#7D848D !important; }
+html:root body #v-vault .cal [class*="now"]::before, html:root body #v-vault .cal [class*="now"]::after{ background:#F2F3F5 !important; border-color:#F2F3F5 !important; }
+html:root body .app .bk-banner{ background:rgba(255,255,255,.035) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(224,184,128,.25) !important; border-radius:20px !important; color:#F2F3F5 !important; margin:0 8px 14px !important; }
+html:root body .app .bk-banner small{ color:#B8BEC6 !important; } html:root body .app .bk-banner .bk-ic{ color:#E0B880 !important; background:transparent !important; }
+html:root body .app .bk-banner .bk-now{ background:#F2F3F5 !important; color:#000 !important; border:0 !important; border-radius:999px !important; }
+html:root body .app .bk-banner .bk-later{ background:transparent !important; color:#B8BEC6 !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.12) !important; border-radius:999px !important; }
+
+/* ===================== СТАРТОВАЯ СТРАНИЦА И ВХОД ===================== */
+.g-door.g-door-in{ display:block; position:relative; inset:auto; width:min(100%,460px); margin:auto; opacity:1; z-index:1; }
+html:root body .landing, html:root body .center-page{ --lime:#F2F3F5; --accent:#F2F3F5; background:radial-gradient(ellipse at 75% 30%,rgba(110,130,165,.14),transparent 55%),#000 !important; }
+html:root body .hero-art, html:root body .art-dial{ display:flex !important; align-items:center; justify-content:center; background:transparent !important; box-shadow:none !important; border:0 !important; }
+html:root body .hero-art > svg, html:root body .art-dial > svg, html:root body .hero-art::before, html:root body .hero-art::after, html:root body .art-panel::before, html:root body .art-panel::after, html:root body .art-dial::before, html:root body .art-dial::after{ display:none !important; }
+html:root body .art-dial .g-door-in{ width:min(100%,300px); }
+html:root body .art-panel{ background:radial-gradient(ellipse at 50% 40%,rgba(110,130,165,.16),transparent 65%),#000 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.07) !important; border:0 !important; }
+html:root body .art-cap, html:root body .wordmark-sm{ color:#F2F3F5 !important; font-weight:300 !important; }
+html:root body .hero-h, html:root body .l-h2, html:root body .tile h3, html:root body .center-page .p-title{ font-weight:300 !important; letter-spacing:-.02em !important; color:#F2F3F5 !important; }
+html:root body .hero-h .hl{ background:rgba(255,255,255,.08) !important; color:#F2F3F5 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.18) !important; border-radius:18px !important; padding:0 .18em !important; }
+html:root body .hero-sub{ color:#B8BEC6 !important; }
+html:root body .badge, html:root body .l-nav{ background:rgba(255,255,255,.035) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.07) !important; border:0 !important; color:#B8BEC6 !important; }
+html:root body .badge .dot{ background:#E0B880 !important; }
+html:root body .pill.dark-btn, html:root body #b-signin, html:root body .center-page .panel button.primary, html:root body .center-page .panel > button:not(.ghost):not(.link), html:root body .center-page form button[type=submit]{ background:#F2F3F5 !important; color:#000 !important; border:0 !important; }
+html:root body .pill.outline, html:root body .pill.ghost{ background:rgba(255,255,255,.05) !important; color:#F2F3F5 !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.12) !important; }
+html:root body .marquee-wrap{ background:transparent !important; transform:none !important; border-top:1px solid rgba(255,255,255,.07); border-bottom:1px solid rgba(255,255,255,.07); }
+html:root body .marquee{ font-weight:300 !important; color:#B8BEC6 !important; } html:root body .marquee i{ color:#7D848D !important; font-style:normal; }
+html:root body .tile, html:root body .compare, html:root body .crow, html:root body .sec-block{ background:rgba(255,255,255,.035) !important; color:#F2F3F5 !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.07) !important; }
+html:root body .tile p, html:root body .sec-block p{ color:#B8BEC6 !important; }
+html:root body .landing .l-head .brand .ic, html:root body .landing .ic.accent{ color:#F2F3F5 !important; }
+html:root body .center-page .panel{ background:rgba(255,255,255,.035) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important; border-radius:28px !important; color:#F2F3F5 !important; }
+html:root body .center-page .panel input:not([type=checkbox]), html:root body .center-page .panel .field{ background:rgba(255,255,255,.05) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.09) !important; border-radius:16px !important; color:#F2F3F5 !important; }
+html:root body .center-page .p-links a, html:root body .center-page .muted{ color:#7D848D !important; }
+html:root body .center-page .words div{ background:rgba(255,255,255,.04) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important; color:#F2F3F5 !important; }
+html:root body .marquee, html:root body .marquee *, html:root body .art-cap, html:root body .art-cap *{ font-weight:300 !important; font-family:"SF Pro Display","Segoe UI Variable Display","Segoe UI",Inter,system-ui,sans-serif !important; }
+@media (max-width:980px){
+  html:root body #v-unlock .art-panel{ display:flex !important; flex-direction:column; align-items:center; background:transparent !important; box-shadow:none !important; min-height:0 !important; height:auto !important; padding:24px 0 0 !important; margin:0 !important; position:relative !important; inset:auto !important; width:100% !important; }
+  html:root body #v-unlock .art-panel .art-cap, html:root body #v-unlock .art-panel .wordmark-sm{ display:none !important; }
+  html:root body #v-unlock .art-dial{ width:240px !important; height:240px !important; position:relative !important; inset:auto !important; transform:none !important; margin:0 auto !important; }
+  html:root body #v-unlock .art-dial .g-door-in{ width:240px; }
+  html:root body #v-unlock{ flex-direction:column !important; }
+}

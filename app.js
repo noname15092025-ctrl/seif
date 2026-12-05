@@ -1268,7 +1268,7 @@ function setView(v) {
 let taskFilter = "all";
 function wsHero(title, sub, chips) {
   const h = $("ws-head"); if (!h) return;
-  h.innerHTML = `<section class="ws-hero"><div class="ws-hero-l"><span class="ws-hero-sub">${sub}</span><h1 class="ws-hero-t">${title}</h1></div>${chips ? `<div class="ws-chips">${chips}</div>` : ""}</section>`;
+  h.innerHTML = `<section class="g2-hero"><div class="g2-hero-top"><div class="g2-hero-l"><span class="g2-sub">${sub}</span><h1 class="g2-h1">${title}</h1></div></div>${chips ? `<div class="g2-pills ws-chips">${chips}</div>` : ""}</section>`;
 }
 $("ws-head") && $("ws-head").addEventListener("click", e => {
   const lm = e.target.closest("[data-listmode]"); if (lm) { listMode = lm.dataset.listmode; try { localStorage.setItem("vault.listmode", listMode); } catch {} render(); return; }
@@ -1316,20 +1316,34 @@ function renderHome() {
   const recentHtml = recent.length ? recent.map(x => `<a class="dash-rec" data-open="${esc(x.id)}"><span class="dash-rec-ava">${esc(initial(x.title))}</span><span class="dash-rec-n">${esc(x.title)}</span><span class="dash-rec-u">${esc(subline(x))}</span><span class="dash-rec-t">${esc(relTime(Math.max(x.used || 0, x.updated)))}</span></a>`).join("") : `<div class="dash-empty">${T("Пока пусто", "Nothing yet")}</div>`;
   const recentTiles = recent.length ? recent.map(x => { const sg = strengthTag(x); return `<a class="tile" data-open="${esc(x.id)}"><span class="tile-glow${sg.cls === "weak" ? " warn" : ""}"></span><span class="tile-top"><span class="tile-ava">${esc(initial(x.title))}</span><span class="tile-type">${esc(tLabel(x))}</span></span><span class="tile-mid"><span class="tile-n">${esc(x.title)}</span><span class="tile-u">${esc(subline(x))}</span></span><span class="tile-bot">${sg.label ? `<span class="pill-str ${sg.cls}">${sg.label}</span>` : "<span></span>"}<span class="tile-d">${esc(relTime(Math.max(x.used || 0, x.updated)))}</span></span></a>`; }).join("") : `<div class="dash-empty">${T("Пока пусто", "Nothing yet")}</div>`;
   const recentBlock = `<div class="dash-recent-head"><h2 class="dash-h2">${T("Недавние", "Recent")}</h2><div class="rec-toggle sm"><button class="rec-seg${recentMode === "list" ? " on" : ""}" data-recentmode="list">${T("Список", "List")}</button><button class="rec-seg${recentMode === "tiles" ? " on" : ""}" data-recentmode="tiles">${T("Плитка", "Tiles")}</button></div></div>` + (recentMode === "tiles" ? `<div class="rec-tiles-grid">${recentTiles}</div>` : `<div class="dash-recent">${recentHtml}</div>`);
-  const stat = (k, v, cls) => `<div class="dash-stat"><span class="dash-stat-k">${k}</span><span class="dash-stat-v${cls ? " " + cls : ""}">${v}</span></div>`;
+  const door = `<span class="g-door g2-door-in" aria-hidden="true"><span class="r"></span><span class="b"></span><span class="f"></span><span class="w"><i></i><i></i><i></i></span><span class="h"></span><span class="s"></span><span class="l"></span></span>`;
+  const now = new Date();
+  const occ = typeof occInRangeAll === "function" ? occInRangeAll(now, cAddDays(cDayStart(now), 2)).sort((a, b) => a.s - b.s).slice(0, 3) : [];
+  const tm = dt => dt.toLocaleTimeString(lang === "en" ? "en-GB" : "ru-RU", { hour: "2-digit", minute: "2-digit" });
+  const agenda = occ.map(o => `<button type="button" class="g2-ag" data-home-occ="${esc(occKey(o))}"><span class="g2-ag-t"><span>${esc(o.e.title || T("Без названия", "(No title)"))}</span><i>${T("событие", "event")}</i></span><span class="g2-ag-v">${cSameDay(o.s, now) ? (o.e.allDay ? T("весь день", "all day") : tm(o.s)) : T("завтра", "tomorrow")}</span></button>`)
+    .concat(tasksList().filter(x => !x.done).slice(0, 4 - Math.min(occ.length, 3)).map(x => `<button type="button" class="g2-ag" data-view="tasks"><span class="g2-ag-t"><span>${esc(x.title || "")}</span><i>${T("задача", "task")}</i></span><span class="g2-ag-v">›</span></button>`)).join("")
+    || `<div class="g2-ag-empty">${T("На сегодня ничего не запланировано", "Nothing planned for today")}</div>`;
+  const tile = (k, v, attr, warn) => `<a class="g2-tile${warn ? " warn" : ""}" ${attr}><span>${k}</span><b>${v}</b></a>`;
+  const words = n => T(plural(n, "запись", "записи", "записей"), n === 1 ? "entry" : "entries");
   $("list").innerHTML = backupBannerHtml() + `
-    <section class="dash-hero">
-      <div class="dash-hero-l"><span class="dash-date">${esc(dateStr)}</span><h1 class="dash-greet">${esc(greet())}${name ? ", " + esc(name) : ""}</h1></div>
-      <div class="dash-cards">
-        <div class="dash-score"><div class="dash-score-l"><span class="dash-stat-k">${T("Защита сегодня", "Protection today")}</span><span class="dash-score-v">${d.score} <span>%</span></span></div><span class="dash-dial"><span class="dash-dial-dot"></span></span></div>
-        ${stat(T("Записей", "Entries"), d.total, "")}${stat(T("Слабые", "Weak"), d.weak, d.weak ? "c-warn" : "")}${stat(T("Утечки", "Leaks"), d.leaked, d.leaked ? "c-bad" : "")}
+    <section class="g2-home">
+      <div class="g2-home-top">
+        <div class="g2-hero-l"><span class="g2-sub">${esc(dateStr)}</span><h1 class="g2-h1 g2-greet">${esc(greet())}${name ? ",<br>" + esc(name) : ""}</h1></div>
+        <div class="g2-prot"><span>${T("Защита", "Protection")}</span><b>${d.score}%</b></div>
       </div>
-    </section>
-    ${catsHead}
-    <div class="dash-cats">${catHtml}</div>
-    ${homeUpcomingHtml()}${recentBlock}`;
+      <div class="g2-home-grid">
+        <a class="g2-vaultcard" data-filter="all">${door}<span class="g2-vc-txt"><span class="g2-sub">${T("Сейф", "Vault")}</span><b>${d.total}</b><span class="g2-vc-s">${words(d.total)} · ${T("всё зашифровано", "all encrypted")}</span>${d.weak ? `<span class="g2-vc-w">${d.weak} ${T(plural(d.weak, "пароль стоит", "пароля стоит", "паролей стоит"), d.weak === 1 ? "password needs" : "passwords need")} ${T("обновить", "an update")}</span>` : ""}</span></a>
+        <div class="g2-card g2-today"><div class="g2-card-h"><span class="g2-sub">${T("Сегодня", "Today")}</span><button type="button" class="g2-link" data-view="calendar">${T("Календарь", "Calendar")} ›</button></div>${agenda}</div>
+      </div>
+      <div class="g2-tiles">
+        ${tile(T("Пароли", "Passwords"), pwEntries().length, 'data-filter="all"')}
+        ${tile(T("Стоит обновить", "Need update"), d.weak, 'data-filter="attention"', d.weak > 0)}
+        ${tile(T("Заметки", "Notes"), notesList().length, 'data-view="notes"')}
+        ${tile(T("Задачи", "Tasks"), tasksList().filter(x => !x.done).length, 'data-view="tasks"')}
+      </div>
+      ${recent.length ? `<div class="g2-card g2-recent"><div class="g2-card-h"><span class="g2-sub">${T("Недавние", "Recent")}</span></div>${recent.map(x => `<a class="g2-row" data-open="${esc(x.id)}"><span class="g2-ava">${esc(initial(x.title))}</span><span class="g2-t"><span class="g2-n">${esc(x.title)}</span><span class="g2-u">${esc(subline(x))}</span></span><span class="g2-d">${esc(relTime(Math.max(x.used || 0, x.updated)))}</span></a>`).join("")}</div>` : ""}
+    </section>`;
 }
-
 /* Markdown для заметок — в md.js (mdToHtml, mdInline, mdTasks, mdToggleTask, mdTags, mdLinks) */
 /* Заметки — тип "page": заголовок + текст (Markdown), автосохранение, режимы правки/просмотра */
 let noteMode = "preview";
