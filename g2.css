@@ -471,3 +471,66 @@ html:root body #v-unlock .auth-side .panel{ width:min(440px,100%) !important; pa
 .auth-foot{ display:flex; align-items:center; gap:8px; margin:0; font-size:12px; color:rgba(255,255,255,.45); }
 .af-dot{ width:6px; height:6px; border-radius:50%; background:#F2F3F5; box-shadow:0 0 8px rgba(255,255,255,.8); }
 @media (max-width:899px){ .art-feats{ display:none; } }
+/* v182: vault screen as GDWinVault mockup */
+@media (min-width:1100px){
+html:root body .app.ws-vault .list-pane{ display:flex !important; flex-direction:column !important; gap:14px !important; position:relative; }
+html:root body .app.ws-vault .list-pane > .ws-head{ order:0; } html:root body .app.ws-vault .list-pane > .list-top{ order:1; } html:root body .app.ws-vault .list-pane > #list{ order:3; }
+html:root body .app.ws-vault .list-pane > .list-sub{ display:none !important; }
+html:root body .app.ws-vault .list-top{ display:block !important; padding:0 !important; margin:0 !important; background:none !important; border:0 !important; position:static !important; }
+html:root body .app.ws-vault .list-top #search{ width:100% !important; height:44px !important; border-radius:22px !important; }
+html:root body .app.ws-vault .list-top > :not(#search):not(#b-new-entry):not(label){ display:none !important; }
+html:root body .app.ws-vault #b-new-entry{ position:absolute !important; top:24px; right:8px; z-index:3; }
+html:root body .app.ws-vault .g2-seg{ display:none !important; }
+}
+/* detail: header actions + 2-col fields */
+html:root body #detail-view .d-head{ display:flex !important; align-items:center !important; gap:18px !important; }
+html:root body #detail-view .d-head > div:not(.d-hact){ flex:1; min-width:0; }
+html:root body #detail-view .d-head .ava{ width:72px !important; height:72px !important; border-radius:22px !important; font-size:28px !important; font-weight:300 !important; background:radial-gradient(circle at 35% 25%,#2A2E35,#0B0C0E 75%) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.12) !important; color:#B8BEC6 !important; }
+html:root body #detail-view .d-title{ font-size:32px !important; font-weight:300 !important; }
+.d-hact{ display:flex; gap:8px; flex:none; }
+.d-hact button{ height:40px; padding:0 18px; border-radius:20px; font-size:13px; font-weight:500; }
+@media (max-width:640px){ html:root body #detail-view .d-head{ flex-wrap:wrap !important; } .d-hact{ width:100%; } .d-hact button{ flex:1; } }
+@media (min-width:1100px){
+html:root body #detail-view:not(.hidden){ display:grid !important; grid-template-columns:1fr 1fr; column-gap:36px; align-content:start; }
+html:root body #detail-view > *{ grid-column:1 / -1; }
+html:root body #detail-view > .d-pair{ grid-column:auto; }
+html:root body #detail-view > .d-pair.note, html:root body #detail-view > .d-pair.wide, html:root body #detail-view > .d-pair.notes{ grid-column:1 / -1; }
+html:root body #detail-view .d-head{ margin-bottom:22px !important; }
+html:root body #detail-view .d-strength{ max-width:420px; margin-top:22px !important; }
+html:root body #detail-view .d-btns{ margin-top:auto !important; padding-top:26px; }
+}
+.d-pair{ min-width:0; }
+
+/* v182: unlock page centered like mockup (door above form) */
+@media (min-width:900px){
+html:root body #v-unlock.split:not(.hidden){ display:flex !important; flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:0 !important; padding:40px 20px !important; min-height:100vh; box-sizing:border-box; }
+html:root body #v-unlock .art-panel{ display:flex !important; flex-direction:column; align-items:center; background:none !important; border:0 !important; box-shadow:none !important; padding:0 !important; width:auto !important; height:auto !important; min-height:0 !important; position:relative !important; inset:auto !important; overflow:visible !important; }
+html:root body #v-unlock .art-panel .wordmark-sm{ position:fixed !important; top:28px; left:36px; letter-spacing:.4em; font-size:13px; color:#B8BEC6; }
+html:root body #v-unlock .art-dial .sv{ width:min(300px,34vh) !important; }
+html:root body #v-unlock .art-panel::after{ content:""; display:block; width:280px; height:40px; margin-top:-6px; border-radius:50%; background:radial-gradient(ellipse,rgba(130,150,180,.12),transparent 70%); }
+html:root body #v-unlock .art-cap, html:root body #v-unlock .art-feats{ display:none !important; }
+html:root body #v-unlock .auth-side{ width:auto !important; min-height:0 !important; padding:0 !important; margin-top:8px; }
+html:root body #v-unlock .auth-side .panel{ width:min(420px,92vw) !important; }
+}
+/* v182: calendar as GDWinCalendar mockup */
+@media (min-width:1100px){
+html:root body .app.ws-cal .list-pane{ position:relative; }
+html:root body .app.ws-cal .list-top{ height:0 !important; min-height:0 !important; padding:0 !important; margin:0 !important; border:0 !important; background:none !important; overflow:visible !important; }
+html:root body .app.ws-cal .list-top > :not(#b-new-entry){ display:none !important; }
+html:root body .app.ws-cal #b-new-entry{ position:absolute !important; top:22px; right:8px; z-index:3; }
+html:root body .app.ws-cal .ws-head, html:root body .app.ws-cal .list-sub{ display:none !important; }
+html:root body .app.ws-cal .cal-bar{ display:flex !important; align-items:flex-end !important; gap:10px !important; padding:6px 150px 20px 8px !important; margin:0 !important; }
+html:root body .app.ws-cal .cal-title{ order:-1; margin:0 auto 0 0 !important; font-size:34px !important; font-weight:300 !important; }
+html:root body .app.ws-cal .cal-segs{ order:1; height:40px; box-sizing:border-box; }
+html:root body .app.ws-cal .cal-nav{ order:2; }
+html:root body .app.ws-cal .cal-today{ order:3; height:40px; padding:0 18px !important; border-radius:20px !important; background:rgba(255,255,255,.05) !important; border:1px solid rgba(255,255,255,.09) !important; color:#F2F3F5 !important; }
+html:root body .app.ws-cal .cal-nav{ width:40px; height:40px; border-radius:50% !important; background:rgba(255,255,255,.05) !important; border:1px solid rgba(255,255,255,.09) !important; }
+html:root body .app.ws-cal .cal-wrap{ display:block !important; }
+html:root body .app.ws-cal .cal-side{ display:none !important; }
+html:root body .app.ws-cal .cal-main{ width:100% !important; border-radius:24px !important; background:rgba(255,255,255,.035) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.07) !important; padding:0 20px 20px !important; }
+}
+html:root body .cg-headrow{ border-bottom:1px solid rgba(255,255,255,.06) !important; background:transparent !important; }
+html:root body .cg-body, html:root body .cg-adrow, html:root body .cg-col, html:root body .cg-day{ background:transparent !important; }
+html:root body .cg-ev, html:root body .cg-chip{ background:rgba(255,255,255,.05) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.09) !important; border-radius:12px !important; color:#F2F3F5 !important; }
+html:root body #detail-view .d-hact .g2-primary{ background:#F2F3F5 !important; color:#0B0C0E !important; border:0 !important; }
+html:root body #detail-view .d-hact .ghost{ background:rgba(255,255,255,.05) !important; border:1px solid rgba(255,255,255,.12) !important; color:#F2F3F5 !important; }

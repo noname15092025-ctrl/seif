@@ -1113,7 +1113,7 @@ $("list").onclick = async e => {
   $("v-vault").classList.add("show-detail"); $("detail").scrollTop = 0;
 };
 const ib = (act, icon, label) => `<button type="button" class="ib" data-act="${act}" aria-label="${esc(label)}" title="${esc(label)}"><svg class="ic"><use href="#${icon}"/></svg></button>`;
-function field(label, valueHtml, actions = "", cls = "") { return `<p class="d-label">${label}</p><div class="d-field ${cls}"><span>${valueHtml}</span>${actions}</div>`; }
+function field(label, valueHtml, actions = "", cls = "") { return `<div class="d-pair ${cls}"><p class="d-label">${label}</p><div class="d-field ${cls}"><span>${valueHtml}</span>${actions}</div></div>`; }
 function renderDetail() {
   const x = entries.find(y => y.id === selectedId), box = $("detail-view");
   if (!x) {
@@ -1124,7 +1124,7 @@ function renderDetail() {
   const show = T("Показать", "Show"), copy = T("Скопировать", "Copy"), dots = '<span class="dots">••••••••••••</span>';
   const changed = new Date(x.updated || x.created).toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long", year: "numeric" });
   let h = `<div class="d-head"><button class="ib back" data-detail-back aria-label="${T("Назад", "Back")}"><svg class="ic"><use href="#i-back"/></svg></button>
-    <span class="ava">${esc(initial(x.title))}</span><div><h2 class="d-title">${esc(x.title)}</h2><span class="d-meta">${TYPE_NAME(x.type)} · ${T("Изменено ", "Changed ")}${changed}</span></div></div>`;
+    <span class="ava">${esc(initial(x.title))}</span><div><h2 class="d-title">${esc(x.title)}</h2><span class="d-meta">${TYPE_NAME(x.type)} · ${T("Изменено ", "Changed ")}${changed}</span></div><!--dhact--></div>`;
   if (x.type === "loyalty" && x.f && x.f.num) {
     const svg = barcodeSvg(x.f.num, x.f.fmt);
     h += `<div class="lc-card" data-brand="${esc(x.title)}"><span class="lc-card-n">${esc(x.title)}</span>${x.f.holder ? `<span class="lc-card-h">${esc(x.f.holder)}</span>` : ""}</div>
@@ -1170,8 +1170,10 @@ function renderDetail() {
   if (x.deletedAt) {
     h += `<p class="trash-note">${T("Запись в корзине. Она удалится навсегда ", "This entry is in the trash. It will be deleted for good on ")}${new Date(x.deletedAt + TRASH_DAYS * 864e5).toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long" })}.</p>` +
       `<div class="d-btns"><button data-act="restore">${T("Восстановить", "Restore")}</button><button class="danger" data-act="purge">${T("Удалить навсегда", "Delete forever")}</button></div>`;
-  } else
-  h += `<div class="d-btns">${x.pass && x.type !== "card" ? `<button class="g2-primary" data-act="copypass">${T("Копировать пароль", "Copy password")}</button>` : ""}<button class="ghost" data-act="edit">${T("Изменить", "Edit")}</button><button class="ghost" data-act="share">${T("Поделиться", "Share")}</button><button class="ghost" data-act="fav">${x.fav ? T("Убрать из избранного", "Unfavorite") : T("В избранное", "Favorite")}</button><button class="danger" data-act="del">${T("В корзину", "Move to trash")}</button></div>`;
+  } else {
+  h = h.replace("<!--dhact-->", `<div class="d-hact"><button class="ghost" data-act="edit">${T("Изменить", "Edit")}</button>${x.pass && x.type !== "card" ? `<button class="g2-primary" data-act="copypass">${T("Копировать пароль", "Copy password")}</button>` : ""}</div>`);
+  h += `<div class="d-btns"><button class="ghost" data-act="share">${T("Поделиться", "Share")}</button><button class="ghost" data-act="fav">${x.fav ? T("Убрать из избранного", "Unfavorite") : T("В избранное", "Favorite")}</button><button class="danger" data-act="del">${T("В корзину", "Move to trash")}</button></div>`;
+  }
   const cp = $("copied"); $("detail").appendChild(cp); cp.classList.add("hidden");
   box.innerHTML = h;
   // таймер TOTP пишет в .code и .left: привязываем элемент обратного отсчёта
