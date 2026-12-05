@@ -1066,7 +1066,25 @@ function strengthTag(x) {
 function plural(n, one, few, many) { const a = n % 10, b = n % 100; return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many; }
 $("top-brand") && ($("top-brand").onclick = e => { e.preventDefault(); $("search").value = ""; $("v-vault").classList.remove("nav-open"); setView("home"); scrollTo(0, 0); });
 $("vault-chips") && ($("vault-chips").onclick = e => { const b = e.target.closest("[data-chip]"); if (!b) return; filter = b.dataset.chip; renderNav(); render(); scrollTo(0, 0); });
-$("search").oninput = () => { if (view === "home" && $("search").value) { view = "vault"; filter = "all"; setViewChrome("vault"); renderNav(); } render(); };
+const hsPop = (() => { const d = document.createElement("div"); d.id = "hs-pop"; d.className = "hs-pop hidden"; $("search").after(d); return d; })();
+const hsHide = () => hsPop.classList.add("hidden");
+const hsKind = x => x.type === "page" ? ["notes", T("Заметка", "Note")] : x.type === "task" ? ["tasks", T("Задача", "Task")] : x.type === "event" ? ["calendar", T("Событие", "Event")] : ["vault", TYPE_NAME(x.type)];
+const hsOpen = id => {
+  const x = live().find(e => e.id === id); if (!x) return; const [v] = hsKind(x);
+  hsHide(); setView(v); if (v === "vault") filter = "all";
+  render(); const el = $("list").querySelector(`[data-id="${CSS.escape(id)}"]`); if (el) { el.click(); el.scrollIntoView({ block: "center" }); }
+};
+const hsRender = () => {
+  const q = $("search").value.trim().toLowerCase(); if (view !== "home" || !q) { hsHide(); return; }
+  const res = live().filter(x => ((x.title || "") + " " + (x.type === "page" || x.type === "task" || x.type === "event" ? "" : subline(x))).toLowerCase().includes(q)).slice(0, 8);
+  hsPop.innerHTML = res.length ? res.map(x => { const [, k] = hsKind(x); return `<button type="button" class="hs-item" data-hs="${esc(x.id)}"><span class="hs-ava">${esc(initial(x.title || "?"))}</span><span class="hs-t"><b>${esc(x.title || T("Без названия", "Untitled"))}</b><small>${esc(k)}</small></span><span class="hs-go">›</span></button>`; }).join("") : `<div class="hs-empty">${T("Ничего не найдено", "Nothing found")}</div>`;
+  hsPop.classList.remove("hidden");
+};
+hsPop.addEventListener("mousedown", e => { const b = e.target.closest("[data-hs]"); if (b) { e.preventDefault(); hsOpen(b.dataset.hs); } });
+$("search").addEventListener("blur", () => setTimeout(hsHide, 150));
+$("search").addEventListener("focus", () => { if (view === "home") hsRender(); });
+$("search").addEventListener("keydown", e => { if (view !== "home") return; if (e.key === "Escape") hsHide(); if (e.key === "Enter") { const f = hsPop.querySelector("[data-hs]"); if (f) { e.preventDefault(); hsOpen(f.dataset.hs); } } });
+$("search").oninput = () => { if (view === "home") { hsRender(); return; } render(); };
 $("sort").onchange = render;
 $("list").onclick = async e => {
   if (view === "calendar") { calClick(e); return; }

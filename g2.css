@@ -723,3 +723,21 @@ html:root body .g2-tile .g2-tile-h{ display:flex; justify-content:space-between;
 .g2-tile.warn .g2-tile-bar em{ background:#C9A57A; }
 .g2-tile-m{ font-size:11px; color:#6B7178; }
 .g2-p0{width:0}.g2-p1{width:10%}.g2-p2{width:20%}.g2-p3{width:30%}.g2-p4{width:40%}.g2-p5{width:50%}.g2-p6{width:60%}.g2-p7{width:70%}.g2-p8{width:80%}.g2-p9{width:90%}.g2-p10{width:100%}
+/* v195: home search suggestions */
+html:root body #v-vault .list-top{ position:relative; }
+html:root body .hs-pop{ position:absolute; z-index:60; top:calc(100% + 8px); left:0; right:0; max-width:760px; padding:6px; border-radius:22px; background:linear-gradient(180deg,rgba(30,31,35,.92),rgba(20,21,24,.92)); box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),0 24px 60px rgba(0,0,0,.55); backdrop-filter:blur(18px) saturate(1.2); -webkit-backdrop-filter:blur(18px) saturate(1.2); }
+html:root body .hs-pop.hidden{ display:none; }
+.hs-item{ display:flex; align-items:center; gap:12px; width:100%; padding:9px 12px; border:0; border-radius:16px; background:transparent; color:#F2F3F5; text-align:left; cursor:pointer; font:inherit; }
+.hs-item:hover, .hs-item:first-child:focus-visible{ background:rgba(255,255,255,.07); }
+.hs-ava{ width:32px; height:32px; flex:none; border-radius:10px; display:grid; place-items:center; font-size:13px; background:rgba(255,255,255,.06); box-shadow:inset 0 0 0 1px rgba(255,255,255,.10); }
+.hs-t{ flex:1; min-width:0; display:flex; flex-direction:column; }
+.hs-t b{ font-size:14px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.hs-t small{ font-size:12px; color:#7D848D; }
+.hs-go{ color:#7D848D; font-size:18px; }
+.hs-empty{ padding:14px; color:#7D848D; font-size:13px; }
+html:root body #v-vault .hs-pop{ display:flex; flex-direction:column; gap:2px; }
+html:root body #v-vault .hs-pop.hidden{ display:none !important; }
+html:root body #v-vault .hs-pop .hs-item{ background:transparent !important; border:0 !important; box-shadow:none !important; height:auto !important; min-height:0 !important; border-radius:16px !important; padding:9px 12px !important; margin:0 !important; width:100% !important; justify-content:flex-start !important; }
+html:root body #v-vault .hs-pop .hs-item:hover{ background:rgba(255,255,255,.07) !important; }
+html:root body #v-vault .hs-pop .hs-item, html:root body #v-vault .hs-pop .hs-t b, html:root body #v-vault .hs-pop .hs-ava{ color:#F2F3F5 !important; }
+html:root body #v-vault .hs-pop .hs-t small, html:root body #v-vault .hs-pop .hs-go{ color:#7D848D !important; }
