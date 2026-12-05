@@ -101,7 +101,7 @@ function dlAsk(title, ph, digits) {
   });
 }
 async function dlRestoreFromRaw(raw) {
-  const key = await C.importKey("raw", raw, { name: "AES-GCM" }, true, ["encrypt", "decrypt"]), id = await vaultId(key);
+  const key = await regL2(await C.importKey("raw", raw, { name: "AES-GCM" }, true, ["encrypt", "decrypt"]), raw), id = await vaultId(key);
   let box = null; const local = store.all().find(p => p.id === id); if (local) box = local.vault;
   if (syncUrls().length) {
     try { const d = await deriveSync(raw); const best = await syncFetchLatest(d.id, d.auth); if (best && best.vault) { await open(key, best.vault); box = best.vault; const nm = await syncNameDecode(best.name, key); if (nm && !$("p-name").value) $("p-name").value = nm; } } catch {}

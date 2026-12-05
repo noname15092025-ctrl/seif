@@ -102,6 +102,7 @@ async function initWords() {
   const t = await entropyToMnemonic(new Uint8Array(16));
   if (t !== Array(11).fill("abandon").concat("about").join(" ")) throw new Error("Самопроверка BIP39 не пройдена");
   if (!self.Argon2.argon2SelfTest()) throw new Error("Самопроверка Argon2id не пройдена");
+  if (!self.XChaCha || !self.XChaCha.selfTest()) throw new Error("Самопроверка XChaCha20-Poly1305 не пройдена");
 }
 async function entropyToMnemonic(ent) {
   const hash = new Uint8Array(await C.digest("SHA-256", ent));
@@ -134,8 +135,10 @@ async function phraseToVaultKey(phrase) {
   const base = await C.importKey("raw", enc.encode(phrase), "PBKDF2", false, ["deriveBits"]);
   const seed = await C.deriveBits({ name: "PBKDF2", hash: "SHA-512", salt: enc.encode("mnemonic"), iterations: 2048 }, base, 512);
   const hk = await C.importKey("raw", seed, "HKDF", false, ["deriveKey"]);
-  return C.deriveKey({ name: "HKDF", hash: "SHA-256", salt: enc.encode("seif-vault-v1"), info: enc.encode("vault-key") },
+  const key = await C.deriveKey({ name: "HKDF", hash: "SHA-256", salt: enc.encode("seif-vault-v1"), info: enc.encode("vault-key") },
     hk, { name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+  const raw = new Uint8Array(await C.exportKey("raw", key)); await regL2(key, raw); raw.fill(0);
+  return key;
 }
 async function vaultId(key) { return b64(await C.digest("SHA-256", await C.exportKey("raw", key))).slice(0, 16); }
 async function wrapKeyFrom(pw, prof) {
@@ -147,8 +150,26 @@ async function wrapKeyFrom(pw, prof) {
   const base = await C.importKey("raw", enc.encode(pw), "PBKDF2", false, ["deriveKey"]);
   return C.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: unb64(prof.salt), iterations: prof.iters || 600000 }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
-async function seal(key, bytes) { const iv = rand(12); return { iv: b64(iv), ct: b64(await C.encrypt({ name: "AES-GCM", iv }, key, bytes)) }; }
-async function open(key, box) { return new Uint8Array(await C.decrypt({ name: "AES-GCM", iv: unb64(box.iv) }, key, unb64(box.ct))); }
+/* Двойное шифрование (v2): AES-256-GCM внутри, XChaCha20-Poly1305 снаружи, у слоёв независимые ключи (HKDF).
+   Второй ключ есть только у ключа хранилища; ключи-обёртки пароля остаются одним слоем. Старые коробки (без v) читаются как раньше. */
+const L2 = new WeakMap();
+async function regL2(key, raw) {
+  const hk = await C.importKey("raw", raw, "HKDF", false, ["deriveBits"]);
+  L2.set(key, new Uint8Array(await C.deriveBits({ name: "HKDF", hash: "SHA-256", salt: enc.encode("seif-vault-l2"), info: enc.encode("xchacha20-poly1305") }, hk, 256)));
+  return key;
+}
+const L2_AAD = enc.encode("seif-v2");
+async function seal(key, bytes) {
+  const iv = rand(12), inner = new Uint8Array(await C.encrypt({ name: "AES-GCM", iv }, key, bytes)), k2 = L2.get(key);
+  if (!k2) return { iv: b64(iv), ct: b64(inner) };
+  const n = rand(24);
+  return { v: 2, iv: b64(iv), n: b64(n), ct: b64(self.XChaCha.seal(k2, n, inner, L2_AAD)) };
+}
+async function open(key, box) {
+  let ct = unb64(box.ct);
+  if (box.v === 2) { const k2 = L2.get(key); if (!k2) throw new Error("no layer-2 key"); ct = self.XChaCha.open(k2, unb64(box.n), ct, L2_AAD); }
+  return new Uint8Array(await C.decrypt({ name: "AES-GCM", iv: unb64(box.iv) }, key, ct));
+}
 async function wrapVaultKeyRaw(raw, pw) {
   const salt = rand(16), prof = { salt: b64(salt), kdf: { ...KDF } };
   const wk = await wrapKeyFrom(pw, prof);
@@ -161,7 +182,7 @@ async function wrapVaultKey(key, pw) {
   return prof;
 }
 // Боевой ключ сессии делаем НЕИЗВЛЕКАЕМЫМ: даже при выполнении кода в странице его нельзя выгрузить.
-function importVaultKey(raw) { return C.importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]); }
+async function importVaultKey(raw) { return regL2(await C.importKey("raw", raw, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]), raw); }
 
 /* ---------------- Хранилище ---------------- */
 let vaultKey = null, entries = [], currentId = null, pendingPhrase = null, pendingKey = null, verifyIdx = [];
@@ -189,7 +210,9 @@ function migrateEntry(x) {
 }
 async function persist() {
   const s = store.get();
-  s.vault = await seal(vaultKey, enc.encode(JSON.stringify(entries)));
+  const plain = JSON.stringify(entries), box = await seal(vaultKey, enc.encode(plain));
+  if (dec.decode(await open(vaultKey, box)) !== plain) throw new Error("vault verify failed"); // не сохраняем то, что не читается обратно
+  s.vault = box; s.dirty = 1; // dirty — есть правки, ещё не отправленные в облако (сделаны без сети)
   store.set(s);
   if (typeof schedulePush === "function") schedulePush();
   if (typeof calScheduleNative === "function") calScheduleNative(); // iOS: перепланировать уведомления о событиях
@@ -653,8 +676,8 @@ async function syncNameDecode(v, key) { if (!v) return ""; if (!String(v).starts
 async function syncPull(s) {
   const urls = syncUrls(); if (!urls.length || !s.syncId || !vaultKey) return { ok: false };
   const best = await syncFetchLatest(s.syncId, s.syncAuth, urls);
-  if (!best) return { ok: true, empty: true };
-  if (typeof best.v === "number" && typeof s.syncV === "number" && best.v <= s.syncV) return { ok: true, same: true };
+  if (!best) { if (s.dirty) schedulePush(); return { ok: true, empty: true }; }
+  if (typeof best.v === "number" && typeof s.syncV === "number" && best.v <= s.syncV) { if (s.dirty) schedulePush(); return { ok: true, same: true }; }
   const fresh = JSON.parse(dec.decode(await open(vaultKey, best.vault))).map(migrateEntry);
   // Слияние по записям (merge.js): локальные правки, сделанные без сети, больше не теряются
   const lastSync = s.syncAt || s.syncV || 0;
@@ -700,6 +723,7 @@ async function syncPush(s) {
     } catch (e) { lastErr = e; }
   }
   if (!ok && lastErr) throw lastErr;
+  if (ok) { const cur = store.get(); if (cur && cur.id === s.id && cur.syncV === v) { cur.dirty = 0; store.set(cur); } }
 }
 // Ошибку синхронизации показываем, но не чаще раза в 10 минут; без сети — молчим (сохранится при следующей правке)
 let syncErrShown = 0;
@@ -712,6 +736,8 @@ function syncErrToast(e) {
     : T("Облако временно недоступно. На устройстве всё сохранено.", "Cloud is temporarily unavailable. Everything is saved on this device."));
 }
 const schedulePush = debounce(() => { const s = store.get(); if (s && vaultKey && syncUrls().length) syncPush(s).catch(syncErrToast); }, 1500);
+// Сеть вернулась — отправляем всё, что накопилось без интернета (а сначала забираем чужие правки и сливаем)
+addEventListener("online", () => { const s = store.get(); if (s && vaultKey && syncUrls().length && s.dirty) syncPull(s).then(() => { const c = store.get(); if (c && c.dirty) schedulePush(); }).catch(() => schedulePush()); });
 function attentionSet() {
   const withPass = live().filter(x => x.pass && x.type !== "card");
   const counts = {}; withPass.forEach(x => counts[x.pass] = (counts[x.pass] || 0) + 1);
