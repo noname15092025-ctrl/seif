@@ -348,3 +348,46 @@ html:root body .app .side .side-tools .nav-item::after{display:none !important}
 html:root body .app .side .side-foot{background:rgba(255,255,255,.04) !important;border:1px solid rgba(255,255,255,.08) !important;border-radius:16px !important}
 html:root body .app .side .side-foot [data-theme-toggle]{display:none !important}
 @media (min-width:1100px){ html:root body #v-vault.app:not(.ws-vault) .list-pane #list, html:root body #v-vault.app:not(.ws-vault) .list-pane > *{ max-width:none !important; } }
+/* v178: vault door from mockup (GDMacLogin), scalable via cqw */
+.sv{ --u:calc(100cqw / 320); container-type:inline-size; position:relative; display:block; aspect-ratio:1; width:320px; pointer-events:none; }
+.sv > *{ position:absolute; display:block; }
+.sv-ring{ inset:0; border-radius:50%; background:conic-gradient(from 210deg,#2B2F35,#0B0C0E,#24272C,#08090A,#2B2F35); box-shadow:0 18cqw 36cqw rgba(0,0,0,1),inset 0 1px 0 rgba(255,255,255,.12),0 0 0 1px rgba(255,255,255,.05); }
+.sv-pit{ inset:4.375cqw; border-radius:50%; background:#010101; box-shadow:inset 0 1.2cqw 4.4cqw #000; }
+.sv-bs{ left:47.19cqw; top:0; width:5.625cqw; height:100cqw; transform:rotate(var(--r)); }
+.sv-b{ position:absolute; left:0; top:1.875cqw; width:5.625cqw; height:10.625cqw; border-radius:1.5cqw; background:linear-gradient(90deg,#16181C 0%,#5A606A 35%,#2A2E34 60%,#0E0F11 100%); box-shadow:inset 0 .6cqw 0 rgba(255,255,255,.18); animation:sv-bolt 10s cubic-bezier(.6,0,.3,1) infinite; }
+.sv-face{ inset:9.375cqw; border-radius:50%; overflow:hidden; background:radial-gradient(circle at 32% 22%,#30343C 0%,#111317 40%,#040405 80%); box-shadow:0 0 0 1px rgba(255,255,255,.07),inset 0 1px 0 rgba(255,255,255,.16),0 2cqw 6cqw rgba(0,0,0,.9); }
+.sv-face > *{ position:absolute; display:block; }
+.sv-grooves{ inset:0; border-radius:50%; background:repeating-radial-gradient(circle,rgba(255,255,255,.025) 0 1px,transparent 1px 2.2cqw); }
+.sv-in{ inset:5.6cqw; border-radius:50%; box-shadow:inset 0 0 0 1px rgba(255,255,255,.06),inset 0 .6cqw 2cqw rgba(0,0,0,.8); }
+.sv-sheen{ top:-30%; left:0; width:17.5cqw; height:160%; background:linear-gradient(90deg,transparent,rgba(255,255,255,.1),transparent); animation:sv-sheen 9s ease-in-out infinite; }
+.sv-lamp{ left:39.7cqw; top:9.375cqw; width:1.875cqw; height:1.875cqw; border-radius:50%; background:#3A3F47; animation:sv-lamp 10s linear infinite; }
+.sv-wheel{ left:26.56cqw; top:26.56cqw; width:46.875cqw; height:46.875cqw; animation:sv-wheel 10s cubic-bezier(.6,0,.3,1) infinite; }
+.sv-wheel > *{ position:absolute; display:block; }
+.sv-rim{ inset:0; border-radius:50%; border:2.5cqw solid #2A2E34; box-sizing:border-box; box-shadow:0 3cqw 7.5cqw rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.08),0 0 0 1px rgba(255,255,255,.12); }
+.sv-sp{ left:22.19cqw; top:1.25cqw; width:2.5cqw; height:44.375cqw; border-radius:1.25cqw; background:linear-gradient(90deg,#14161A,#4A505A 45%,#1A1D21); transform:rotate(var(--r,0deg)); }
+.sv-hub{ inset:16.25cqw; border-radius:50%; background:radial-gradient(circle at 35% 30%,#5A606A,#16181C 70%); box-shadow:0 2cqw 4.4cqw rgba(0,0,0,.95),inset 0 1px 0 rgba(255,255,255,.25); }
+.sv-hub2{ inset:20.6cqw; border-radius:50%; background:#08090A; }
+@keyframes sv-wheel{0%,30%{transform:rotate(0)}50%,80%{transform:rotate(-140deg)}97%,100%{transform:rotate(0)}}
+@keyframes sv-bolt{0%,42%{transform:translateY(0)}56%,78%{transform:translateY(6.25cqw)}92%,100%{transform:translateY(0)}}
+@keyframes sv-lamp{0%,50%{background:#3A3F47;box-shadow:none}56%,78%{background:#F2F3F5;box-shadow:0 0 3cqw rgba(255,255,255,.9)}84%,100%{background:#3A3F47;box-shadow:none}}
+@keyframes sv-sheen{0%{transform:translateX(-160%) rotate(20deg)}55%,100%{transform:translateX(620%) rotate(20deg)}}
+@media (prefers-reduced-motion:reduce){ .sv *{ animation:none !important; } }
+/* landing: big door */
+html:root body .hero-art .sv{ width:min(46vw,640px); }
+html:root body .art-dial .sv{ width:min(100%,440px); }
+html:root body .art-panel .art-dial{ width:auto !important; height:auto !important; }
+/* home card door: fully visible, right side */
+html:root body .g2-vaultcard .sv.g2-door-in{ position:absolute; top:50%; right:28px; left:auto; width:min(300px,72%); transform:translateY(-50%); z-index:0; opacity:.95; }
+html:root body .g2-vaultcard .g2-vc-txt{ position:relative; z-index:1; }
+@media (max-width:640px){ html:root body .g2-vaultcard .sv.g2-door-in{ top:20px; right:50%; transform:translateX(50%); width:220px; } }
+/* unlock profiles: distinct cards */
+html:root body #v-unlock .prof, html:root body #v-unlock .profile, html:root body #v-unlock [data-profile]{ background:rgba(255,255,255,.04) !important; border:1px solid rgba(255,255,255,.10) !important; color:#F2F3F5 !important; }
+html:root body #v-unlock .prof.on, html:root body #v-unlock .profile.on, html:root body #v-unlock [data-profile].on, html:root body #v-unlock [data-profile].active, html:root body #v-unlock [data-profile][aria-pressed="true"]{ background:#F2F3F5 !important; border-color:#F2F3F5 !important; color:#0B0C0E !important; }
+html:root body #v-unlock [data-profile].on *, html:root body #v-unlock [data-profile].active *{ color:#0B0C0E !important; }
+html:root body #profiles .prof{ background:rgba(255,255,255,.04) !important; border:1px solid rgba(255,255,255,.10) !important; color:#F2F3F5 !important; box-shadow:none !important; }
+html:root body #profiles .prof *{ color:inherit; }
+html:root body #profiles .prof.active{ background:#F2F3F5 !important; border-color:#F2F3F5 !important; color:#0B0C0E !important; }
+html:root body #profiles .prof.active *{ color:#0B0C0E !important; }
+html:root body #profiles .prof.active [class*="ava"]{ background:#0B0C0E !important; color:#F2F3F5 !important; }
+.sv-r0{--r:0deg}.sv-r1{--r:30deg}.sv-r2{--r:60deg}.sv-r3{--r:90deg}.sv-r4{--r:120deg}.sv-r5{--r:150deg}.sv-r6{--r:180deg}.sv-r7{--r:210deg}.sv-r8{--r:240deg}.sv-r9{--r:270deg}.sv-r10{--r:300deg}.sv-r11{--r:330deg}.sv-s1{--r:60deg}.sv-s2{--r:120deg}
+@media (min-width:900px){ html:root body .hero-art .sv{ width:min(54vw,82vh,820px); margin-right:-6vw; } html:root body .hero-art{ overflow:visible !important; } }

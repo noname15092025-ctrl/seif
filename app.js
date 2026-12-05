@@ -1317,7 +1317,7 @@ function renderHome() {
   const recentHtml = recent.length ? recent.map(x => `<a class="dash-rec" data-open="${esc(x.id)}"><span class="dash-rec-ava">${esc(initial(x.title))}</span><span class="dash-rec-n">${esc(x.title)}</span><span class="dash-rec-u">${esc(subline(x))}</span><span class="dash-rec-t">${esc(relTime(Math.max(x.used || 0, x.updated)))}</span></a>`).join("") : `<div class="dash-empty">${T("Пока пусто", "Nothing yet")}</div>`;
   const recentTiles = recent.length ? recent.map(x => { const sg = strengthTag(x); return `<a class="tile" data-open="${esc(x.id)}"><span class="tile-glow${sg.cls === "weak" ? " warn" : ""}"></span><span class="tile-top"><span class="tile-ava">${esc(initial(x.title))}</span><span class="tile-type">${esc(tLabel(x))}</span></span><span class="tile-mid"><span class="tile-n">${esc(x.title)}</span><span class="tile-u">${esc(subline(x))}</span></span><span class="tile-bot">${sg.label ? `<span class="pill-str ${sg.cls}">${sg.label}</span>` : "<span></span>"}<span class="tile-d">${esc(relTime(Math.max(x.used || 0, x.updated)))}</span></span></a>`; }).join("") : `<div class="dash-empty">${T("Пока пусто", "Nothing yet")}</div>`;
   const recentBlock = `<div class="dash-recent-head"><h2 class="dash-h2">${T("Недавние", "Recent")}</h2><div class="rec-toggle sm"><button class="rec-seg${recentMode === "list" ? " on" : ""}" data-recentmode="list">${T("Список", "List")}</button><button class="rec-seg${recentMode === "tiles" ? " on" : ""}" data-recentmode="tiles">${T("Плитка", "Tiles")}</button></div></div>` + (recentMode === "tiles" ? `<div class="rec-tiles-grid">${recentTiles}</div>` : `<div class="dash-recent">${recentHtml}</div>`);
-  const door = `<span class="g-door g2-door-in" aria-hidden="true"><span class="r"></span><span class="b"></span><span class="f"></span><span class="w"><i></i><i></i><i></i></span><span class="h"></span><span class="s"></span><span class="l"></span></span>`;
+  const door = svDoor("g2-door-in");
   const now = new Date();
   const occ = typeof occInRangeAll === "function" ? occInRangeAll(now, cAddDays(cDayStart(now), 2)).sort((a, b) => a.s - b.s).slice(0, 3) : [];
   const tm = dt => dt.toLocaleTimeString(lang === "en" ? "en-GB" : "ru-RU", { hour: "2-digit", minute: "2-digit" });
@@ -2074,3 +2074,8 @@ function taskNewPop() {
   ov.addEventListener("click", e => { if (e.target === ov || e.target.closest("[data-tp-close]")) close(); else if (e.target.closest("[data-tp-save]")) save(); });
   setTimeout(() => $("tp-title").focus(), 30);
 }
+function svDoor(cls) {
+  const bolts = Array.from({ length: 12 }, (_, i) => `<span class="sv-bs sv-r${i}"><span class="sv-b"></span></span>`).join("");
+  return `<span class="sv ${cls || ""}" aria-hidden="true"><span class="sv-ring"></span><span class="sv-pit"></span>${bolts}<span class="sv-face"><span class="sv-grooves"></span><span class="sv-in"></span><span class="sv-sheen"></span><span class="sv-lamp"></span></span><span class="sv-wheel"><span class="sv-rim"></span><span class="sv-sp"></span><span class="sv-sp sv-s1"></span><span class="sv-sp sv-s2"></span><span class="sv-hub"></span><span class="sv-hub2"></span></span></span>`;
+}
+document.querySelectorAll(".g-door-in").forEach(el => { el.outerHTML = svDoor("sv-land"); });
