@@ -919,13 +919,14 @@ function renderNav() {
   const checks = [["attention", T("Требуют внимания", "Need attention"), att.size, "warn"], ["expiring", T("Скоро истекают", "Expiring soon"), n(expiringSoon), "warn"],
     ["nocat", T("Без категории", "Uncategorized"), n(x => !x.category)]].filter(([v, , c]) => c > 0 || filter === v || v === "attention");
   const trash = entries.length - L.length;
-  const valid = new Set([...top, ...types, ...checks].map(i => i[0]).concat(cats.map(c => "c:" + c), ["trash"]));
+  const VT = ["login", "card", "loyalty", "note", "wifi", "doc", "crypto", "key", "bank", "contact", "custom"];
+  const valid = new Set([...top, ...types, ...checks].map(i => i[0]).concat(VT.map(t => "t:" + t)).concat(cats.map(c => "c:" + c), ["trash"]));
   if (!valid.has(filter)) filter = "all";
   const link = ([v, l, c, w]) => `<a class="nav-item${v === filter && view === "vault" ? " active" : ""}${v === "trash" ? " trash" : ""}" data-filter="${esc(v)}">${esc(l)}<span${w === "warn" && c ? ' class="badge-warn"' : ""}>${c}</span></a>`;
   const activeTasks = tasksList().filter(t => !t.done).length;
   const ico = d => `<svg class="ic wsico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
   const ws = `<a class="nav-item ws${view === "home" ? " active" : ""}" data-view="home">${ico('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>')} ${T("Главная", "Home")}<span></span></a>`
-    + `<a class="nav-item ws${view === "vault" && filter === "all" ? " active" : ""}" data-filter="all">${ico('<rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>')} ${T("Сейф", "Vault")}<span>${L.length || ""}</span></a>`
+    + `<div class="nav-vault${navOpen.has("vt") || (view === "vault" && filter.startsWith("t:")) ? " open" : ""}"><a class="nav-item ws${view === "vault" && filter === "all" ? " active" : ""}" data-filter="all">${ico('<rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>')} ${T("Сейф", "Vault")}<span>${L.length || ""}</span></a><button type="button" class="nav-vt" data-vt-toggle aria-label="${T("Типы записей", "Entry types")}"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><div class="nav-vsub">${VT.map(t => `<a class="nav-vi${view === "vault" && filter === "t:" + t ? " active" : ""}" data-filter="t:${t}"><span>${esc(TYPE_NAME(t))}</span><em>${n(x => x.type === t) || ""}</em></a>`).join("")}</div></div>`
     + `<a class="nav-item ws${view === "tasks" ? " active" : ""}" data-view="tasks">${ico('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>')} ${T("Задачи", "Tasks")}<span>${activeTasks || ""}</span></a>`
     + `<a class="nav-item ws${view === "calendar" ? " active" : ""}" data-view="calendar">${ico('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>')} ${T("Календарь", "Calendar")}<span>${calTodayCount() || ""}</span></a>`
     + `<a class="nav-item ws${view === "notes" ? " active" : ""}" data-view="notes">${ico('<path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/>')} ${T("Заметки", "Notes")}<span>${notesList().length || ""}</span></a>`;  const topK = new Set(top.map(i => i[0])), typeK = new Set(types.map(i => i[0])), checkK = new Set(checks.map(i => i[0]));
@@ -942,6 +943,7 @@ function renderNav() {
 }
 $("nav").onclick = e => {
   const st = e.target.closest("[data-sec-toggle]");
+  const vt = e.target.closest("[data-vt-toggle]"); if (vt) { const w = vt.closest(".nav-vault"); if (w.classList.toggle("open")) navOpen.add("vt"); else navOpen.delete("vt"); return; }
   if (st) { const k = st.dataset.secToggle, secEl = st.closest(".nav-sec"); if (secEl.classList.toggle("open")) navOpen.add(k); else navOpen.delete(k); return; }
   $("v-vault").classList.remove("nav-open");
   const w = e.target.closest("[data-view]"); if (w) { setView(w.dataset.view); scrollTo(0, 0); return; }

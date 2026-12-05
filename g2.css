@@ -741,3 +741,17 @@ html:root body #v-vault .hs-pop .hs-item{ background:transparent !important; bor
 html:root body #v-vault .hs-pop .hs-item:hover{ background:rgba(255,255,255,.07) !important; }
 html:root body #v-vault .hs-pop .hs-item, html:root body #v-vault .hs-pop .hs-t b, html:root body #v-vault .hs-pop .hs-ava{ color:#F2F3F5 !important; }
 html:root body #v-vault .hs-pop .hs-t small, html:root body #v-vault .hs-pop .hs-go{ color:#7D848D !important; }
+/* v197: vault types dropdown in sidebar */
+html:root body #v-vault .nav-vault{ position:relative; }
+html:root body #v-vault .nav-vault > .nav-item{ padding-right:64px !important; }
+html:root body #v-vault .nav-vault .nav-vt{ position:absolute; top:6px; right:34px; width:32px; height:32px; padding:0 !important; border:0 !important; border-radius:50% !important; background:transparent !important; box-shadow:none !important; display:grid; place-items:center; cursor:pointer; color:#7D848D; z-index:2; }
+html:root body #v-vault .nav-vault .nav-vt:hover{ background:rgba(255,255,255,.08) !important; }
+html:root body #v-vault .nav-vault .nav-vt svg{ width:14px; height:14px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transition:transform .2s; }
+html:root body #v-vault .nav-vault > .nav-item.active ~ .nav-vt{ color:#0B0C0E; }
+html:root body #v-vault .nav-vault.open .nav-vt svg{ transform:rotate(180deg); }
+html:root body #v-vault .nav-vsub{ display:none; flex-direction:column; gap:2px; margin:4px 0 8px 14px; padding-left:10px; border-left:1px solid rgba(255,255,255,.08); }
+html:root body #v-vault .nav-vault.open .nav-vsub{ display:flex; }
+html:root body #v-vault .nav-vi{ display:flex; justify-content:space-between; align-items:center; padding:7px 12px; border-radius:12px; font-size:13px; color:#A9AEB5; cursor:pointer; text-decoration:none; }
+html:root body #v-vault .nav-vi:hover{ background:rgba(255,255,255,.06); color:#F2F3F5; }
+html:root body #v-vault .nav-vi.active{ background:rgba(255,255,255,.10); color:#F2F3F5; }
+html:root body #v-vault .nav-vi em{ font-style:normal; font-size:11px; color:#6B7178; }
