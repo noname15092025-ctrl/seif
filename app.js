@@ -2078,6 +2078,6 @@ function taskNewPop() {
 }
 function svDoor(cls) {
   const bolts = Array.from({ length: 12 }, (_, i) => `<span class="sv-bs sv-r${i}"><span class="sv-b"></span></span>`).join("");
-  return `<span class="sv ${cls || ""}" aria-hidden="true"><span class="sv-ring"></span><span class="sv-pit"></span>${bolts}<span class="sv-face"><span class="sv-grooves"></span><span class="sv-in"></span><span class="sv-sheen"></span><span class="sv-lamp"></span></span><span class="sv-wheel"><span class="sv-rim"></span><span class="sv-sp"></span><span class="sv-sp sv-s1"></span><span class="sv-sp sv-s2"></span><span class="sv-hub"></span><span class="sv-hub2"></span></span></span>`;
+  return `<span class="sv ${cls || ""}" aria-hidden="true"><span class="sv-hg sv-hg1"></span><span class="sv-hg sv-hg2"></span><span class="sv-ring"></span><span class="sv-pit"></span>${bolts}<span class="sv-face"><span class="sv-grooves"></span><span class="sv-in"></span><span class="sv-sheen"></span><span class="sv-lamp"></span></span><span class="sv-wheel"><span class="sv-rim"></span><span class="sv-sp"></span><span class="sv-sp sv-s1"></span><span class="sv-sp sv-s2"></span><span class="sv-hub"></span><span class="sv-hub2"></span></span></span>`;
 }
 document.querySelectorAll(".g-door-in").forEach(el => { el.outerHTML = svDoor("sv-land"); });
