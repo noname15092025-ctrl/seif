@@ -391,3 +391,53 @@ html:root body #profiles .prof.active *{ color:#0B0C0E !important; }
 html:root body #profiles .prof.active [class*="ava"]{ background:#0B0C0E !important; color:#F2F3F5 !important; }
 .sv-r0{--r:0deg}.sv-r1{--r:30deg}.sv-r2{--r:60deg}.sv-r3{--r:90deg}.sv-r4{--r:120deg}.sv-r5{--r:150deg}.sv-r6{--r:180deg}.sv-r7{--r:210deg}.sv-r8{--r:240deg}.sv-r9{--r:270deg}.sv-r10{--r:300deg}.sv-r11{--r:330deg}.sv-s1{--r:60deg}.sv-s2{--r:120deg}
 @media (min-width:900px){ html:root body .hero-art .sv{ width:min(54vw,82vh,820px); margin-right:-6vw; } html:root body .hero-art{ overflow:visible !important; } }
+/* v179: never clip the door */
+html:root body .hero-art .sv{ width:min(100%,82vh,720px) !important; margin:0 auto !important; }
+html:root body .art-panel .art-dial{ width:100% !important; max-width:100% !important; }
+html:root body .art-dial .sv{ width:min(78%,60vh,440px) !important; margin:0 auto !important; }
+/* v179: one surface + field style for all editors (task/event popup, note editor, entry form) */
+html:root body .cal-pop, html:root body #v-vault #form-card, html:root body #v-vault #note-editor{ background:rgba(22,23,27,.94) !important; border:1px solid rgba(255,255,255,.09) !important; border-radius:28px !important; box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06) !important; backdrop-filter:blur(24px) saturate(1.2); -webkit-backdrop-filter:blur(24px) saturate(1.2); }
+html:root body .cal-pop .field, html:root body #form-card .field, html:root body #form-card input:not([type=checkbox]):not([type=radio]), html:root body #form-card textarea, html:root body #form-card select, html:root body #note-editor .field, html:root body #note-editor input:not([type=checkbox]){ background:rgba(255,255,255,.05) !important; border:1px solid rgba(255,255,255,.09) !important; border-radius:14px !important; color:#F2F3F5 !important; box-shadow:none !important; }
+html:root body .cal-pop .field:focus, html:root body #form-card input:focus, html:root body #form-card textarea:focus, html:root body #note-editor input:focus{ border-color:rgba(255,255,255,.35) !important; outline:none !important; }
+html:root body .cal-pop .cp-title, html:root body #note-editor .ne-title, html:root body #note-editor input[id*=title]{ background:transparent !important; border:0 !important; border-bottom:1px solid rgba(255,255,255,.09) !important; border-radius:0 !important; font-size:26px !important; font-weight:300 !important; color:#F2F3F5 !important; padding:8px 2px 12px !important; box-shadow:none !important; }
+html:root body #form-card label, html:root body #form-card .lbl{ color:rgba(255,255,255,.5) !important; font-size:12px !important; font-weight:500 !important; }
+html:root body #form-card .d-title{ font-size:26px !important; font-weight:300 !important; }
+html:root body #form-card #type-tabs{ display:flex !important; flex-wrap:wrap !important; gap:6px !important; background:transparent !important; border:0 !important; padding:0 !important; box-shadow:none !important; }
+html:root body #form-card #type-tabs .tab{ flex:0 0 auto !important; width:auto !important; padding:8px 14px !important; border-radius:999px !important; background:rgba(255,255,255,.05) !important; border:1px solid rgba(255,255,255,.09) !important; color:rgba(255,255,255,.75) !important; font-weight:500 !important; box-shadow:none !important; }
+html:root body #form-card #type-tabs .tab.active{ background:#F2F3F5 !important; border-color:#F2F3F5 !important; color:#0B0C0E !important; }
+html:root body #form-card #type-tabs .tab-custom{ order:99; }
+html:root body .cal-pop button.ghost, html:root body #form-card button.ghost, html:root body #note-editor button.ghost, html:root body #form-card .ib, html:root body #note-editor .ib{ background:rgba(255,255,255,.05) !important; border:1px solid rgba(255,255,255,.09) !important; color:#F2F3F5 !important; border-radius:999px !important; }
+html:root body .cal-pop .cp-save, html:root body #form-card button[type=submit], html:root body #form-card .primary, html:root body #note-editor .primary{ background:#F2F3F5 !important; color:#0B0C0E !important; border:0 !important; border-radius:999px !important; }
+html:root body #note-editor #note-title{ background:transparent !important; border:0 !important; border-bottom:1px solid rgba(255,255,255,.09) !important; border-radius:0 !important; font-size:26px !important; font-weight:300 !important; color:#F2F3F5 !important; padding:8px 2px 12px !important; box-shadow:none !important; }
+html:root body #note-editor #note-folder, html:root body #note-editor #note-body{ background:transparent !important; border:0 !important; box-shadow:none !important; border-radius:0 !important; }
+/* v180: all segmented toggles / chips / grey blocks in site style */
+html:root body .rec-toggle, html:root body .cal-segs, html:root body .seg-wrap, html:root body .g2-seg{ background:rgba(255,255,255,.04) !important; border:1px solid rgba(255,255,255,.09) !important; border-radius:999px !important; padding:3px !important; box-shadow:none !important; }
+html:root body .rec-seg, html:root body .cal-seg, html:root body .seg{ background:transparent !important; border:0 !important; border-radius:999px !important; color:rgba(255,255,255,.6) !important; box-shadow:none !important; }
+html:root body .rec-seg.on, html:root body .cal-seg.on, html:root body .seg.on, html:root body .seg.active{ background:#F2F3F5 !important; color:#0B0C0E !important; }
+html:root body .nf-chip, html:root body .ws-chip, html:root body .cg-chip, html:root body .gp-hchip, html:root body .g2-pill{ background:rgba(255,255,255,.04) !important; border:1px solid rgba(255,255,255,.09) !important; border-radius:999px !important; color:rgba(255,255,255,.75) !important; box-shadow:none !important; }
+html:root body .nf-chip.on, html:root body .nf-chip.active, html:root body .ws-chip.on, html:root body .cg-chip.on, html:root body .g2-pill.on{ background:#F2F3F5 !important; border-color:#F2F3F5 !important; color:#0B0C0E !important; }
+html:root body .nf-chip.on *, html:root body .nf-chip.active *, html:root body .ws-chip.on *, html:root body .g2-pill.on *{ color:#0B0C0E !important; }
+html:root body .nf-chip i, html:root body .nf-chip small, html:root body .nf-chip .n{ color:rgba(255,255,255,.4) !important; background:none !important; }
+html:root body .cal-io-b, html:root body .task-subs-b, html:root body .mm, html:root body .cal-up, html:root body .cal-main{ background:rgba(255,255,255,.035) !important; border:1px solid rgba(255,255,255,.08) !important; box-shadow:none !important; }
+html:root body .cal-io-b, html:root body .task-subs-b{ border-radius:14px !important; }
+html:root body .mm, html:root body .cal-up, html:root body .cal-main{ border-radius:22px !important; }
+html:root body #v-vault input.field, html:root body #v-vault select.field, html:root body #search{ background:rgba(255,255,255,.04) !important; border:1px solid rgba(255,255,255,.09) !important; }
+html:root body option{ background:#16171B; color:#F2F3F5; }
+/* v180: vault card left side content */
+html:root body .g2-vaultcard .g2-vc-txt{ background:none !important; height:100%; justify-content:space-between; gap:18px !important; padding:26px 28px !important; max-width:min(58%,520px); align-self:stretch; }
+.g2-vc-badge{ display:inline-flex; align-items:center; gap:8px; align-self:flex-start; padding:6px 12px; border-radius:999px; background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.09); font-size:12px; color:#B8BEC6; }
+.g2-vc-badge i{ width:6px; height:6px; border-radius:50%; background:#F2F3F5; box-shadow:0 0 8px rgba(255,255,255,.8); }
+.g2-vc-main{ display:flex; flex-direction:column; gap:4px; }
+html:root body .g2-vc-main b{ font-size:56px; font-weight:200; line-height:1; letter-spacing:-.02em; }
+.g2-vc-stats{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.g2-vc-stats > span{ display:flex; flex-direction:column; gap:2px; padding:10px 12px; border-radius:14px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.08); font-size:11px; color:rgba(255,255,255,.5); }
+.g2-vc-stats em{ font-style:normal; font-size:18px; font-weight:400; color:#F2F3F5; }
+.g2-vc-stats .w em{ color:#E0B880; }
+.g2-vc-meter{ display:block; height:3px; border-radius:3px; background:rgba(255,255,255,.08); overflow:hidden; }
+.g2-vc-meter i{ display:block; height:100%; background:linear-gradient(90deg,#8A9099,#F2F3F5); border-radius:3px; }
+.g2-vc-meter i.p0{width:0%}.g2-vc-meter i.p1{width:10%}.g2-vc-meter i.p2{width:20%}.g2-vc-meter i.p3{width:30%}.g2-vc-meter i.p4{width:40%}.g2-vc-meter i.p5{width:50%}.g2-vc-meter i.p6{width:60%}.g2-vc-meter i.p7{width:70%}.g2-vc-meter i.p8{width:80%}.g2-vc-meter i.p9{width:90%}.g2-vc-meter i.p10{width:100%}
+.g2-vc-cta{ align-self:flex-start; padding:10px 18px; border-radius:999px; background:#F2F3F5; color:#0B0C0E; font-size:13px; font-weight:600; }
+@media (max-width:640px){ html:root body .g2-vaultcard .g2-vc-txt{ max-width:none; padding-top:250px !important; } }
+html:root body .g2-vaultcard .sv.g2-door-in{ width:min(300px,40%) !important; right:4% !important; }
+html:root body .g2-vaultcard .g2-vc-txt{ max-width:56% !important; }
+@media (max-width:640px){ html:root body .g2-vaultcard .sv.g2-door-in{ width:200px !important; right:50% !important; } html:root body .g2-vaultcard .g2-vc-txt{ max-width:none !important; padding-top:240px !important; } }

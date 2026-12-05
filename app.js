@@ -1333,7 +1333,7 @@ function renderHome() {
         <div class="g2-prot"><span>${T("Защита", "Protection")}</span><b>${d.score}%</b></div>
       </div>
       <div class="g2-home-grid">
-        <a class="g2-vaultcard" data-filter="all">${door}<span class="g2-vc-txt"><span class="g2-sub">${T("Сейф", "Vault")}</span><b>${d.total}</b><span class="g2-vc-s">${words(d.total)} · ${T("всё зашифровано", "all encrypted")}</span>${d.weak ? `<span class="g2-vc-w">${d.weak} ${T(plural(d.weak, "пароль стоит", "пароля стоит", "паролей стоит"), d.weak === 1 ? "password needs" : "passwords need")} ${T("обновить", "an update")}</span>` : ""}</span></a>
+        <a class="g2-vaultcard" data-filter="all">${door}<span class="g2-vc-txt"><span class="g2-vc-badge"><i></i>${T("Заперт · шифрование на устройстве", "Locked · on-device encryption")}</span><span class="g2-vc-main"><span class="g2-sub">${T("Сейф", "Vault")}</span><b>${d.total}</b><span class="g2-vc-s">${words(d.total)} · ${T("всё зашифровано", "all encrypted")}</span></span><span class="g2-vc-stats"><span><em>${pwEntries().length}</em>${T("паролей", "passwords")}</span><span><em>${d.score}%</em>${T("надёжность", "strength")}</span><span${d.weak ? ' class="w"' : ""}><em>${d.weak}</em>${T("стоит обновить", "to update")}</span></span><span class="g2-vc-meter"><i class="p${Math.round(d.score / 10)}"></i></span><span class="g2-vc-cta">${T("Открыть сейф", "Open vault")} →</span></span></a>
         <div class="g2-card g2-today"><div class="g2-card-h"><span class="g2-sub">${T("Сегодня", "Today")}</span><button type="button" class="g2-link" data-view="calendar">${T("Календарь", "Calendar")} ›</button></div>${agenda}</div>
       </div>
       <div class="g2-tiles">
