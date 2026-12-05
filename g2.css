@@ -304,3 +304,7 @@ html:root body .marquee, html:root body .marquee *, html:root body .art-cap, htm
   html:root body #v-unlock .art-dial .g-door-in{ width:240px; }
   html:root body #v-unlock{ flex-direction:column !important; }
 }
+/* фон страницы целиком чёрный, без цветных пятен; секции прозрачные */
+html:root, html:root body{ background:radial-gradient(ellipse 60% 50% at 75% 25%,rgba(110,130,165,.10),transparent 70%),#000 !important; background-attachment:fixed !important; }
+html:root body .landing, html:root body .landing .hero, html:root body .landing .l-sec, html:root body .center-page{ background:transparent !important; background-image:none !important; }
+html:root body .landing::before, html:root body .landing::after, html:root body .hero::before, html:root body .hero::after, html:root body .center-page::before, html:root body .center-page::after{ display:none !important; }
