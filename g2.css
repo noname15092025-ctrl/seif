@@ -646,8 +646,7 @@ html:root body .app.ws-home .list-top{ display:none !important; }
 .vbg .hub{ inset:42%; border-radius:50%; background:radial-gradient(circle at 35% 30%,#555B64,#14161A); box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 0 30px rgba(0,0,0,.8); }
 .vbg .sheen{ inset:0; border-radius:50%; background:conic-gradient(from 0deg,transparent 0 300deg,rgba(255,255,255,.10) 330deg,transparent 360deg); animation:vsheen 12s linear infinite; }
 .vbg .lamp{ left:50%; top:13%; width:8px; height:8px; margin-left:-4px; border-radius:50%; background:#E0B880; box-shadow:0 0 14px #E0B880; animation:vpulse 3s ease-in-out infinite; }
-html:root body .app.ws-home > .vbg{ left:auto; top:auto; right:-260px; bottom:-320px; width:760px; opacity:.35; }
-@media (max-width:1099px){ .vbg{ left:50%; top:50%; width:min(140vw,100vh); transform:translate(-50%,-50%); opacity:.3; } html:root body .app.ws-home > .vbg{ right:-40vw; bottom:-30vh; left:auto; top:auto; transform:none; width:110vw; } }
+@media (max-width:1099px){ .vbg{ left:50%; top:50%; width:min(140vw,100vh); transform:translate(-50%,-50%); opacity:.3; } }
 html:root body #v-vault > .sv.sv-bg{ display:none !important; }
 html:root body .m-home .m-f{ width:100% !important; justify-content:flex-start !important; text-align:left !important; border-radius:0 !important; height:auto !important; }
 html:root body .m-home .m-ev{ width:100% !important; align-items:flex-start !important; height:auto !important; }
@@ -691,7 +690,6 @@ html:root body #v-vault.app #list .tile, html:root body #v-vault.app.ws-notes #l
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.08) !important; border:0 !important;
   backdrop-filter:blur(18px) saturate(1.2) !important; -webkit-backdrop-filter:blur(18px) saturate(1.2) !important; }
 /* v189: home restored to v186 layout */
-html:root body .app.ws-home > .vbg{ display:none !important; }
 
 /* The shared compact-list rules cap the dashboard at 860px. On desktop the
    home canvas must instead fill the space beside the persistent sidebar. */
