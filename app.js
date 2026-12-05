@@ -1328,7 +1328,9 @@ function renderHome() {
     .concat(tasksList().filter(x => !x.done).slice(0, 4 - Math.min(occ.length, 3)).map(x => `<button type="button" class="g2-ag" data-view="tasks"><span class="g2-ag-t"><span>${esc(x.title || "")}</span><i>${T("задача", "task")}</i></span><span class="g2-ag-v">›</span></button>`)).join("")
     || `<div class="g2-ag-empty">${T("На сегодня ничего не запланировано", "Nothing planned for today")}</div>`;
   const calendarAgenda = occ.length ? occ.slice(0, 2).map(o => `<button type="button" class="g2-cal-event" data-home-occ="${esc(occKey(o))}"><span>${esc(o.e.title || T("Без названия", "(No title)"))}</span><small>${cSameDay(o.s, now) ? (o.e.allDay ? T("весь день", "all day") : tm(o.s)) : T("завтра", "tomorrow")}</small></button>`).join("") : `<div class="g2-cal-empty">${T("Нет ближайших событий", "No upcoming events")}</div>`;
-  const tile = (k, v, attr, warn, sub) => `<a class="g2-tile${warn ? " warn" : ""}" ${attr}><span>${k}</span><b>${v}</b>${sub ? `<small class="g2-tile-s">${sub}</small>` : ""}</a>`;
+  const ic = p => `<i class="g2-tile-i"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${p}</svg></i>`;
+  const pc = p => Math.max(0, Math.min(10, Math.round(p / 10)));
+  const tile = (k, v, attr, warn, sub, icon, pct, lbl) => `<a class="g2-tile${warn ? " warn" : ""}" ${attr}><span class="g2-tile-h"><span>${k}</span>${icon}</span><b>${v}</b>${sub ? `<small class="g2-tile-s">${sub}</small>` : ""}<span class="g2-tile-bar"><em class="g2-p${pc(pct)}"></em></span><small class="g2-tile-m">${lbl}</small></a>`;
   const nm = a => a.map(x => esc(x.title || T("Без названия", "Untitled"))).join(", ");
   const pwL = pwEntries(), weakL = L.filter(x => attentionSet().has(x.id));
   const lastNote = notesList().slice().sort((a, b) => b.updated - a.updated)[0];
@@ -1337,6 +1339,11 @@ function renderHome() {
   const subWeak = weakL.length ? nm(weakL.slice(0, 3)) : T("Все пароли в порядке", "All passwords are fine");
   const subNote = lastNote ? `${T("Последняя", "Latest")}: ${nm([lastNote])}` : T("Заметок пока нет", "No notes yet");
   const subTask = openT.length ? `${T("Дальше", "Next")}: ${nm(openT.slice(0, 1))}` : T("Всё сделано", "All done");
+  const allT = tasksList(), doneT = allT.length - openT.length;
+  const pwN = pwL.length, notesN = notesList().length, wk = Date.now() - 7 * 864e5;
+  const notesWk = notesList().filter(x => (x.updated || 0) > wk).length;
+  const pStrong = pwN ? Math.round((pwN - Math.min(d.weak, pwN)) / pwN * 100) : 0, pWeak = pwN ? Math.round(Math.min(d.weak, pwN) / pwN * 100) : 0;
+  const pNotes = notesN ? Math.round(notesWk / notesN * 100) : 0, pTasks = allT.length ? Math.round(doneT / allT.length * 100) : 0;
   const words = n => T(plural(n, "запись", "записи", "записей"), n === 1 ? "entry" : "entries");
   $("list").innerHTML = backupBannerHtml() + `
     <section class="g2-home">
@@ -1350,10 +1357,10 @@ function renderHome() {
         <div class="g2-card g2-calendar"><div class="g2-card-h"><span class="g2-sub">${T("Календарь", "Calendar")}</span><button type="button" class="g2-link" data-view="calendar">${T("Открыть", "Open")} ›</button></div><div class="g2-cal-date">${now.toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", { weekday:"long", day:"numeric", month:"long" })}</div>${calendarAgenda}</div>
       </div>
       <div class="g2-tiles">
-        ${tile(T("Пароли", "Passwords"), pwEntries().length, 'data-filter="all"', false, subPw)}
-        ${tile(T("Стоит обновить", "Need update"), d.weak, 'data-filter="attention"', d.weak > 0, subWeak)}
-        ${tile(T("Заметки", "Notes"), notesList().length, 'data-view="notes"', false, subNote)}
-        ${tile(T("Задачи", "Tasks"), tasksList().filter(x => !x.done).length, 'data-view="tasks"', false, subTask)}
+        ${tile(T("Пароли", "Passwords"), pwN, 'data-filter="all"', false, subPw, ic('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>'), pStrong, `${pStrong}% ${T("надёжных", "strong")}`)}
+        ${tile(T("Стоит обновить", "Need update"), d.weak, 'data-filter="attention"', d.weak > 0, subWeak, ic('<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'), pWeak, `${pWeak}% ${T("от всех паролей", "of all passwords")}`)}
+        ${tile(T("Заметки", "Notes"), notesN, 'data-view="notes"', false, subNote, ic('<path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/>'), pNotes, `${notesWk} ${T("изменено за неделю", "edited this week")}`)}
+        ${tile(T("Задачи", "Tasks"), openT.length, 'data-view="tasks"', false, subTask, ic('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'), pTasks, `${doneT} ${T("из", "of")} ${allT.length} ${T("выполнено", "done")}`)}
       </div>
       ${recent.length ? `<div class="g2-card g2-recent"><div class="g2-card-h"><span class="g2-sub">${T("Недавние", "Recent")}</span></div>${recent.map(x => `<a class="g2-row" data-open="${esc(x.id)}"><span class="g2-ava">${esc(initial(x.title))}</span><span class="g2-t"><span class="g2-n">${esc(x.title)}</span><span class="g2-u">${esc(subline(x))}</span></span><span class="g2-d">${esc(relTime(Math.max(x.used || 0, x.updated)))}</span></a>`).join("")}</div>` : ""}
     </section>`;
