@@ -551,3 +551,8 @@ html:root body #v-unlock .corner{ z-index:2; }
 html:root body #v-unlock .auth-side .panel{ background:rgba(14,15,18,.28) !important; backdrop-filter:blur(6px) saturate(1.1) !important; -webkit-backdrop-filter:blur(6px) saturate(1.1) !important; }
 html:root body #profiles .prof:not(.active){ background:rgba(255,255,255,.05) !important; }
 html:root body #v-unlock .art-dial .sv{ opacity:.7 !important; }
+/* v185: app background door = mockup door */
+html:root body #v-vault > .sv.sv-bg{ position:fixed !important; z-index:0; width:min(110vh,900px); left:50%; top:50%; transform:translate(-50%,-50%); opacity:.32; -webkit-mask-image:radial-gradient(circle,#000 55%,transparent 72%); mask-image:radial-gradient(circle,#000 55%,transparent 72%); pointer-events:none; }
+@media (min-width:1100px){ html:root body #v-vault > .sv.sv-bg{ left:calc(50% + 128px); } }
+html:root body .app.ws-home > .sv.sv-bg{ display:none !important; }
+html:root body #v-vault .list-pane, html:root body #v-vault #detail{ position:relative; z-index:1; }

@@ -2081,3 +2081,4 @@ function svDoor(cls) {
   return `<span class="sv ${cls || ""}" aria-hidden="true"><span class="sv-hg sv-hg1"></span><span class="sv-hg sv-hg2"></span><span class="sv-ring"></span><span class="sv-pit"></span>${bolts}<span class="sv-face"><span class="sv-grooves"></span><span class="sv-in"></span><span class="sv-sheen"></span><span class="sv-lamp"></span></span><span class="sv-wheel"><span class="sv-rim"></span><span class="sv-sp"></span><span class="sv-sp sv-s1"></span><span class="sv-sp sv-s2"></span><span class="sv-hub"></span><span class="sv-hub2"></span></span></span>`;
 }
 document.querySelectorAll(".g-door-in").forEach(el => { el.outerHTML = svDoor("sv-land"); });
+document.querySelectorAll("#v-vault > .g-door").forEach(el => { el.outerHTML = svDoor("sv-bg"); });
