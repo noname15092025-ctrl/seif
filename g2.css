@@ -755,3 +755,9 @@ html:root body #v-vault .nav-vi{ display:flex; justify-content:space-between; al
 html:root body #v-vault .nav-vi:hover{ background:rgba(255,255,255,.06); color:#F2F3F5; }
 html:root body #v-vault .nav-vi.active{ background:rgba(255,255,255,.10); color:#F2F3F5; }
 html:root body #v-vault .nav-vi em{ font-style:normal; font-size:11px; color:#6B7178; }
+/* v199: stable sidebar width + chevron after the counter */
+html:root body #v-vault .side{ scrollbar-width:none; }
+html:root body #v-vault .side::-webkit-scrollbar{ width:0; height:0; }
+html:root body #v-vault .nav-vault > .nav-item{ padding-right:48px !important; }
+html:root body #v-vault .nav-vault .nav-vt{ right:8px !important; top:50% !important; margin-top:-16px; }
+html:root body #v-vault .nav-vault:has(.nav-vsub) .nav-vt{ top:22px !important; }
