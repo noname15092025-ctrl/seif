@@ -583,15 +583,15 @@ html:root body .cal-pop,
 html:root body #v-vault #note-editor,
 html:root body #v-vault #detail:has(> #form-card:not(.hidden)),
 html:root body #v-vault #detail:has(#form-card:not(.hidden)){
-  background:#16171B !important; border:1px solid rgba(255,255,255,.09) !important; border-radius:28px !important;
-  box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06) !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035)) !important; border:1px solid rgba(255,255,255,.10) !important; border-radius:28px !important; backdrop-filter:blur(18px) saturate(1.2) !important; -webkit-backdrop-filter:blur(18px) saturate(1.2) !important;
+  box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06) !important; }
 html:root body #v-vault #form-card{ background:transparent !important; border:0 !important; box-shadow:none !important; }
 html:root body .cal-pop .field, html:root body #form-card .field, html:root body #form-card .input-group, html:root body #note-editor .field{ background:rgba(255,255,255,.05) !important; border:1px solid rgba(255,255,255,.09) !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
 html:root body #form-card .input-group .field{ border:0 !important; background:transparent !important; }
 html:root body #form-card .meter{ background:rgba(255,255,255,.08) !important; }
 html:root body #note-editor #note-title, html:root body #note-editor #note-folder, html:root body #note-editor #note-body{ background:transparent !important; }
 html:root body #note-editor #note-title, html:root body #form-card .d-title, html:root body .cal-pop .cp-title{ font-size:26px !important; font-weight:300 !important; }
-html:root body #v-vault .detail > #note-editor, html:root.is-glass body #v-vault .detail > #note-editor{ background:#16171B !important; border:1px solid rgba(255,255,255,.09) !important; border-radius:28px !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }
+html:root body #v-vault .detail > #note-editor, html:root.is-glass body #v-vault .detail > #note-editor{ background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035)) !important; border:1px solid rgba(255,255,255,.10) !important; border-radius:28px !important; backdrop-filter:blur(18px) saturate(1.2) !important; -webkit-backdrop-filter:blur(18px) saturate(1.2) !important; }
 html:root.is-glass body #v-vault #note-editor .note-bar > .seg-done, html:root body #v-vault .detail #note-editor .seg-done{ background:#F2F3F5 !important; color:#0B0C0E !important; }
 html:root.is-glass body #v-vault #note-editor .note-modes .seg.on{ background:#F2F3F5 !important; color:#0B0C0E !important; }
 html:root.is-glass body #v-vault #note-editor .note-bar > .note-modes{ border-radius:999px !important; background:rgba(255,255,255,.04) !important; border:1px solid rgba(255,255,255,.09) !important; }
