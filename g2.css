@@ -347,3 +347,4 @@ html:root body .app .side .side-tools .nav-item{font-size:13px !important;color:
 html:root body .app .side .side-tools .nav-item::after{display:none !important}
 html:root body .app .side .side-foot{background:rgba(255,255,255,.04) !important;border:1px solid rgba(255,255,255,.08) !important;border-radius:16px !important}
 html:root body .app .side .side-foot [data-theme-toggle]{display:none !important}
+@media (min-width:1100px){ html:root body #v-vault.app:not(.ws-vault) .list-pane #list, html:root body #v-vault.app:not(.ws-vault) .list-pane > *{ max-width:none !important; } }

@@ -885,7 +885,7 @@ async function closeForm() {
   formDirty = false; clearForm(); $("form-card").classList.add("hidden"); $("detail-view").classList.remove("hidden"); $("v-vault").classList.remove("show-detail"); renderDetail(); return true;
 }
 function showDetail() { $("form-card").classList.add("hidden"); $("detail-view").classList.remove("hidden"); renderDetail(); }
-$("b-new-entry").onclick = () => { if (view === "notes") return newNote(); if (view === "tasks") { const ti = $("task-new"); if (ti) { ti.scrollIntoView({ block: "center", behavior: "smooth" }); ti.focus(); const box = ti.closest(".task-add"); if (box) { box.classList.remove("g2-flash"); void box.offsetWidth; box.classList.add("g2-flash"); } } return; } if (view === "calendar") return calNew(); clearForm(); showForm(); };
+$("b-new-entry").onclick = () => { if (view === "notes") return newNote(); if (view === "tasks") return taskNewPop(); if (view === "calendar") return calNew(); clearForm(); showForm(); };
 if ($("b-menu")) $("b-menu").onclick = () => $("v-vault").classList.toggle("nav-open");
 $("v-vault").addEventListener("click", e => { if (e.target.classList.contains("nav-backdrop")) $("v-vault").classList.remove("nav-open"); });
 
@@ -2048,3 +2048,29 @@ nativeStatusBar();
 
 initWords().then(async () => { applyLang(); clearForm(); updGenUi(); if (!(await tryResume())) { if ((NATIVE || DESKTOP_APP) && store.all().length) gotoUnlock(); else home(); } })
   .catch(err => { $("loading-msg").textContent = "Ошибка: " + err.message + ". Обновите страницу."; });
+function taskNewPop() {
+  const pr = PRI();
+  const ov = document.createElement("div"); ov.className = "cal-pop-ov";
+  ov.innerHTML = `<div class="cal-pop" role="dialog" aria-modal="true">
+    <div class="cp-top"><span class="cp-grip"></span><button type="button" class="cp-x" data-tp-close aria-label="${T("Закрыть", "Close")}">✕</button></div>
+    <input class="cp-title" id="tp-title" maxlength="200" placeholder="${T("Название задачи", "Task title")}">
+    <div class="cp-row"><span class="cp-ic">${ci("clock")}</span><div class="cp-f"><input type="date" id="tp-due" class="field"></div></div>
+    <div class="cp-row"><span class="cp-ic">${ci("flag")}</span><div class="cp-f"><select id="tp-pri" class="field">${pr.map((p, i) => `<option value="${i}">${esc(i ? p.l : T("Без приоритета", "No priority"))}</option>`).join("")}</select></div></div>
+    <div class="cp-row"><span class="cp-ic">${ci("text")}</span><div class="cp-f"><textarea id="tp-note" class="field" rows="3" placeholder="${T("Описание", "Description")}"></textarea></div></div>
+    <div class="err" id="tp-err"></div>
+    <div class="cp-actions"><span></span><button type="button" class="ghost" data-tp-close>${T("Отмена", "Cancel")}</button><button type="button" class="cp-save" data-tp-save>${T("Создать", "Create")}</button></div>
+  </div>`;
+  document.body.appendChild(ov);
+  const onKey = e => { if (e.key === "Escape") close(); if (e.key === "Enter" && e.target.id === "tp-title") save(); };
+  const close = () => { ov.remove(); document.removeEventListener("keydown", onKey); };
+  const save = async () => {
+    const t = $("tp-title").value.trim(); if (!t) { $("tp-err").textContent = T("Введите название", "Enter a title"); $("tp-title").focus(); return; }
+    const now = Date.now(), note = $("tp-note").value.trim();
+    const x = { type: "task", id: b64(rand(9)), title: t, done: false, priority: +$("tp-pri").value || 0, due: $("tp-due").value || "", created: now, updated: now };
+    if (note) x.note = note;
+    entries.push(x); close(); await persist(); renderNav(); renderTasks();
+  };
+  document.addEventListener("keydown", onKey);
+  ov.addEventListener("click", e => { if (e.target === ov || e.target.closest("[data-tp-close]")) close(); else if (e.target.closest("[data-tp-save]")) save(); });
+  setTimeout(() => $("tp-title").focus(), 30);
+}
