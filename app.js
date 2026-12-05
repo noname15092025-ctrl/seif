@@ -1329,34 +1329,24 @@ function renderHome() {
     || `<div class="g2-ag-empty">${T("На сегодня ничего не запланировано", "Nothing planned for today")}</div>`;
   const tile = (k, v, attr, warn) => `<a class="g2-tile${warn ? " warn" : ""}" ${attr}><span>${k}</span><b>${v}</b></a>`;
   const words = n => T(plural(n, "запись", "записи", "записей"), n === 1 ? "entry" : "entries");
-  const tasksT = tasksList().filter(x => !x.done).slice(0, 3);
-  const todayISO = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
-  const tWhen = x => x.priority >= 3 ? `<span class="m-warn">${T("важно", "important")}</span>` : x.due ? `<span class="m-k">${x.due === todayISO ? T("сегодня", "today") : new Date(x.due + "T12:00").toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "short" })}</span>` : "";
-  const taskRows = tasksT.length ? tasksT.map(x => `<button type="button" class="m-f" data-view="tasks"><span>${esc(x.title || "")}</span>${tWhen(x)}</button>`).join("") : `<span class="m-k m-empty">${T("Задач нет", "No tasks")}</span>`;
-  const evs = occ.slice(0, 2).map((o, i) => `<button type="button" class="m-ev${i ? "" : " hi"}" data-home-occ="${esc(occKey(o))}"><b>${esc(o.e.title || T("Без названия", "(No title)"))}</b><span class="m-k">${o.e.allDay ? T("весь день", "all day") : tm(new Date(o.s)) + " – " + tm(new Date(o.en || o.e_end || o.s))}</span></button>`).join("") || `<span class="m-k m-empty">${T("Событий нет", "No events")}</span>`;
-  const notes2 = notesList().slice().sort((a, b) => b.updated - a.updated).slice(0, 2);
-  const noteCard = x => `<a class="gl m-small" data-open-note="${esc(x.id)}"><span class="m-k">${T("Заметка", "Note")}</span><b>${esc(x.title || T("Без названия", "Untitled"))}</b><span class="m-s">${esc(((x.body || "").replace(/[#*>\-\[\]`]/g, "").trim().slice(0, 80)) || T("Пустая заметка", "Empty note"))}</span></a>`;
-  const totpE = L.find(x => x.totp);
-  const third = totpE ? `<a class="gl m-small" data-open="${esc(totpE.id)}"><span class="m-k">${T("Код входа", "Sign-in code")} · ${esc(totpE.title)}</span><span class="m-code" data-home-totp="${esc(totpE.id)}">••• •••</span><span class="m-k">${T("нажмите, чтобы открыть", "tap to open")}</span></a>`
-    : `<a class="gl m-small" data-filter="attention"><span class="m-k">${T("Надёжность", "Strength")}</span><span class="m-code">${d.score}%</span><span class="m-k">${d.weak ? d.weak + " " + T("стоит обновить", "to update") : T("всё в порядке", "all good")}</span></a>`;
-  const smalls = [notes2[0] ? noteCard(notes2[0]) : `<a class="gl m-small" data-view="notes"><span class="m-k">${T("Заметки", "Notes")}</span><b>${notesList().length}</b><span class="m-s">${T("Открыть заметки", "Open notes")}</span></a>`,
-    notes2[1] ? noteCard(notes2[1]) : `<a class="gl m-small" data-view="tasks"><span class="m-k">${T("Задачи", "Tasks")}</span><b>${tasksList().filter(x => !x.done).length}</b><span class="m-s">${T("активных", "active")}</span></a>`, third];
   $("list").innerHTML = backupBannerHtml() + `
-    <section class="m-home">
-      <div class="m-top"><div class="m-hl"><span class="m-k m-date">${esc(dateStr)}</span><h1 class="m-h1">${esc(greet())}</h1></div>
-        <button type="button" class="m-search" data-home-search>${T("Поиск по всему", "Search everything")} · Ctrl K</button></div>
-      <div class="m-grid">
-        <a class="gl m-vault" data-filter="all"><span class="m-disc"><span class="m-disc-in"><span class="m-disc-hub"></span></span></span>
-          <span class="m-k m-rel">${T("Сейф", "Vault")}</span>
-          <span class="m-rel m-vstat"><span class="m-big">${d.total}</span><span class="m-s2">${words(d.total)} · ${T("всё зашифровано", "all encrypted")}</span>${d.weak ? `<span class="m-warn">${d.weak} ${T(plural(d.weak, "пароль стоит", "пароля стоит", "паролей стоит"), d.weak === 1 ? "password needs" : "passwords need")} ${T("обновить", "an update")}</span>` : ""}</span></a>
-        <div class="gl m-col"><span class="m-k">${T("Сегодня · задачи", "Today · tasks")}</span>${taskRows}</div>
-        <div class="gl m-col"><span class="m-k">${T("Календарь", "Calendar")}</span>${evs}</div>
+    <section class="g2-home">
+      <div class="g2-home-top">
+        <div class="g2-hero-l"><span class="g2-sub">${esc(dateStr)}</span><h1 class="g2-h1 g2-greet">${esc(greet())}${name ? ",<br>" + esc(name) : ""}</h1></div>
+        <div class="g2-prot"><span>${T("Защита", "Protection")}</span><b>${d.score}%</b></div>
       </div>
-      <div class="m-row">${smalls.join("")}
-        <div class="gl m-small m-quick"><span class="m-k">${T("Быстро", "Quick")}</span><span class="m-qb"><button type="button" class="m-btn" data-home-new>${T("Новая запись", "New entry")}</button><button type="button" class="m-gb" data-home-gen>${T("Сгенерировать пароль", "Generate password")}</button></span></div>
+      <div class="g2-home-grid">
+        <a class="g2-vaultcard" data-filter="all">${door}<span class="g2-vc-txt"><span class="g2-vc-badge"><i></i>${T("Заперт · шифрование на устройстве", "Locked · on-device encryption")}</span><span class="g2-vc-main"><span class="g2-sub">${T("Сейф", "Vault")}</span><b>${d.total}</b><span class="g2-vc-s">${words(d.total)} · ${T("всё зашифровано", "all encrypted")}</span></span><span class="g2-vc-stats"><span><em>${pwEntries().length}</em>${T("паролей", "passwords")}</span><span><em>${d.score}%</em>${T("надёжность", "strength")}</span><span${d.weak ? ' class="w"' : ""}><em>${d.weak}</em>${T("стоит обновить", "to update")}</span></span><span class="g2-vc-meter"><i class="p${Math.round(d.score / 10)}"></i></span><span class="g2-vc-cta">${T("Открыть сейф", "Open vault")} →</span></span></a>
+        <div class="g2-card g2-today"><div class="g2-card-h"><span class="g2-sub">${T("Сегодня", "Today")}</span><button type="button" class="g2-link" data-view="calendar">${T("Календарь", "Calendar")} ›</button></div>${agenda}</div>
       </div>
+      <div class="g2-tiles">
+        ${tile(T("Пароли", "Passwords"), pwEntries().length, 'data-filter="all"')}
+        ${tile(T("Стоит обновить", "Need update"), d.weak, 'data-filter="attention"', d.weak > 0)}
+        ${tile(T("Заметки", "Notes"), notesList().length, 'data-view="notes"')}
+        ${tile(T("Задачи", "Tasks"), tasksList().filter(x => !x.done).length, 'data-view="tasks"')}
+      </div>
+      ${recent.length ? `<div class="g2-card g2-recent"><div class="g2-card-h"><span class="g2-sub">${T("Недавние", "Recent")}</span></div>${recent.map(x => `<a class="g2-row" data-open="${esc(x.id)}"><span class="g2-ava">${esc(initial(x.title))}</span><span class="g2-t"><span class="g2-n">${esc(x.title)}</span><span class="g2-u">${esc(subline(x))}</span></span><span class="g2-d">${esc(relTime(Math.max(x.used || 0, x.updated)))}</span></a>`).join("")}</div>` : ""}
     </section>`;
-  const ht = $("list").querySelector("[data-home-totp]"); if (ht && totpE) totpCode(parseTotp(totpE.totp)).then(r => { if (ht.isConnected) ht.textContent = String(r.code).replace(/(\d{3})(\d{3})/, "$1 $2"); }).catch(() => {});
 }
 /* Markdown для заметок — в md.js (mdToHtml, mdInline, mdTasks, mdToggleTask, mdTags, mdLinks) */
 /* Заметки — тип "page": заголовок + текст (Markdown), автосохранение, режимы правки/просмотра */
