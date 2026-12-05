@@ -441,3 +441,33 @@ html:root body .g2-vc-main b{ font-size:56px; font-weight:200; line-height:1; le
 html:root body .g2-vaultcard .sv.g2-door-in{ width:min(300px,40%) !important; right:4% !important; }
 html:root body .g2-vaultcard .g2-vc-txt{ max-width:56% !important; }
 @media (max-width:640px){ html:root body .g2-vaultcard .sv.g2-door-in{ width:200px !important; right:50% !important; } html:root body .g2-vaultcard .g2-vc-txt{ max-width:none !important; padding-top:240px !important; } }
+/* v181: landing full-width, no boxed look */
+html:root body section.landing{ max-width:none !important; width:100% !important; padding-left:0 !important; padding-right:0 !important; margin:0 !important; }
+html:root body .landing > .hero, html:root body .landing > .l-sec, html:root body .landing > .l-foot, html:root body .landing > .l-head{ max-width:min(1560px,100%) !important; margin-left:auto !important; margin-right:auto !important; padding-left:clamp(20px,5vw,80px) !important; padding-right:clamp(20px,5vw,80px) !important; box-sizing:border-box !important; }
+@media (min-width:900px){ html:root body .landing > .hero{ display:grid !important; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr) !important; align-items:center !important; min-height:calc(100vh - 160px) !important; gap:4vw !important; } }
+html:root body .hero-art, html:root body .hero-art *:not(.sv):not(.sv *){ background-color:transparent !important; }
+html:root body .hero-art{ position:relative !important; background:radial-gradient(closest-side,rgba(120,140,175,.13),transparent 75%) !important; border:0 !important; box-shadow:none !important; }
+html:root body .landing .marquee-wrap{ max-width:none !important; width:100% !important; margin-left:0 !important; margin-right:0 !important; -webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent); }
+html:root body .landing .marquee{ max-width:none !important; }
+/* v181: no visible edges on landing */
+html:root body:has(section.landing:not(.hidden)), html:root body:has(section.landing:not(.hidden))::before, html:root body:has(section.landing:not(.hidden))::after{ background:#050506 !important; }
+html:root body section.landing::before, html:root body section.landing::after, html:root body .landing .hero::before, html:root body .landing .hero::after{ display:none !important; }
+html:root body .landing .marquee-wrap, html:root body .landing .marquee{ border:0 !important; box-shadow:none !important; background:transparent !important; }
+html:root body .landing .marquee-wrap{ position:relative; }
+html:root body .landing .marquee-wrap::before, html:root body .landing .marquee-wrap::after{ content:""; position:absolute; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,rgba(255,255,255,.1) 20%,rgba(255,255,255,.1) 80%,transparent); }
+html:root body .landing .marquee-wrap::before{ top:0; } html:root body .landing .marquee-wrap::after{ bottom:0; }
+/* v181: unlock page richer */
+@media (min-width:900px){
+html:root body #v-unlock .art-panel{ display:grid !important; grid-template-rows:auto 1fr auto auto; padding:40px 44px !important; }
+html:root body #v-unlock .art-dial{ align-self:center; }
+html:root body #v-unlock .art-dial .sv{ width:min(72%,52vh,520px) !important; }
+html:root body #v-unlock .auth-side{ display:flex !important; flex-direction:column; align-items:center; justify-content:center; gap:18px; }
+html:root body #v-unlock .auth-side .panel{ width:min(440px,100%) !important; padding:34px 32px !important; }
+}
+.art-feats{ list-style:none; margin:0 0 26px; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.art-feats li{ display:flex; flex-direction:column; gap:4px; padding:14px 16px; border-radius:16px; background:rgba(255,255,255,.035); border:1px solid rgba(255,255,255,.08); }
+.art-feats b{ font-size:14px; font-weight:500; color:#F2F3F5; }
+.art-feats span{ font-size:12px; line-height:1.4; color:rgba(255,255,255,.5); }
+.auth-foot{ display:flex; align-items:center; gap:8px; margin:0; font-size:12px; color:rgba(255,255,255,.45); }
+.af-dot{ width:6px; height:6px; border-radius:50%; background:#F2F3F5; box-shadow:0 0 8px rgba(255,255,255,.8); }
+@media (max-width:899px){ .art-feats{ display:none; } }
