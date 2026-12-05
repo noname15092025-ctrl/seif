@@ -706,3 +706,8 @@ html:root body .app.ws-home > .vbg{ display:none !important; }
   html:root body #v-vault.app.ws-home #list.rows{ width:100% !important; max-width:none !important; align-self:stretch !important; }
   html:root body #v-vault.app.ws-home .g2-home{ width:100% !important; max-width:none !important; margin:0 !important; box-sizing:border-box !important; }
 }
+/* v190: home cards — same background as note tiles */
+html:root body #v-vault.app #list .g2-card, html:root body #v-vault.app #list .g2-tile, html:root body #v-vault.app #list .g2-recent, html:root body #v-vault.app #list .g2-today{
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035)) !important; background-image:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035)) !important;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.08) !important; border:0 !important;
+  backdrop-filter:blur(18px) saturate(1.2) !important; -webkit-backdrop-filter:blur(18px) saturate(1.2) !important; }
