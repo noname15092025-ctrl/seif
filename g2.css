@@ -308,3 +308,25 @@ html:root body .marquee, html:root body .marquee *, html:root body .art-cap, htm
 html:root, html:root body{ background:radial-gradient(ellipse 60% 50% at 75% 25%,rgba(110,130,165,.10),transparent 70%),#000 !important; background-attachment:fixed !important; }
 html:root body .landing, html:root body .landing .hero, html:root body .landing .l-sec, html:root body .center-page{ background:transparent !important; background-image:none !important; }
 html:root body .landing::before, html:root body .landing::after, html:root body .hero::before, html:root body .hero::after, html:root body .center-page::before, html:root body .center-page::after{ display:none !important; }
+
+/* --- «Скопировано» — всплывашка снизу, ничего не сдвигает --- */
+html:root body #copied{ position:fixed !important; left:50% !important; bottom:110px !important; top:auto !important; transform:translateX(-50%) !important; z-index:200 !important; width:auto !important; max-width:min(92vw,420px); margin:0 !important;
+  background:rgba(20,22,26,.92) !important; -webkit-backdrop-filter:blur(16px); backdrop-filter:blur(16px); border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 20px 50px rgba(0,0,0,.7) !important; border-radius:999px !important; padding:12px 20px !important; color:#F2F3F5 !important; }
+@media (min-width:1100px){ html:root body #copied{ bottom:32px !important; } }
+
+/* --- плашка «N слабых пароля» — стекло с тёплой обводкой --- */
+html:root body .app .rec-alert{ background:rgba(255,255,255,.035) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(224,184,128,.28) !important; }
+html:root body .app .rec-alert-glow{ display:none !important; }
+html:root body .app .rec-alert-v{ color:#E0B880 !important; }
+html:root body .app .rec-alert button, html:root body .app .rec-alert a{ background:#F2F3F5 !important; color:#000 !important; border:0 !important; }
+
+/* --- плитки заметок/записей: тёмная иконка вместо белого квадрата --- */
+html:root body .app .tile-ava, html:root body .app .note-row .ava, html:root body .app .tile .ava{ background:radial-gradient(circle at 35% 25%,#2A2E35,#0B0C0E 75%) !important; color:#B8BEC6 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.12) !important; }
+html:root body .app .tile-type{ background:transparent !important; color:#7D848D !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1) !important; border:0 !important; }
+html:root body .app .tile .tile-n{ color:#F2F3F5 !important; } html:root body .app .tile .tile-u, html:root body .app .tile .tile-d{ color:#7D848D !important; }
+html:root body .app .tile{ background:rgba(255,255,255,.035) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.07) !important; }
+
+/* --- «+ Задача»: подсветка поля --- */
+@keyframes g2-flash{ 0%{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 0 0 0 rgba(255,255,255,.35); } 40%{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.5),0 0 0 6px rgba(255,255,255,.08); } 100%{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 0 0 0 rgba(255,255,255,0); } }
+html:root body #v-vault .task-add.g2-flash{ animation:g2-flash 1s ease-out; }
+@media (min-width:1100px){ html:root body .app:not(.ws-vault) #list.rows, html:root body .app:not(.ws-vault) .list-top, html:root body .app:not(.ws-vault) .list-sub, html:root body .app:not(.ws-vault) .ws-head{ max-width:none !important; width:auto !important; } }

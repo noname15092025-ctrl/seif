@@ -885,7 +885,7 @@ async function closeForm() {
   formDirty = false; clearForm(); $("form-card").classList.add("hidden"); $("detail-view").classList.remove("hidden"); $("v-vault").classList.remove("show-detail"); renderDetail(); return true;
 }
 function showDetail() { $("form-card").classList.add("hidden"); $("detail-view").classList.remove("hidden"); renderDetail(); }
-$("b-new-entry").onclick = () => { if (view === "notes") return newNote(); if (view === "tasks") return $("task-new")?.focus(); if (view === "calendar") return calNew(); clearForm(); showForm(); };
+$("b-new-entry").onclick = () => { if (view === "notes") return newNote(); if (view === "tasks") { const ti = $("task-new"); if (ti) { ti.scrollIntoView({ block: "center", behavior: "smooth" }); ti.focus(); const box = ti.closest(".task-add"); if (box) { box.classList.remove("g2-flash"); void box.offsetWidth; box.classList.add("g2-flash"); } } return; } if (view === "calendar") return calNew(); clearForm(); showForm(); };
 if ($("b-menu")) $("b-menu").onclick = () => $("v-vault").classList.toggle("nav-open");
 $("v-vault").addEventListener("click", e => { if (e.target.classList.contains("nav-backdrop")) $("v-vault").classList.remove("nav-open"); });
 
@@ -995,6 +995,7 @@ function render() {
   const vcx = $("vault-chips"); if (vcx) vcx.classList.add("hidden");
   const list = visibleList();
   if (!list.some(x => x.id === selectedId)) selectedId = null;
+  if (!selectedId && list.length && filter !== "t:loyalty" && matchMedia("(min-width:1100px)").matches && $("form-card").classList.contains("hidden")) { selectedId = list[0].id; $("detail-view").classList.remove("hidden"); }
   $("list-count").textContent = list.length + " " + T(plural(list.length, "запись", "записи", "записей"), list.length === 1 ? "entry" : "entries");
   const att = attentionSet();
   // ---- Hero «Записи» (стиль ShutRecords v2): заголовок, переключатель, карточки-фильтры ----
