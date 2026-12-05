@@ -109,3 +109,28 @@ html:root body .rec-stat.on .rec-stat-dot{ background:#000 !important; }
 html:root body .app .d-title, html:root body .app .d-head h2, html:root body .app .d-head h3{ font-weight:300 !important; letter-spacing:-.01em !important; }
 html:root body .app .detail .bar{ background:rgba(255,255,255,.1) !important; height:3px !important; } html:root body .app .detail .bar > *{ background:#F2F3F5 !important; }
 html:root body .app #detail-view h1, html:root body .app #detail-view h2, html:root body .app #detail-view .d-name{ font-weight:300 !important; }
+
+/* ============ стартовая страница и вход ============ */
+.g-door.g-door-in{ position:relative; z-index:1; inset:auto; right:auto; top:auto; bottom:auto; width:min(100%,460px); opacity:1; margin:auto; }
+html:root body .hero-art, html:root body .art-dial{ display:flex; align-items:center; justify-content:center; background:transparent !important; box-shadow:none !important; border:0 !important; }
+html:root body .hero-art > svg, html:root body .art-dial > svg{ display:none !important; }
+html:root body .hero-art::before, html:root body .hero-art::after{ display:none !important; }
+html:root body .art-dial .g-door-in{ width:min(100%,300px); }
+html:root body .art-panel{ background:radial-gradient(ellipse at 50% 40%,rgba(110,130,165,.16),transparent 65%),#000 !important; box-shadow:inset 0 0 0 1px var(--g-edge) !important; color:var(--g-text) !important; }
+html:root body .art-cap, html:root body .wordmark-sm{ color:var(--g-text) !important; font-family:var(--d-font) !important; font-weight:300 !important; }
+
+html:root body .landing, html:root body .landing .hero{ background:radial-gradient(ellipse at 75% 30%,rgba(110,130,165,.14),transparent 55%),#000 !important; }
+html:root body .hero-h, html:root body .l-h2, html:root body .tile h3{ font-family:var(--d-font) !important; font-weight:300 !important; letter-spacing:-.02em !important; color:var(--g-text) !important; }
+html:root body .hero-h .hl{ background:rgba(255,255,255,.08) !important; color:var(--g-text) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),inset 0 1px 0 rgba(255,255,255,.18) !important; border-radius:18px !important; padding:0 .18em !important; }
+html:root body .hero-sub{ color:var(--g-soft) !important; }
+html:root body .badge, html:root body .l-nav{ background:var(--g-glass) !important; box-shadow:inset 0 0 0 1px var(--g-edge) !important; border:0 !important; color:var(--g-soft) !important; }
+html:root body .pill, html:root body .landing button{ font-family:var(--d-font) !important; font-weight:500 !important; }
+html:root body .pill.dark-btn, html:root body #b-signin{ background:#F2F3F5 !important; color:#000 !important; border:0 !important; }
+html:root body .pill.outline, html:root body .pill.ghost{ background:rgba(255,255,255,.05) !important; color:var(--g-text) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.12) !important; }
+html:root body .marquee-wrap{ background:transparent !important; transform:none !important; border-top:1px solid var(--g-edge); border-bottom:1px solid var(--g-edge); }
+html:root body .marquee{ font-family:var(--d-font) !important; font-weight:300 !important; color:var(--g-soft) !important; }
+html:root body .marquee i{ color:var(--g-muted) !important; font-style:normal; }
+html:root body .tile, html:root body .compare, html:root body .crow, html:root body .sec-block{ background:var(--g-glass) !important; color:var(--g-text) !important; border:0 !important; box-shadow:inset 0 0 0 1px var(--g-edge) !important; }
+html:root body .tile *, html:root body .sec-block *{ color:inherit; }
+html:root body .tile p, html:root body .sec-block p{ color:var(--g-soft) !important; }
+html:root body .art-panel::before, html:root body .art-panel::after, html:root body .art-dial::before, html:root body .art-dial::after{ display:none !important; }
