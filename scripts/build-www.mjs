@@ -29,6 +29,7 @@ const INCLUDE = [
   "time-ico.svg",
   "vendor",
   "style.css",
+  "glass.css",
   "sw.js",
   "manifest.webmanifest",
   "argon2.js",
