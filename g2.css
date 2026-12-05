@@ -772,3 +772,11 @@ html.is-app body .app .list-top #b-menu, html.is-app body .app .list-top .app-se
 html.is-app body .app.ws-home .list-top #top-brand{ display:flex !important; position:absolute; left:50%; transform:translateX(-50%); align-items:center; color:#F2F3F5; font-size:14px; font-weight:500; letter-spacing:.4em; padding-left:.4em; text-decoration:none; }
 html.is-app body .app.ws-home .list-top #top-brand svg{ display:none; }
 html.is-app body .app.ws-home .list-top #top-brand span{ display:inline !important; color:#F2F3F5 !important; font-size:14px !important; letter-spacing:.4em !important; }
+/* v201: mobile vault — search field on the page like web/desktop */
+html.is-app body .app.app-vsearch-on .app-search-btn{ visibility:hidden; }
+html.is-app body .app-vsearch{ margin:4px 0 14px; }
+html.is-app body .app-vsearch #search{ display:block !important; width:100% !important; height:46px !important; border-radius:23px !important; padding:0 18px !important; font-size:15px !important; color:#F2F3F5 !important;
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035)) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.10) !important; backdrop-filter:blur(18px) saturate(1.2); -webkit-backdrop-filter:blur(18px) saturate(1.2); }
+/* v203: tasks list on phones — same glass card as web */
+html.is-app:root body #v-vault.app.ws-tasks #list{ background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.035)) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.10),inset 0 1px 0 rgba(255,255,255,.08) !important; border:0 !important; border-radius:24px !important; padding:6px 14px !important; backdrop-filter:blur(18px) saturate(1.2) !important; -webkit-backdrop-filter:blur(18px) saturate(1.2) !important; }
+html.is-app:root body #v-vault.app.ws-tasks #list .task-row{ background:transparent !important; backdrop-filter:none !important; -webkit-backdrop-filter:none !important; }

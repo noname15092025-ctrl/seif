@@ -80,7 +80,25 @@
     shownView = v;
     origChrome(v); sync(v); setTitle(v);
     if (!$("search").value) vv.classList.remove("app-search-on");
+    placeSearch(v);
   };
+  // В разделах поле поиска стоит прямо на странице под заголовком и фильтрами — как в веб-версии и на компьютере
+  const sHold = document.createElement("div"); sHold.className = "app-vsearch";
+  function placeSearch(v) {
+    const s = $("search"), chips = $("vault-chips"), head = $("ws-head");
+    const anchor = v === "vault" ? chips : (v === "tasks" || v === "notes") && head && !head.classList.contains("hidden") ? head : null;
+    if (on() && (anchor || v === "calendar")) {
+      if (anchor) { if (sHold.previousElementSibling !== anchor) anchor.after(sHold); }
+      else if (sHold.nextElementSibling !== $("list")) $("list").before(sHold);
+      if (s.parentNode !== sHold) sHold.appendChild(s);
+      vv.classList.add("app-vsearch-on");
+    } else {
+      if (s.parentNode !== top) { const nb = $("b-new-entry"); top.insertBefore(s, nb && nb.parentNode === top ? nb : sBtn); }
+      vv.classList.remove("app-vsearch-on");
+    }
+  }
+  if (mq.addEventListener) mq.addEventListener("change", () => placeSearch(typeof view !== "undefined" ? view : "home"));
+  placeSearch(typeof view !== "undefined" ? view : "home");
   // вызывается из обработчика «Назад» (app.js). true — шаг назад сделан, выходить из приложения не нужно
   window.appNavBack = () => {
     if (typeof vaultKey === "undefined" || !vaultKey || $("v-vault").classList.contains("hidden")) return false; // сейф закрыт — нечего листать
