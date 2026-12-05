@@ -213,6 +213,28 @@ html body .g2-ag:last-child{ border-bottom:0; }
   .g2-tiles{ grid-template-columns:repeat(4,minmax(0,1fr)); }
 }
 
+/* Desktop dashboard: the third, calendar-focused column follows the reference
+   layout without changing the mobile information architecture. */
+.g2-calendar{ display:none; }
+@media (min-width:1100px){
+  html:root body .app.ws-home .g2-home{ max-width:1720px; margin:0 auto; padding:10px 0 36px; gap:24px; }
+  html:root body .app.ws-home .g2-home-top{ align-items:flex-start; }
+  html:root body .app.ws-home .g2-greet{ font-size:clamp(42px,3.8vw,64px) !important; }
+  html:root body .app.ws-home .g2-prot{ display:none; }
+  html:root body .app.ws-home .g2-home-grid{ grid-template-columns:minmax(290px,1.08fr) minmax(270px,.88fr) minmax(260px,.84fr); gap:18px; }
+  html:root body .app.ws-home .g2-vaultcard,
+  html:root body .app.ws-home .g2-today,
+  html:root body .app.ws-home .g2-calendar{ min-height:430px; }
+  html:root body .app.ws-home .g2-calendar{ display:flex; flex-direction:column; gap:12px; }
+  html:root body .app.ws-home .g2-vaultcard .sv.g2-door-in{ width:min(330px,58%) !important; right:-4% !important; }
+  html:root body .app.ws-home .g2-vc-txt{ max-width:62% !important; }
+  html:root body .app.ws-home .g2-tiles{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; }
+  html:root body .app.ws-home .g2-tile{ min-height:150px; padding:20px; border-radius:22px; }
+}
+.g2-cal-date{ color:#F2F3F5; font-size:18px; font-weight:400; letter-spacing:-.01em; text-transform:capitalize; padding:14px 0 6px; }
+html body .g2-cal-event{ all:unset; cursor:pointer; display:flex; flex-direction:column; gap:4px; padding:16px; border-radius:16px; background:rgba(255,255,255,.045); box-shadow:inset 0 0 0 1px rgba(255,255,255,.09); }
+.g2-cal-event span{ color:#F2F3F5; font-size:15px; }.g2-cal-event small,.g2-cal-empty{ color:#7D848D; font-size:13px; }.g2-cal-empty{ padding:16px 0; }
+
 /* ===================== ЗАДАЧИ ===================== */
 html:root body .app .task-add{ background:rgba(255,255,255,.05) !important; background-image:none !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important; border-radius:26px !important; }
 html:root body .app .task-add input.field:not([type=checkbox]){ background:transparent !important; border:0 !important; box-shadow:none !important; color:#F2F3F5 !important; }
@@ -670,3 +692,17 @@ html:root body #v-vault.app #list .tile, html:root body #v-vault.app.ws-notes #l
   backdrop-filter:blur(18px) saturate(1.2) !important; -webkit-backdrop-filter:blur(18px) saturate(1.2) !important; }
 /* v189: home restored to v186 layout */
 html:root body .app.ws-home > .vbg{ display:none !important; }
+
+/* Keep the dashboard fluid on wide screens. Earlier shared list styles center
+   auto-width flex children, which caused the home canvas to collapse. */
+@media (min-width:1100px){
+  html:root body #v-vault.app.ws-home .list-pane{
+    align-items:stretch !important;
+    width:calc(100vw - 288px) !important;
+    max-width:none !important;
+    margin:0 16px 0 272px !important;
+    box-sizing:border-box !important;
+  }
+  html:root body #v-vault.app.ws-home #list.rows{ width:100% !important; max-width:none !important; align-self:stretch !important; }
+  html:root body #v-vault.app.ws-home .g2-home{ width:100% !important; max-width:none !important; margin:0 !important; box-sizing:border-box !important; }
+}
