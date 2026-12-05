@@ -1,0 +1,151 @@
+/* ===== «Чёрное стекло» v2 — экраны, пересобранные по макету ===== */
+.g2-hero, .g2-list, .g2-row{ font-family:"SF Pro Text","Segoe UI Variable Text","Segoe UI",Inter,Roboto,system-ui,sans-serif; color:#F2F3F5; }
+.g2-hero{ display:flex; flex-direction:column; gap:18px; padding:8px 8px 6px; }
+.g2-hero-top{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px; }
+.g2-hero-l{ display:flex; flex-direction:column; gap:4px; }
+.g2-sub{ font-size:13px; color:#7D848D; }
+.app .g2-h1, html body .app h1.g2-h1{ margin:0 !important; font-family:"SF Pro Display","Segoe UI Variable Display","Segoe UI",Inter,system-ui,sans-serif !important; font-size:34px !important; line-height:1.15 !important; font-weight:300 !important; letter-spacing:-.01em !important; color:#F2F3F5 !important; }
+.g2-seg{ display:flex; height:34px; padding:3px; box-sizing:border-box; border-radius:17px; background:rgba(255,255,255,.05); box-shadow:inset 0 0 0 1px rgba(255,255,255,.08); }
+html body .g2-seg button{ all:unset; cursor:pointer; padding:0 12px; border-radius:14px; font-size:12px; color:#B8BEC6; display:flex; align-items:center; }
+html body .g2-seg button.on{ background:#F2F3F5; color:#000; }
+.g2-pills{ display:flex; gap:8px; overflow-x:auto; scrollbar-width:none; margin:0 -8px; padding:0 8px; }
+.g2-pill{ flex:none; }
+.g2-pill{ height:34px; padding:0 14px; border-radius:17px; display:flex; align-items:center; gap:4px; font-size:13px; color:#B8BEC6; text-decoration:none; cursor:pointer;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); }
+.g2-pill:hover{ color:#fff; }
+.g2-pill i{ font-style:normal; color:#7D848D; }
+.g2-pill.on{ background:#F2F3F5; color:#000; box-shadow:none; } .g2-pill.on i{ color:#555; }
+
+.g2-list{ border-radius:24px; background:rgba(255,255,255,.035); box-shadow:inset 0 0 0 1px rgba(255,255,255,.07); padding:0 16px; margin-top:6px; }
+.g2-row{ display:flex; align-items:center; gap:14px; min-height:62px; border-bottom:1px solid rgba(255,255,255,.06); text-decoration:none; cursor:pointer; }
+.g2-row:last-child{ border-bottom:0; }
+.g2-row:hover .g2-n{ color:#fff; }
+.g2-row.active{ margin:0 -16px; padding:0 16px; background:rgba(255,255,255,.06); }
+.g2-ava{ width:38px; height:38px; flex:none; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:15px; color:#B8BEC6;
+  background:radial-gradient(circle at 35% 25%,#2A2E35,#0B0C0E 75%); box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),inset 0 1px 0 rgba(255,255,255,.12); }
+.g2-t{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.g2-n{ font-size:15px; color:#F2F3F5; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.g2-u{ font-size:13px; color:#7D848D; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.g2-u.exp-soon{ color:#E0B880; }
+.g2-type, .g2-d{ font-size:12px; color:#7D848D; white-space:nowrap; }
+.g2-str{ font-size:12px; color:#7D848D; white-space:nowrap; } .g2-str.weak{ color:#E0B880; }
+.g2-act{ display:flex; }
+html body .g2-act .ib{ background:transparent !important; border:0 !important; color:#7D848D !important; box-shadow:none !important; }
+@media (max-width:700px){ .g2-type, .g2-d, .g2-act{ display:none; } }
+@media (min-width:701px){ .g2-type{ width:110px; } .g2-str{ width:80px; } .g2-d{ width:70px; text-align:right; } }
+@keyframes g2-in{ from{ opacity:0; transform:translateY(4px); } }
+
+/* --- оболочка экрана сейфа --- */
+html body .app.ws-vault{ background:#000 !important; }
+html body .app.ws-vault .list-pane{ background:transparent !important; }
+html body .app.ws-vault .list-sub{ padding:0 8px; }
+html body .app.ws-vault .list-sub .muted{ color:#7D848D !important; font-size:12px; }
+html body .app.ws-vault #sort{ background:transparent !important; border:0 !important; color:#B8BEC6 !important; box-shadow:none !important; }
+html body .app.ws-vault .ws-head{ background:transparent !important; border:0 !important; box-shadow:none !important; padding:0 !important; }
+
+/* --- живой фон: дверь сейфа --- */
+.g-door{ position:fixed; z-index:0; pointer-events:none; border-radius:50%; width:min(80vmin,560px); aspect-ratio:1; right:max(-26vmin,-200px); top:2vh; opacity:.55;
+  -webkit-mask:radial-gradient(circle,#000 55%,transparent 72%); mask:radial-gradient(circle,#000 55%,transparent 72%); display:none; }
+.app.ws-vault > .g-door{ display:block; }
+.app.ws-vault{ isolation:isolate; } .app.ws-vault .list-pane{ position:relative; z-index:1; }
+.g-door > *{ position:absolute; border-radius:50%; }
+.g-door .r{ inset:0; background:conic-gradient(from 0deg,#2A2E35,#0C0D10,#24282E,#0A0B0D,#2A2E35); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); animation:g-spin 90s linear infinite; }
+.g-door .b{ inset:4%; background:repeating-conic-gradient(rgba(255,255,255,.16) 0 3deg,transparent 3deg 30deg);
+  -webkit-mask:radial-gradient(closest-side,transparent 86%,#000 87%,#000 93%,transparent 94%); mask:radial-gradient(closest-side,transparent 86%,#000 87%,#000 93%,transparent 94%); animation:g-spinr 60s linear infinite; }
+.g-door .f{ inset:11%; background:repeating-radial-gradient(circle,rgba(255,255,255,.05) 0 1px,transparent 1px 14px),radial-gradient(circle at 40% 30%,#1E2126,#060708 75%); box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 20px 60px rgba(0,0,0,.7); }
+.g-door .w{ inset:30%; border-radius:0; animation:g-spin 24s cubic-bezier(.6,0,.4,1) infinite; }
+.g-door .w i{ position:absolute; left:50%; top:0; bottom:0; width:6%; margin-left:-3%; border-radius:8px; background:linear-gradient(90deg,#3B4048,#15171B); box-shadow:inset 0 0 0 1px rgba(255,255,255,.12); }
+.g-door .w i:nth-child(2){ transform:rotate(60deg); } .g-door .w i:nth-child(3){ transform:rotate(120deg); }
+.g-door .h{ inset:42%; background:radial-gradient(circle at 35% 30%,#555B64,#14161A); box-shadow:inset 0 0 0 1px rgba(255,255,255,.22); }
+.g-door .s{ inset:0; background:conic-gradient(from 0deg,transparent 0 300deg,rgba(255,255,255,.10) 330deg,transparent 360deg); animation:g-spin 12s linear infinite; }
+.g-door .l{ left:50%; top:13%; width:8px; height:8px; margin-left:-4px; background:#E0B880; box-shadow:0 0 14px #E0B880; animation:g-pulse 3s ease-in-out infinite; }
+@keyframes g-spin{ to{ transform:rotate(360deg); } } @keyframes g-spinr{ to{ transform:rotate(-360deg); } } @keyframes g-pulse{ 0%,100%{ opacity:.35; } 50%{ opacity:.9; } }
+@media (prefers-reduced-motion:reduce){ .g-door *{ animation:none !important; } }
+@media (min-width:981px){ .g-door{ right:-140px; top:-120px; width:620px; opacity:.4; } }
+html body .app.ws-vault .app-title{ display:none !important; }
+
+/* --- общая оболочка: капсула вкладок и белая кнопка «+» (как в макете) --- */
+html:root body .app-tabs{ background:rgba(20,22,26,.85) !important; backdrop-filter:blur(18px) saturate(1.4); -webkit-backdrop-filter:blur(18px) saturate(1.4);
+  border:0 !important; border-radius:30px !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 20px 50px rgba(0,0,0,.8) !important; }
+html:root body .app-tabs .app-tab{ background:transparent !important; color:#B8BEC6 !important; border-radius:22px !important; }
+html:root body .app-tabs .app-tab svg{ color:inherit !important; transform:none !important; }
+html:root body .app-tabs .app-tab.on{ background:#F2F3F5 !important; color:#000 !important; }
+html:root body .app-tabs .app-tab.on *{ color:#000 !important; }
+html:root body .app #b-new-entry{ background:#F2F3F5 !important; color:#000 !important; border:0 !important; box-shadow:0 14px 30px rgba(0,0,0,.8) !important; }
+
+/* ===== ПК (≥1100px): меню слева · список · открытая запись (макет «Windows · сейф») ===== */
+@media (min-width:1100px){
+  html body .app.ws-vault .side{ transform:none !important; top:16px !important; left:16px !important; height:calc(100vh - 32px) !important; width:240px !important;
+    background:rgba(255,255,255,.03) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.07) !important; border-radius:24px !important;
+    -webkit-backdrop-filter:blur(14px); backdrop-filter:blur(14px); z-index:5; }
+  html body .app.ws-vault .nav-backdrop, html body .app.ws-vault .menu-btn, html body .app.ws-vault .top-brand{ display:none !important; }
+  html body .app.ws-vault .list-pane{ margin:0 0 0 272px !important; width:440px !important; max-width:440px !important; padding:16px 16px 40px !important; }
+  html body .app.ws-vault .list-top{ gap:8px; }
+  html body .app.ws-vault #search{ background:rgba(255,255,255,.05) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.08) !important; border-radius:22px !important; color:#F2F3F5 !important; }
+  html body .app.ws-vault #b-new-entry{ border-radius:22px !important; }
+  html body .app.ws-vault .g2-type, html body .app.ws-vault .g2-d{ display:none; }
+  html body .app.ws-vault .g2-str{ width:auto; }
+  html body .app.ws-vault .detail{ display:flex !important; position:fixed !important; inset:16px 16px 16px 744px !important; width:auto !important; z-index:4;
+    padding:0 !important; background:rgba(255,255,255,.035) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.07) !important; border-radius:24px !important;
+    -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); overflow:auto; align-items:stretch !important; justify-content:flex-start !important; }
+  html body .app.ws-vault .detail > #detail-view, html body .app.ws-vault .detail > #form-card, html body .app.ws-vault .detail > #note-editor{
+    max-width:none !important; width:100%; margin:0 !important; background:transparent !important; border:0 !important; box-shadow:none !important; padding:32px 36px !important; }
+  html body .app.ws-vault .detail .ib.back{ display:none !important; }
+  html body .app.ws-vault > .g-door{ right:auto; left:520px; top:auto; bottom:-260px; width:760px; opacity:.35; }
+}
+
+/* --- боковое меню в стиле макета --- */
+html body .app.ws-vault .side{ color:#F2F3F5 !important; }
+html body .app.ws-vault .side .nav-item{ color:#B8BEC6 !important; border-radius:999px !important; background:transparent !important; }
+html body .app.ws-vault .side .nav-item span{ color:#7D848D !important; }
+html body .app.ws-vault .side .nav-item:hover{ background:rgba(255,255,255,.06) !important; color:#fff !important; }
+html body .app.ws-vault .side .nav-item.active{ background:#F2F3F5 !important; color:#000 !important; }
+html body .app.ws-vault .side .nav-item.active span{ color:#555 !important; }
+html body .app.ws-vault .side .nav-head{ color:#7D848D !important; }
+html body .app.ws-vault .side .badge-warn{ color:#E0B880 !important; }
+
+/* --- открытая запись в стиле макета --- */
+html body .app.ws-vault #detail-view{ color:#F2F3F5 !important; }
+html body .app.ws-vault #detail-view .d-title{ font-weight:300 !important; font-size:32px !important; letter-spacing:-.01em !important; color:#F2F3F5 !important; }
+html body .app.ws-vault #detail-view .d-meta{ color:#7D848D !important; }
+html body .app.ws-vault #detail-view .ava{ width:64px !important; height:64px !important; border-radius:20px !important; font-weight:300 !important; color:#F2F3F5 !important;
+  background:radial-gradient(circle at 35% 25%,#2E323A,#0B0C0E 75%) !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.16) !important; }
+html body .app.ws-vault #detail-view .d-empty{ color:#7D848D !important; }
+html body .app.ws-vault .detail #detail-view, html body .app.ws-vault .detail #form-card{ background:transparent !important; }
+html body .app.ws-vault #detail-view .d-label{ color:#7D848D !important; font-size:12px !important; text-transform:none !important; letter-spacing:0 !important; margin:18px 0 6px !important; }
+html body .app.ws-vault #detail-view .d-field{ background:transparent !important; border:0 !important; border-bottom:1px solid rgba(255,255,255,.06) !important; border-radius:0 !important; box-shadow:none !important; padding:4px 0 14px !important; color:#F2F3F5 !important; font-size:16px; }
+html body .app.ws-vault #detail-view .d-field .ib{ width:40px; height:40px; border-radius:20px !important; background:rgba(255,255,255,.06) !important; border:0 !important; color:#F2F3F5 !important; }
+html body .app.ws-vault #detail-view .d-strength .bar{ height:3px !important; background:rgba(255,255,255,.14) !important; }
+html body .app.ws-vault #detail-view .d-strength .bar *, html body .app.ws-vault #detail-view .d-strength .bar::before, html body .app.ws-vault #detail-view .d-strength .bar::after{ background:#F2F3F5 !important; }
+html body .app.ws-vault #detail-view .d-strength{ color:#7D848D !important; }
+html body .app.ws-vault #detail-view .d-btns button{ height:44px !important; border-radius:22px !important; font-weight:500 !important; box-shadow:none !important; }
+html body .app.ws-vault #detail-view .d-btns button:not(.ghost):not(.danger){ background:#F2F3F5 !important; color:#000 !important; border:0 !important; }
+html body .app.ws-vault #detail-view .d-btns button.ghost{ background:rgba(255,255,255,.06) !important; color:#F2F3F5 !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.1) !important; }
+html body .app.ws-vault #detail-view .d-btns button.danger{ background:transparent !important; color:#E0B880 !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(224,184,128,.35) !important; }
+html body .app.ws-vault .side .avatar{ background:radial-gradient(circle at 35% 25%,#2E323A,#0B0C0E 75%) !important; color:#F2F3F5 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.14) !important; }
+html body .app.ws-vault .side .ic.accent, html body .app.ws-vault .side-brand .ic{ color:#F2F3F5 !important; }
+html body .app.ws-vault .side .side-foot, html body .app.ws-vault .side .side-tools{ background:rgba(255,255,255,.03) !important; border:0 !important; box-shadow:inset 0 0 0 1px rgba(255,255,255,.07) !important; }
+html body #v-vault.ws-vault #detail > #detail-view, html body #v-vault.ws-vault #detail > #form-card{ background:transparent !important; }
+html body #v-vault.ws-vault .side-brand svg, html body #v-vault.ws-vault .side-brand .ic{ color:#F2F3F5 !important; fill:currentColor; }
+
+/* --- меню: порядок как в макете (лого · разделы · инструменты · профиль снизу) --- */
+@media (min-width:1100px){
+  html body .app.ws-vault .side{ display:flex !important; flex-direction:column !important; gap:4px; padding:18px 12px 12px !important; }
+  html body .app.ws-vault .side-brand{ order:0; padding:6px 12px 18px !important; }
+  html body .app.ws-vault #nav{ order:1; }
+  html body .app.ws-vault .side-tools{ order:2; margin-top:auto !important; }
+  html body .app.ws-vault .side-foot{ order:3; margin-top:10px !important; }
+}
+html body .app.ws-vault .side .nav-item.ws{ height:40px; display:flex !important; align-items:center; gap:12px; padding:0 14px !important; font-size:14px !important; }
+html body .app.ws-vault .side .nav-item.ws > span{ margin-left:auto; font-size:12px; }
+html body .app.ws-vault .side .nav-item.ws.active .wsico{ color:#000 !important; }
+html body .app.ws-vault .side .nav-sec{ margin-top:6px; }
+html body .app.ws-vault .side .nav-head{ font-size:11px !important; letter-spacing:.08em; opacity:.8; }
+html body .app.ws-vault .side-brand span{ letter-spacing:.2em; font-weight:500 !important; color:#F2F3F5 !important; }
+/* --- кнопки записи: белая «Копировать пароль», остальные стекло --- */
+html body #v-vault.ws-vault #detail-view .d-btns{ display:flex !important; flex-wrap:wrap; gap:10px !important; }
+html body #v-vault.ws-vault #detail-view .d-btns button.g2-primary{ background:#F2F3F5 !important; color:#000 !important; border:0 !important; padding:0 22px !important; }
+html body #v-vault.ws-vault #detail-view .d-btns button.ghost{ padding:0 18px !important; }
+html body .app.ws-vault .side .nav-sec .nav-item.active{ background:rgba(255,255,255,.08) !important; color:#F2F3F5 !important; }
+html body .app.ws-vault .side .nav-sec .nav-item.active span{ color:#B8BEC6 !important; }
+html body #v-vault.ws-vault #detail-view .d-btns button{ padding:0 14px !important; font-size:13px !important; }

@@ -923,11 +923,12 @@ function renderNav() {
   if (!valid.has(filter)) filter = "all";
   const link = ([v, l, c, w]) => `<a class="nav-item${v === filter && view === "vault" ? " active" : ""}${v === "trash" ? " trash" : ""}" data-filter="${esc(v)}">${esc(l)}<span${w === "warn" && c ? ' class="badge-warn"' : ""}>${c}</span></a>`;
   const activeTasks = tasksList().filter(t => !t.done).length;
-  const ws = `<a class="nav-item ws${view === "home" ? " active" : ""}" data-view="home"><svg class="ic wsico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg> ${T("Обзор", "Overview")}<span></span></a>`
-    + `<a class="nav-item ws${view === "notes" ? " active" : ""}" data-view="notes"><svg class="ic wsico"><use href="#i-note"/></svg> ${T("Заметки", "Notes")}<span>${notesList().length || ""}</span></a>`
-    + `<a class="nav-item ws${view === "tasks" ? " active" : ""}" data-view="tasks"><svg class="ic wsico"><use href="#i-check"/></svg> ${T("Задачи", "Tasks")}<span>${activeTasks || ""}</span></a>`
-    + `<a class="nav-item ws${view === "calendar" ? " active" : ""}" data-view="calendar"><svg class="ic wsico"><use href="#i-cal"/></svg> ${T("Календарь", "Calendar")}<span>${calTodayCount() || ""}</span></a>`;
-  const topK = new Set(top.map(i => i[0])), typeK = new Set(types.map(i => i[0])), checkK = new Set(checks.map(i => i[0]));
+  const ico = d => `<svg class="ic wsico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+  const ws = `<a class="nav-item ws${view === "home" ? " active" : ""}" data-view="home">${ico('<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>')} ${T("Главная", "Home")}<span></span></a>`
+    + `<a class="nav-item ws${view === "vault" && filter === "all" ? " active" : ""}" data-filter="all">${ico('<rect x="4" y="10" width="16" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>')} ${T("Сейф", "Vault")}<span>${L.length || ""}</span></a>`
+    + `<a class="nav-item ws${view === "tasks" ? " active" : ""}" data-view="tasks">${ico('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>')} ${T("Задачи", "Tasks")}<span>${activeTasks || ""}</span></a>`
+    + `<a class="nav-item ws${view === "calendar" ? " active" : ""}" data-view="calendar">${ico('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>')} ${T("Календарь", "Calendar")}<span>${calTodayCount() || ""}</span></a>`
+    + `<a class="nav-item ws${view === "notes" ? " active" : ""}" data-view="notes">${ico('<path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/>')} ${T("Заметки", "Notes")}<span>${notesList().length || ""}</span></a>`;  const topK = new Set(top.map(i => i[0])), typeK = new Set(types.map(i => i[0])), checkK = new Set(checks.map(i => i[0]));
   const activeSec = view === "vault" ? (topK.has(filter) ? "pw" : typeK.has(filter) ? "types" : checkK.has(filter) ? "checks" : filter.startsWith("c:") ? "cats" : null) : null;
   const isOpen = k => navOpen.has(k) || k === activeSec;
   const chev = `<svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>`;
@@ -1004,16 +1005,16 @@ function render() {
     const cAll = filter === "trash" ? entries.filter(x => x.deletedAt).length : pw.length;
     const cFav = pw.filter(x => x.fav).length, cAtt = att.size;
     const cRec = pw.filter(x => x.used || x.updated !== x.created).length;
-    const stat = (k, n, v, kind) => `<a class="rec-stat ${kind}${filter === k ? " on" : ""}" data-filter="${k}"><span class="rec-stat-top"><span class="rec-stat-n">${n}</span><span class="rec-stat-dot"></span></span><span class="rec-stat-v">${v}</span></a>`;
-    head.innerHTML = `<section class="rec-hero">
-      <div class="rec-hero-top">
-        <div class="rec-hero-l"><span class="rec-sub">${T("Хранилище · зашифровано на устройстве", "Vault · encrypted on device")}</span><h1 class="rec-title">${filter === "trash" ? T("Корзина", "Trash") : filter === "t:loyalty" ? T("Скидочные карты", "Loyalty cards") : T("Записи", "Records")}</h1></div>
-        <div class="rec-toggle"><button class="rec-seg${listMode === "list" ? " on" : ""}" data-listmode="list">${T("Список", "List")}</button><button class="rec-seg${listMode === "tiles" ? " on" : ""}" data-listmode="tiles">${T("Плитка", "Tiles")}</button></div>
+    const pill = (k, label, n) => `<a class="g2-pill${filter === k ? " on" : ""}" data-filter="${k}">${label}${n ? ` <i>· ${n}</i>` : ""}</a>`;
+    const title = filter === "trash" ? T("Корзина", "Trash") : filter === "t:loyalty" ? T("Скидочные карты", "Loyalty cards") : T("Сейф", "Vault");
+    head.innerHTML = `<section class="g2-hero">
+      <div class="g2-hero-top">
+        <div class="g2-hero-l"><span class="g2-sub">${cAll} ${T(plural(cAll, "запись", "записи", "записей"), cAll === 1 ? "entry" : "entries")} · ${T("зашифровано", "encrypted")}</span><h1 class="g2-h1">${title}</h1></div>
+        <div class="g2-seg"><button class="${listMode === "list" ? "on" : ""}" data-listmode="list">${T("Список", "List")}</button><button class="${listMode === "tiles" ? "on" : ""}" data-listmode="tiles">${T("Плитка", "Tiles")}</button></div>
       </div>
-      <div class="rec-stats">${stat("all", T("Все", "All"), cAll, "k-all")}${stat("fav", T("Избранное", "Favorites"), cFav, "k-plain")}${stat("attention", T("Внимание", "Attention"), cAtt, "k-warn")}${stat("recent", T("Недавние", "Recent"), cRec, "k-plain")}</div>
+      <div class="g2-pills">${pill("all", T("Все", "All"))}${pill("fav", T("Избранное", "Favorites"), cFav)}${pill("attention", T("Внимание", "Attention"), cAtt)}${pill("recent", T("Недавние", "Recent"))}</div>
     </section>`;
-  }
-  // ---- Строки / плитки ----
+  }  // ---- Строки / плитки ----
   const empty = `<div class="empty">${filter === "trash" ? T("Корзина пуста", "Trash is empty") : filter === "attention" ? T("Всё в порядке — проблемных паролей нет", "All good — no problem passwords") : live().length ? T("Ничего не найдено", "Nothing found") : T("Сейф пока пуст. Нажмите «+ Добавить».", "The safe is empty. Click “+ Add”.")}</div>`;
   const listEl = $("list");
   listEl.classList.toggle("tiles-mode", listMode === "tiles");
@@ -1038,21 +1039,20 @@ function render() {
   } else {
     const rows = list.map(x => {
       const sg = strengthTag(x);
-      return `<a class="rrow${x.id === selectedId ? " active" : ""}" data-id="${esc(x.id)}">
-        <span class="rrow-ava">${esc(initial(x.title))}</span>
-        <span class="rrow-t"><span class="rrow-n">${esc(x.title)}</span><span class="rrow-u${expiringSoon(x) ? " exp-soon" : ""}">${esc(subline(x))}</span></span>
-        <span class="pill-type">${esc(TYPE_NAME(x.type))}</span>
-        <span class="rrow-str">${sg.label ? `<span class="pill-str ${sg.cls}">${sg.label}</span>` : ""}</span>
-        <span class="rrow-d">${esc(relTime(x.updated))}</span>
-        <span class="rrow-act">${x.login ? `<button type="button" class="ib" data-copy-login title="${T("Скопировать логин", "Copy login")}"><svg class="ic"><use href="#i-copy"/></svg></button>` : ""}${x.pass ? `<button type="button" class="ib" data-copy-pass title="${T("Скопировать пароль", "Copy password")}"><svg class="ic"><use href="#i-eye"/></svg></button>` : ""}<button type="button" class="ib fav-btn${x.fav ? " on" : ""}" data-fav title="${T("В избранное", "Favorite")}"><svg class="ic"><use href="#i-star"/></svg></button></span>
+      return `<a class="g2-row${x.id === selectedId ? " active" : ""}" data-id="${esc(x.id)}">
+        <span class="g2-ava">${esc(initial(x.title))}</span>
+        <span class="g2-t"><span class="g2-n">${esc(x.title)}</span><span class="g2-u${expiringSoon(x) ? " exp-soon" : ""}">${esc(subline(x))}</span></span>
+        <span class="g2-type">${esc(TYPE_NAME(x.type))}</span>
+        <span class="g2-str ${sg.cls}">${sg.label ? sg.label.toLowerCase() : ""}</span>
+        <span class="g2-d">${esc(relTime(x.updated))}</span>
+        <span class="g2-act">${x.login ? `<button type="button" class="ib" data-copy-login title="${T("Скопировать логин", "Copy login")}"><svg class="ic"><use href="#i-copy"/></svg></button>` : ""}</span>
       </a>`;
-    }).join("");
-    const head = `<div class="rec-head"><span></span><span>${T("НАЗВАНИЕ", "NAME")}</span><span>${T("ТИП", "TYPE")}</span><span>${T("НАДЁЖНОСТЬ", "STRENGTH")}</span><span>${T("ИЗМЕНЕНО", "CHANGED")}</span><span></span></div>`;
+    }).join("");    const head = `<div class="rec-head"><span></span><span>${T("НАЗВАНИЕ", "NAME")}</span><span>${T("ТИП", "TYPE")}</span><span>${T("НАДЁЖНОСТЬ", "STRENGTH")}</span><span>${T("ИЗМЕНЕНО", "CHANGED")}</span><span></span></div>`;
     const weakList = filter === "trash" ? [] : pwEntries().filter(x => x.pass && x.type !== "card" && strength(x.pass).score < 3);
     const alert = weakList.length ? `<div class="rec-alert"><span class="rec-alert-glow"></span><span class="rec-alert-v">${weakList.length}</span><span class="rec-alert-t"><span class="rec-alert-h">${plural(weakList.length, "слабый пароль", "слабых пароля", "слабых паролей")}</span><span class="rec-alert-s">${esc(weakList.slice(0, 3).map(x => x.title).join(", "))}${weakList.length > 3 ? "…" : ""} — ${T("замените их сгенерированными", "replace them with generated ones")}</span></span><button class="rec-alert-btn" data-fix-weak>${T("Проверить", "Review")}</button></div>` : "";
-    listEl.innerHTML = `<div class="rec-list">${head}${rows}</div>${alert}`;
+    listEl.innerHTML = `<div class="g2-list">${rows}</div>${alert}`;
   }
-  listEl.querySelectorAll(".rrow, .tile").forEach((r, i) => r.style.animationDelay = Math.min(i, 8) * 0.04 + "s");
+  listEl.querySelectorAll(".g2-row, .tile").forEach((r, i) => r.style.animationDelay = Math.min(i, 8) * 0.04 + "s");
   if ($("form-card").classList.contains("hidden")) renderDetail();
   tickTotp();
 }
@@ -1101,14 +1101,14 @@ $("list").onclick = async e => {
   }
   if (e.target.closest("[data-fix-weak]")) { $("b-audit").click(); return; }
   if (e.target.closest("[data-act-new]")) { clearForm(); if (filter === "t:loyalty") { formType = "loyalty"; applyTypeLabels(); } showForm(); return; }
-  const r = e.target.closest(".rrow, .tile, .lc-tile"); if (!r || !r.dataset.id) return;
+  const r = e.target.closest(".g2-row, .rrow, .tile, .lc-tile"); if (!r || !r.dataset.id) return;
   if (e.target.closest("[data-copy-totp]")) { const xt = entries.find(y => y.id === r.dataset.id); const cfg = xt && parseTotp(xt.totp); if (cfg) totpCode(cfg).then(rr => { copySecret(rr.code); markUsed(xt); }); return; }
   if (e.target.closest("[data-copy-login]")) { const xi = entries.find(y => y.id === r.dataset.id); if (xi && xi.login) { copySecret(xi.login); markUsed(xi); } return; }
   if (e.target.closest("[data-copy-pass]")) { const xp = entries.find(y => y.id === r.dataset.id); if (xp && xp.pass) { copySecret(xp.pass); markUsed(xp); } return; }
   if (e.target.closest("[data-fav]")) { const xf = entries.find(y => y.id === r.dataset.id); if (xf) { xf.fav = !xf.fav; xf.updated = Date.now(); await persist(); renderNav(); render(); } return; }
   selectedId = r.dataset.id; clearForm(); showDetail();
   { const xs = entries.find(y => y.id === selectedId); if (xs && xs.type === "loyalty") markUsed(xs); } // карту открыли — значит, пользуются
-  $("list").querySelectorAll(".rrow, .tile, .lc-tile").forEach(x => x.classList.toggle("active", x.dataset.id === selectedId));
+  $("list").querySelectorAll(".g2-row, .rrow, .tile, .lc-tile").forEach(x => x.classList.toggle("active", x.dataset.id === selectedId));
   $("v-vault").classList.add("show-detail"); $("detail").scrollTop = 0;
 };
 const ib = (act, icon, label) => `<button type="button" class="ib" data-act="${act}" aria-label="${esc(label)}" title="${esc(label)}"><svg class="ic"><use href="#${icon}"/></svg></button>`;
@@ -1170,7 +1170,7 @@ function renderDetail() {
     h += `<p class="trash-note">${T("Запись в корзине. Она удалится навсегда ", "This entry is in the trash. It will be deleted for good on ")}${new Date(x.deletedAt + TRASH_DAYS * 864e5).toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long" })}.</p>` +
       `<div class="d-btns"><button data-act="restore">${T("Восстановить", "Restore")}</button><button class="danger" data-act="purge">${T("Удалить навсегда", "Delete forever")}</button></div>`;
   } else
-  h += `<div class="d-btns"><button class="ghost" data-act="edit">${T("Изменить", "Edit")}</button><button class="ghost" data-act="share">${T("Поделиться", "Share")}</button><button class="ghost" data-act="fav">${x.fav ? T("Убрать из избранного", "Unfavorite") : T("В избранное", "Favorite")}</button><button class="danger" data-act="del">${T("В корзину", "Move to trash")}</button></div>`;
+  h += `<div class="d-btns">${x.pass && x.type !== "card" ? `<button class="g2-primary" data-act="copypass">${T("Копировать пароль", "Copy password")}</button>` : ""}<button class="ghost" data-act="edit">${T("Изменить", "Edit")}</button><button class="ghost" data-act="share">${T("Поделиться", "Share")}</button><button class="ghost" data-act="fav">${x.fav ? T("Убрать из избранного", "Unfavorite") : T("В избранное", "Favorite")}</button><button class="danger" data-act="del">${T("В корзину", "Move to trash")}</button></div>`;
   const cp = $("copied"); $("detail").appendChild(cp); cp.classList.add("hidden");
   box.innerHTML = h;
   // таймер TOTP пишет в .code и .left: привязываем элемент обратного отсчёта
@@ -1199,6 +1199,7 @@ $("detail-view").onclick = async e => {
   const act = btn.dataset.act;
   if (act === "new") { clearForm(); showForm(); return; }
   const x = entries.find(y => y.id === selectedId); if (!x) return;
+  if (act === "copypass") { if (x.pass) { copySecret(x.pass); markUsed(x); } return; }
   if (act === "show") {
     const box = btn.closest(".d-field"), s = box.querySelector("[data-secret]");
     const open = s.dataset.open === "1"; s.dataset.open = open ? "" : "1";
@@ -1256,7 +1257,7 @@ function setViewChrome(v) {
   const head = $("ws-head"); if (head) head.classList.toggle("hidden", !(v === "notes" || v === "tasks"));
   const vc = $("vault-chips"); if (vc) vc.classList.toggle("hidden", v !== "vault");
   if (v !== "notes") $("list").classList.remove("tiles-mode"); // плитки — только у заметок, иначе календарь/задачи сжимаются в одну колонку
-  const vv = $("v-vault"); if (vv) { vv.classList.remove("ws-notes", "ws-tasks", "ws-home", "ws-cal"); if (v === "calendar") vv.classList.add("ws-cal"); if (v === "notes") vv.classList.add("ws-notes"); else if (v === "tasks") vv.classList.add("ws-tasks"); else if (v === "home") vv.classList.add("ws-home"); }
+  const vv = $("v-vault"); if (vv) { vv.classList.remove("ws-notes", "ws-tasks", "ws-home", "ws-cal", "ws-vault"); if (v === "vault") vv.classList.add("ws-vault"); if (v === "calendar") vv.classList.add("ws-cal"); if (v === "notes") vv.classList.add("ws-notes"); else if (v === "tasks") vv.classList.add("ws-tasks"); else if (v === "home") vv.classList.add("ws-home"); }
 }
 function setView(v) {
   view = v; selectedId = null; $("search").value = ""; setViewChrome(v);
