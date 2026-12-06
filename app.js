@@ -683,10 +683,12 @@ async function syncPull(s) {
   // Слияние по записям (merge.js): локальные правки, сделанные без сети, больше не теряются
   const lastSync = s.syncAt || s.syncV || 0;
   const m = mergeEntries(entries, fresh, lastSync);
+  const sigOf = a => a.map(x => x.id + ":" + mgStamp(x) + ":" + (x.deletedAt || 0)).sort().join("|"), changed = sigOf(entries) !== sigOf(m.entries);
   entries = m.entries; s.syncV = best.v; s.syncAt = Date.now(); { const nm = await syncNameDecode(best.name, vaultKey); if (nm) s.name = nm; }
   if (m.needPush) { s.vault = await seal(vaultKey, enc.encode(JSON.stringify(entries))); store.set(s); schedulePush(); }
   else { s.vault = best.vault; store.set(s); }
-  try { renderNav(); render(); } catch {}
+  // Перерисовываем только если что-то пришло; пока человек правит запись или заметку — не мешаем (обновим счётчики, список — при закрытии)
+  if (changed) { try { renderNav(); if (!syncUserBusy()) render(); } catch {} }
   if (m.conflicts.length) syncConflictsDialog(m.conflicts);
   return { ok: true, pulled: true, merged: m.needPush, conflicts: m.conflicts.length };
 }
@@ -748,7 +750,25 @@ function syncErrToast(e) {
 }
 const schedulePush = debounce(() => { const s = store.get(); if (s && vaultKey && syncUrls().length) syncPush(s).catch(syncErrToast); }, 1500);
 // Сеть вернулась — отправляем всё, что накопилось без интернета (а сначала забираем чужие правки и сливаем)
-addEventListener("online", () => { const s = store.get(); if (s && vaultKey && syncUrls().length && s.dirty) syncPull(s).then(() => { const c = store.get(); if (c && c.dirty) schedulePush(); }).catch(() => schedulePush()); });
+// ---- Живая синхронизация: изменения с других устройств подтягиваются сами ----
+// Пока сейф открыт и окно на экране — проверяем облако каждые 8 с; сразу — при возврате в приложение и при появлении сети.
+// Свои правки уходят через ~1,5 с после изменения (schedulePush); без сети копятся (dirty) и уходят, как только сеть вернётся.
+function syncUserBusy() {
+  const ae = document.activeElement;
+  return !$("form-card").classList.contains("hidden") || $("v-vault").classList.contains("show-detail") || !!(ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable) && ae.id !== "search");
+}
+let syncLiveBusy = false;
+async function syncLive(reason) {
+  const s = store.get();
+  if (syncLiveBusy || !s || !vaultKey || !s.syncId || !syncUrls().length || navigator.onLine === false) return;
+  syncLiveBusy = true;
+  try { await syncPull(s); const c = store.get(); if (c && c.dirty) await syncPush(c); } catch (e) { if (reason === "online") schedulePush(); }
+  finally { syncLiveBusy = false; }
+}
+addEventListener("online", () => syncLive("online"));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncLive("visible"); });
+addEventListener("focus", () => syncLive("focus"));
+setInterval(() => { if (document.visibilityState === "visible") syncLive("poll"); }, 8000);
 function attentionSet() {
   const withPass = live().filter(x => x.pass && x.type !== "card");
   const counts = {}; withPass.forEach(x => counts[x.pass] = (counts[x.pass] || 0) + 1);
@@ -1323,7 +1343,7 @@ function setViewChrome(v) {
   const vv = $("v-vault"); if (vv) { vv.classList.remove("ws-notes", "ws-tasks", "ws-home", "ws-cal", "ws-vault"); if (v === "vault") vv.classList.add("ws-vault"); if (v === "calendar") vv.classList.add("ws-cal"); if (v === "notes") vv.classList.add("ws-notes"); else if (v === "tasks") vv.classList.add("ws-tasks"); else if (v === "home") vv.classList.add("ws-home"); }
 }
 function setView(v) {
-  if (view === "notes" && v !== "notes" && entries.some(isBlankDraft)) dropBlankNotes().then(ok => { if (ok) renderNav(); }).catch(() => {});
+  if (view === "notes" && v !== "notes" && entries.some(x => isBlankDraft(x) || x.draft)) { const leave = async () => { try { saveNote.cancel(); await saveNoteCore(); } catch {} return dropBlankNotes(null, true); }; leave().then(ok => { if (ok) renderNav(); }).catch(() => {}); }
   view = v; selectedId = null; $("search").value = ""; setViewChrome(v);
   if (v !== "vault") { $("detail-view").classList.add("hidden"); $("form-card").classList.add("hidden"); }
   renderNav(); render();
@@ -1456,10 +1476,13 @@ function renderNotes() {
 // Пустая заметка, которую создали и закрыли, ничего не написав, не должна оставаться в списке.
 // Убираем только «нетронутые» черновики: без названия, текста и файлов, ни разу не изменённые.
 const isBlankDraft = x => x.type === "page" && !x.deletedAt && !(x.title || "").trim() && !(x.body || "").trim() && !(x.att && x.att.length) && (x.updated || 0) === (x.created || 0);
-async function dropBlankNotes(keepId) {
+async function dropBlankNotes(keepId, leaving) {
+  // Пустые черновики убираем; черновик С ТЕКСТОМ, который закрыли не через «Готово» (ушли на другую вкладку и т. п.), — сохраняем как обычную заметку
+  let fin = 0; const openId = keepId || (!leaving && $("v-vault").classList.contains("show-detail") ? selectedId : null);
+  entries.forEach(x => { if (x.type === "page" && x.draft && x.id !== openId && !isBlankDraft(x) && ((x.title || "").trim() || (x.body || "").trim() || (x.att && x.att.length))) { delete x.draft; x.updated = Date.now(); fin++; } });
   const before = entries.length;
-  entries = entries.filter(x => !(isBlankDraft(x) || x.draft) || x.id === keepId);
-  if (entries.length === before) return false;
+  entries = entries.filter(x => !(x.type === "page" && (isBlankDraft(x) || (x.draft && !(x.title || "").trim() && !(x.body || "").trim()))) || x.id === openId);
+  if (entries.length === before && !fin) return false;
   if (selectedId && !entries.some(x => x.id === selectedId)) selectedId = null;
   await persist(); return true;
 }
