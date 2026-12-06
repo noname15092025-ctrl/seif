@@ -630,9 +630,10 @@ const EXPIRE_SOON_MS = 90 * 864e5;
 const expiringSoon = x => { const d = expiryOf(x); return d && d - Date.now() < EXPIRE_SOON_MS; };
 const live = () => entries.filter(x => !x.deletedAt);
 const pwEntries = () => live().filter(x => x.type !== "page" && x.type !== "task" && x.type !== "event");
-const notesList = () => live().filter(x => x.type === "page");
+const notesList = () => live().filter(x => x.type === "page" && !x.draft); // черновик новой заметки не виден в списке, пока не нажали «Готово»
+const curNote = () => entries.find(y => y.type === "page" && y.id === selectedId && !y.deletedAt);
 const tasksList = () => live().filter(x => x.type === "task");
-const debounce = (fn, ms) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+const debounce = (fn, ms) => { let t; const f = (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; f.cancel = () => clearTimeout(t); return f; };
 
 /* ---------------- Облачная синхронизация (zero-knowledge, несколько бэкендов) ---------------- */
 const SYNC_URL_KEY = "vault.sync.url";
@@ -915,7 +916,7 @@ $("b-new-entry").onclick = () => { if (view === "notes") return newNote(); if (v
 if ($("b-menu")) $("b-menu").onclick = () => $("v-vault").classList.toggle("nav-open");
 $("v-vault").addEventListener("click", e => { if (e.target.classList.contains("nav-backdrop")) $("v-vault").classList.remove("nav-open"); });
 
-$("detail").addEventListener("click", e => { if (e.target === $("detail")) { if (!$("form-card").classList.contains("hidden")) closeForm(); else if (noteBackBtn()) noteBackBtn().click(); else { $("detail-view").classList.remove("hidden"); $("v-vault").classList.remove("show-detail"); } } });
+$("detail").addEventListener("click", e => { if (e.target === $("detail")) { if (!$("form-card").classList.contains("hidden")) closeForm(); else if (noteBackBtn()) noteDismiss(); else { $("detail-view").classList.remove("hidden"); $("v-vault").classList.remove("show-detail"); } } });
 // Окно заметки закрываем так же, как кнопкой «Назад»: сохраняем написанное, а пустой черновик убираем
 function noteBackBtn() { return view === "notes" && $("v-vault").classList.contains("show-detail") ? document.querySelector("#note-editor [data-note-back]") : null; }
 document.addEventListener("click", e => { if (e.target.closest("[data-detail-back]")) { closeForm(); } });
@@ -1421,7 +1422,7 @@ let noteMode = "preview";
 function renderNotes() {
   const all = notesList(), q = $("search").value.toLowerCase();
   const list = notesFilter(all.filter(x => (x.title + " " + (x.body || "") + " " + (x.folder || "")).toLowerCase().includes(q))).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updated - a.updated);
-  if (!list.some(x => x.id === selectedId)) selectedId = null;
+  if (!list.some(x => x.id === selectedId) && !(curNote() || {}).draft) selectedId = null;
   // запись выбирается кликом — модалка не открывается автоматически
   const cnt = all.length + " " + T(plural(all.length, "заметка", "заметки", "заметок"), all.length === 1 ? "note" : "notes");
   $("list-count").textContent = cnt;
@@ -1447,7 +1448,7 @@ function renderNotes() {
 const isBlankDraft = x => x.type === "page" && !x.deletedAt && !(x.title || "").trim() && !(x.body || "").trim() && !(x.att && x.att.length) && (x.updated || 0) === (x.created || 0);
 async function dropBlankNotes(keepId) {
   const before = entries.length;
-  entries = entries.filter(x => !isBlankDraft(x) || x.id === keepId);
+  entries = entries.filter(x => !(isBlankDraft(x) || x.draft) || x.id === keepId);
   if (entries.length === before) return false;
   if (selectedId && !entries.some(x => x.id === selectedId)) selectedId = null;
   await persist(); return true;
@@ -1455,12 +1456,12 @@ async function dropBlankNotes(keepId) {
 async function newNote() {
   await dropBlankNotes();
   const now = Date.now(), id = b64(rand(9));
-  entries.push({ type: "page", id, title: "", body: "", created: now, updated: now, folder: notesFolderSel && notesFolderSel !== "*" ? notesFolderSel : "" });
+  entries.push({ type: "page", id, title: "", body: "", created: now, updated: now, draft: true, folder: notesFolderSel && notesFolderSel !== "*" ? notesFolderSel : "" });
   selectedId = id; noteMode = "edit"; await persist(); renderNav(); renderNotes();
   $("v-vault").classList.add("show-detail"); setTimeout(() => $("note-title") && $("note-title").focus(), 60);
 }
 async function saveNoteCore() {
-  const x = notesList().find(y => y.id === selectedId); if (!x) return;
+  const x = curNote(); if (!x) return;
   const nt = $("note-title") ? $("note-title").value : x.title, nb = $("note-body") ? $("note-body").value : x.body;
   if (nt === x.title && nb === x.body) return; // ничего не поменялось
   notePushHistory(x);
@@ -1470,10 +1471,31 @@ async function saveNoteCore() {
   const st = $("note-saved"); if (st) st.textContent = T("Сохранено", "Saved");
 }
 const saveNote = debounce(saveNoteCore, 400);
+// Нажали мимо окна заметки (или Esc): если текст меняли — спрашиваем, сбросить ли его. «Да» — откат (новая заметка исчезает), «Нет» — остаёмся.
+let noteSnap = null;
+async function noteDismiss() {
+  const x = curNote();
+  const close = async () => { noteSnap = null; $("v-vault").classList.remove("show-detail"); await dropBlankNotes(); renderNav(); renderNotes(); };
+  if (!x) return close();
+  const nt = $("note-title") ? $("note-title").value : x.title, nb = $("note-body") ? $("note-body").value : x.body;
+  const s = noteSnap && noteSnap.id === x.id ? noteSnap : { title: x.title || "", body: x.body || "" };
+  const changed = (nt || "") !== s.title || (nb || "") !== s.body;
+  if (!changed && !x.draft) return close();
+  if (changed) {
+    const ok = await modal(T("Вы точно хотите сбросить текст?", "Discard your text?"), [[T("Да", "Yes"), true, "danger"], [T("Нет", "No"), false, "ghost"]]);
+    if (!ok) return;
+  }
+  if (saveNote.cancel) saveNote.cancel();
+  if (x.draft) entries = entries.filter(y => y.id !== x.id);
+  else if (changed) { x.title = s.title; x.body = s.body; }
+  if (selectedId === x.id && x.draft) selectedId = null;
+  await persist(); return close();
+}
 function renderNoteEditor() {
+  { const x = curNote(); if (x && (!noteSnap || noteSnap.id !== x.id)) noteSnap = { id: x.id, title: x.title || "", body: x.body || "" }; }
   const ed = $("note-editor"); ed.classList.remove("hidden");
   $("detail-view").classList.add("hidden"); $("form-card").classList.add("hidden");
-  const x = notesList().find(y => y.id === selectedId);
+  const x = curNote();
   if (!x) { ed.innerHTML = `<div class="d-empty"><svg class="ic accent"><use href="#i-logo"/></svg><div>${notesList().length ? T("Выберите заметку слева", "Select a note") : T("Создайте первую заметку — она будет зашифрована.", "Create your first note — it will be encrypted.")}</div>${notesList().length ? "" : `<button data-new-note>${T("+ Заметка", "+ Note")}</button>`}</div>`; return; }
   const edit = noteMode === "edit";
   ed.innerHTML = `<div class="note-ed">
@@ -1507,20 +1529,20 @@ function renderNoteEditor() {
 $("note-editor").addEventListener("click", async e => {
   if (e.target.closest("[data-new-note]")) return newNote();
   if (await noteEditorClick(e)) return; // ссылки [[…]], теги, спойлеры, история, экспорт, папка
-  const av = e.target.closest("[data-note-att-view]"); if (av) { const x = notesList().find(y => y.id === selectedId); if (x && x.att) attView(x.att[+av.dataset.noteAttView]); return; }
-  const adl = e.target.closest("[data-note-att-dl]"); if (adl) { const x = notesList().find(y => y.id === selectedId); if (x && x.att) attDownload(x.att[+adl.dataset.noteAttDl]); return; }
-  const adel = e.target.closest("[data-note-att-del]"); if (adel) { const x = notesList().find(y => y.id === selectedId); if (x && x.att) { x.att.splice(+adel.dataset.noteAttDel, 1); x.updated = Date.now(); await persist(); renderNoteEditor(); } return; }
-  if (e.target.closest("[data-note-back],[data-note-done]")) { await saveNoteCore(); $("v-vault").classList.remove("show-detail"); if (await dropBlankNotes()) { renderNav(); renderNotes(); } return; }
+  const av = e.target.closest("[data-note-att-view]"); if (av) { const x = curNote(); if (x && x.att) attView(x.att[+av.dataset.noteAttView]); return; }
+  const adl = e.target.closest("[data-note-att-dl]"); if (adl) { const x = curNote(); if (x && x.att) attDownload(x.att[+adl.dataset.noteAttDl]); return; }
+  const adel = e.target.closest("[data-note-att-del]"); if (adel) { const x = curNote(); if (x && x.att) { x.att.splice(+adel.dataset.noteAttDel, 1); x.updated = Date.now(); await persist(); renderNoteEditor(); } return; }
+  if (e.target.closest("[data-note-back],[data-note-done]")) { await saveNoteCore(); const x = curNote(); if (x && x.draft && !isBlankDraft(x)) { delete x.draft; x.updated = Date.now(); await persist(); } noteSnap = null; $("v-vault").classList.remove("show-detail"); await dropBlankNotes(); renderNav(); renderNotes(); return; }
   const mb = e.target.closest("[data-note-mode]"); if (mb) { noteMode = mb.dataset.noteMode; renderNoteEditor(); return; }
   const box = e.target.closest(".md-box"); // клик по чекбоксу в режиме просмотра — переключает в тексте
   if (box) {
-    const x = notesList().find(y => y.id === selectedId); if (!x) return;
+    const x = curNote(); if (!x) return;
     if (box.dataset.cb == null || box.dataset.cb === "") return;
     notePushHistory(x); x.body = mdToggleTask(x.body, +box.dataset.cb);
     x.updated = Date.now(); await persist(); renderNoteEditor(); return;
   }
   if (e.target.closest("[data-note-del]")) {
-    const x = notesList().find(y => y.id === selectedId); if (!x) return;
+    const x = curNote(); if (!x) return;
     if (await confirmBox(T("Удалить заметку?", "Delete this note?"), T("Удалить", "Delete"), true)) { x.deletedAt = Date.now(); selectedId = null; await persist(); renderNav(); renderNotes(); $("v-vault").classList.remove("show-detail"); }
   }
 });
@@ -1961,7 +1983,7 @@ if ($("set-stay")) {
 addEventListener("keydown", e => {
   const ae = document.activeElement, inField = ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable);
   const inVault = !$("v-vault").classList.contains("hidden");
-  if (e.key === "Escape") { if (!$("form-card").classList.contains("hidden")) { closeForm(); } else if ($("v-vault").classList.contains("show-detail")) { if (noteBackBtn()) noteBackBtn().click(); else $("v-vault").classList.remove("show-detail"); } return; }
+  if (e.key === "Escape") { if (!$("form-card").classList.contains("hidden")) { closeForm(); } else if ($("v-vault").classList.contains("show-detail")) { if (noteBackBtn()) noteDismiss(); else $("v-vault").classList.remove("show-detail"); } return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && inVault) { e.preventDefault(); setView("home"); $("search").value = ""; $("search").focus(); return; }
   if (inField) return;
   if (e.key === "/" && inVault) { e.preventDefault(); $("search").focus(); }

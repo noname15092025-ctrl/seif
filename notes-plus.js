@@ -58,7 +58,7 @@ function noteMetaRow(x) {
 }
 $("note-editor").addEventListener("change", async e => {
   if (e.target.id !== "note-folder") return;
-  const x = notesList().find(y => y.id === selectedId); if (!x) return;
+  const x = curNote(); if (!x) return;
   x.folder = e.target.value.trim().replace(/\s*\/\s*/g, "/").replace(/^\/|\/$/g, ""); x.updated = Date.now(); await persist(); renderNotes();
 });
 
@@ -152,7 +152,7 @@ function noteEditorBind(ta) {
   const show = () => {
     const before = ta.value.slice(0, ta.selectionStart), m = /\[\[([^\]\n|]*)$/.exec(before);
     if (!m) return wikiClose();
-    const q = m[1].trim().toLowerCase(), cur = notesList().find(n => n.id === selectedId);
+    const q = m[1].trim().toLowerCase(), cur = curNote();
     let items = notesList().filter(n => n !== cur && (n.title || "").trim() && (n.title || "").toLowerCase().includes(q)).sort((a, b) => b.updated - a.updated).slice(0, 8).map(n => n.title.trim());
     if (q && !items.some(t => t.toLowerCase() === q)) items.push("+ " + m[1].trim());
     if (!items.length) return wikiClose();
@@ -214,7 +214,7 @@ async function noteEditorClick(e) {
   const tg = e.target.closest(".md-tag"); if (tg) { notesTagSel = tg.dataset.tag.toLowerCase(); notesFolderSel = "*"; renderNotes(); toast(T("Фильтр: #", "Filter: #") + notesTagSel); return true; }
   const sp = e.target.closest(".md-spoiler"); if (sp) { sp.classList.toggle("open"); return true; }
   const fn = e.target.closest("[data-fn]"); if (fn) { e.preventDefault(); const t = document.getElementById(fn.getAttribute("href").slice(1)); if (t) t.scrollIntoView({ behavior: "smooth", block: "center" }); return true; }
-  const x = notesList().find(y => y.id === selectedId); if (!x) return false;
+  const x = curNote(); if (!x) return false;
   if (e.target.closest("[data-note-pin]")) { x.pinned = !x.pinned; x.updated = Date.now(); await persist(); renderNotes(); return true; }
   if (e.target.closest("[data-note-hist]")) { await saveNoteCore(); noteHistoryOpen(x); return true; }
   if (e.target.closest("[data-note-export]")) { await saveNoteCore(); noteExport(x); return true; }
