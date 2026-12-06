@@ -711,20 +711,29 @@ async function syncConflictsDialog(conflicts) {
     }
   };
 }
-async function syncPush(s) {
+async function syncPush(s, retried) {
   const urls = syncUrls(); if (!urls.length || !s.syncId) return;
-  const v = Date.now(); s.syncV = v; s.syncAt = v; store.set(s);
+  // Метка версии всегда больше последней известной из облака: если часы устройств расходятся,
+  // облако не отклонит запись как «старую» (раньше такой отказ молча считался успехом, и записи не доходили).
+  const v = Math.max(Date.now(), (+s.syncV || 0) + 1); s.syncV = v; store.set(s); // syncAt (момент синхронизации) ставим только после успешной отправки
   const body = JSON.stringify({ v, vault: s.vault, name: await syncNameEncode(s.name) }); // название профиля — зашифровано
-  let lastErr = null, ok = false;
+  let lastErr = null, ok = false, conflict = false;
   for (const url of urls) {
     try {
       const r = await fetch(url + "/v?id=" + s.syncId, { method: "PUT", headers: { Authorization: "Bearer " + s.syncAuth, "Content-Type": "application/json" }, body, referrerPolicy: "no-referrer" });
-      if (r.ok || r.status === 409) { ok = true; break; }
+      if (r.ok) { ok = true; break; }
+      if (r.status === 409) { conflict = true; break; }
       lastErr = new Error("HTTP " + r.status);
     } catch (e) { lastErr = e; }
   }
+  // В облаке версия новее нашей — забираем её, сливаем с локальными записями и отправляем ещё раз
+  if (conflict) {
+    if (retried) throw new Error("HTTP 409");
+    await syncPull(store.get());
+    return syncPush(store.get(), true);
+  }
   if (!ok && lastErr) throw lastErr;
-  if (ok) { const cur = store.get(); if (cur && cur.id === s.id && cur.syncV === v) { cur.dirty = 0; store.set(cur); } }
+  if (ok) { const cur = store.get(); if (cur && cur.id === s.id && cur.syncV === v) { cur.dirty = 0; cur.syncAt = v; store.set(cur); } }
 }
 // Ошибку синхронизации показываем, но не чаще раза в 10 минут; без сети — молчим (сохранится при следующей правке)
 let syncErrShown = 0;
