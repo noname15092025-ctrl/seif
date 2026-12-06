@@ -85,11 +85,13 @@
   };
   // В разделах поле поиска стоит прямо на странице под заголовком и фильтрами — как в веб-версии и на компьютере
   const sHold = document.createElement("div"); sHold.className = "app-vsearch";
+  sHold.innerHTML = `<svg class="app-vsearch-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>`;
   function placeSearch(v) {
     const s = $("search"), chips = $("vault-chips"), head = $("ws-head");
     const anchor = v === "vault" ? chips : (v === "tasks" || v === "notes") && head && !head.classList.contains("hidden") ? head : null;
     if (on() && (anchor || v === "calendar")) {
-      if (anchor) { if (sHold.previousElementSibling !== anchor) anchor.after(sHold); }
+      if (anchor && v === "vault") { if (sHold.nextElementSibling !== anchor) anchor.before(sHold); } // в сейфе — над фильтрами, как в макете
+      else if (anchor) { if (sHold.previousElementSibling !== anchor) anchor.after(sHold); }
       else if (sHold.nextElementSibling !== $("list")) $("list").before(sHold);
       if (s.parentNode !== sHold) sHold.appendChild(s);
       vv.classList.add("app-vsearch-on");
@@ -133,7 +135,9 @@
       const d = cAddDays(mon, i);
       h += `<button type="button" class="aw-d${+d === +d0 ? " on" : ""}${+d === +today ? " today" : ""}" data-aw="${i}"><span>${d.toLocaleDateString(cLoc(), { weekday: "short" }).replace(".", "")}</span><b>${d.getDate()}</b></button>`;
     }
-    const tt = bar.querySelector(".cal-title"); if (tt) { const s = d0.toLocaleDateString(cLoc(), { day: "numeric", month: "long" }); tt.textContent = +d0 === +today ? T("Сегодня, ", "Today, ") + s : s; }
+    const tt = bar.querySelector(".cal-title"); if (tt) { // как в макете: мелко «Декабрь 2026», крупно «Суббота, 5»
+      const my = d0.toLocaleDateString(cLoc(), { month: "long", year: "numeric" }).replace(" г.", ""), wd = d0.toLocaleDateString(cLoc(), { weekday: "long" });
+      tt.innerHTML = `<small class="cal-my">${esc(my.charAt(0).toUpperCase() + my.slice(1))}</small>${esc(wd.charAt(0).toUpperCase() + wd.slice(1))}, ${d0.getDate()}`; }
     bar.insertAdjacentHTML("afterend", h + "</div>");
     bar.nextElementSibling.onclick = e => { const b = e.target.closest("[data-aw]"); if (!b) return; tap(); calDate = cAddDays(mon, +b.dataset.aw); renderCalendar(); };
   }
@@ -293,3 +297,5 @@
   // отклик на нажатие для кнопок верхней панели
   ["b-new-entry", "b-menu"].forEach(id => { const el = $(id); if (el) el.addEventListener("click", tap); });
 })();
+// Заметки на телефоне по умолчанию плиткой в две колонки (как в макете), если человек сам не выбирал вид
+try { if ((document.documentElement.classList.contains("is-app")) && !localStorage.getItem("vault.notesmode")) notesViewMode = "tiles"; } catch {}

@@ -1399,6 +1399,7 @@ function renderHome() {
       <div class="g2-home-top">
         <div class="g2-hero-l"><span class="g2-sub">${esc(dateStr)}</span><h1 class="g2-h1 g2-greet">${esc(greet())}${name ? ",<br>" + esc(name) : ""}</h1></div>
         <div class="g2-prot"><span>${T("Защита", "Protection")}</span><b>${d.score}%</b></div>
+        <span class="g2-hero-door" aria-hidden="true">${svDoor("g2-door-hero")}</span>
       </div>
       <div class="g2-home-grid">
         <a class="g2-vaultcard" data-filter="all">${door}<span class="g2-vc-txt"><span class="g2-vc-badge"><i></i>${T("Заперт · шифрование на устройстве", "Locked · on-device encryption")}</span><span class="g2-vc-main"><span class="g2-sub">${T("Сейф", "Vault")}</span><b>${d.total}</b><span class="g2-vc-s">${words(d.total)} · ${T("всё зашифровано", "all encrypted")}</span></span><span class="g2-vc-stats"><span><em>${pwEntries().length}</em>${T("паролей", "passwords")}</span><span><em>${d.score}%</em>${T("надёжность", "strength")}</span><span${d.weak ? ' class="w"' : ""}><em>${d.weak}</em>${T("стоит обновить", "to update")}</span></span><span class="g2-vc-meter"><i class="p${Math.round(d.score / 10)}"></i></span><span class="g2-vc-cta">${T("Открыть сейф", "Open vault")} →</span></span></a>
@@ -1541,9 +1542,16 @@ function renderTasks() {
   const todayISO = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   const shown = taskFilter === "done" ? list.filter(x => x.done)
     : taskFilter === "today" ? list.filter(x => !x.done && x.due === todayISO) : list;
+  // На телефоне (как в макете): сначала «Сегодня» (срок сегодня или просрочено), потом «Позже», потом выполненные
+  const grp = document.documentElement.classList.contains("is-app") && taskFilter === "all";
+  const isToday = x => !x.done && x.due && x.due <= todayISO;
+  const shownG = grp ? [...shown.filter(isToday), ...shown.filter(x => !x.done && !isToday(x)), ...shown.filter(x => x.done)] : shown;
+  const hasToday = grp && shownG.some(isToday);
   $("list").innerHTML = `<div class="task-add"><input id="task-new" class="field" maxlength="200" placeholder="${T("Новая задача…", "New task…")}"></div>` +
-    (shown.length ? shown.map((x, i) => {
-      const divider = x.done && (i === 0 || !shown[i - 1].done) ? `<div class="task-divider">${T("Выполнено", "Done")}</div>` : "";
+    (shownG.length ? shownG.map((x, i, shown) => {
+      const divider = x.done && (i === 0 || !shown[i - 1].done) ? `<div class="task-divider">${T("Выполнено", "Done")}</div>`
+        : hasToday && i === 0 && isToday(x) ? `<div class="task-divider">${T("Сегодня", "Today")}</div>`
+        : hasToday && !x.done && !isToday(x) && (i === 0 || isToday(shown[i - 1])) ? `<div class="task-divider">${T("Позже", "Later")}</div>` : "";
       return divider + (() => {
       const p = pr[x.priority || 0], overdue = !x.done && x.due && new Date(x.due + "T23:59") < Date.now();
       return `<div class="task-row${x.done ? " done" : ""}" data-id="${esc(x.id)}">

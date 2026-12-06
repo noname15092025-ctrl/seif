@@ -1,0 +1,85 @@
+# Сборка iPhone-приложения SHUT на серверах GitHub (macOS + Xcode) — без своего Mac.
+# 1) Собирает приложение для симулятора iPhone, запускает его и делает снимки экрана (артефакт «SHUT-ios-screens»).
+# 2) Собирает неподписанный SHUT.ipa для настоящего iPhone. Поставить его можно через Sideloadly / AltStore
+#    (они подписывают файл вашим Apple ID). Для App Store нужен аккаунт Apple Developer — см. SETUP-IOS.md.
+# Готовый файл: страница Releases → «SHUT для iPhone» (тег ios-latest).
+name: iOS
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "sync-worker*.js", "tests.html", "desktop/**", ".github/workflows/desktop.yml", ".github/workflows/android.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-14
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Зависимости
+        run: npm install --no-audit --no-fund
+
+      - name: iOS-проект из сайта
+        run: |
+          npm run build:www
+          npx cap add ios
+          npm run ios:assets
+          npx cap sync ios
+          node scripts/ios-patch.mjs
+
+      - name: Сборка для симулятора
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO -quiet
+
+      - name: Запуск в симуляторе и снимки экрана
+        run: |
+          set -e
+          UDID=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone 15') or x['name'].startswith('iPhone 16')]; print((c or [x for k,v in d.items() if 'iOS' in k for x in v if x['name'].startswith('iPhone')])[0]['udid'])")
+          echo "Симулятор: $UDID"
+          xcrun simctl boot "$UDID" || true
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl ui "$UDID" appearance dark || true
+          APP=$(find build/sim -name "App.app" -type d | head -1)
+          xcrun simctl install "$UDID" "$APP"
+          mkdir -p screens
+          xcrun simctl launch "$UDID" app.shut.wallet
+          sleep 2;  xcrun simctl io "$UDID" screenshot screens/1-launch.png
+          sleep 10; xcrun simctl io "$UDID" screenshot screens/2-start.png
+          xcrun simctl openurl "$UDID" "shut://notes" || true
+          sleep 4;  xcrun simctl io "$UDID" screenshot screens/3-after-link.png
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHUT-ios-screens
+          path: screens/*.png
+
+      - name: Неподписанный SHUT.ipa для iPhone
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+            -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" -quiet
+          APP=$(find build/dev -name "App.app" -type d -path "*iphoneos*" | head -1)
+          mkdir -p Payload && cp -R "$APP" Payload/
+          zip -qry SHUT.ipa Payload
+
+      - name: Выложить в Releases (ios-latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view ios-latest >/dev/null 2>&1 || gh release create ios-latest --title "SHUT для iPhone" --notes "Неподписанный SHUT.ipa: установите через Sideloadly или AltStore (подписывают вашим Apple ID). Собран автоматически из main." --prerelease
+          gh release upload ios-latest SHUT.ipa screens/2-start.png --clobber

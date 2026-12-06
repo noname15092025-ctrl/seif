@@ -795,3 +795,34 @@ html:root body .att-add, html:root body #b-att-add, html:root body .cf-add{ bord
 html:root body .cal-nav .cal-chev{ width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; display:block; }
 html:root body #v-vault #detail > #form-card:not(.hidden){ flex:none !important; height:auto !important; max-height:none !important; }
 html:root body #v-vault #detail > #form-card:not(.hidden){ align-self:flex-start !important; }
+/* v207: phone home per GPHome — greeting + small vault door on the right, protection under greeting */
+.g2-hero-door{ display:none; }
+html.is-app body .app.ws-home .g2-home-top{ position:relative !important; display:block !important; min-height:176px; margin:6px 0 10px !important; padding:0 !important; }
+html.is-app body .app.ws-home .g2-home-top .g2-hero-l{ position:relative; z-index:1; max-width:62%; display:flex; flex-direction:column; gap:6px; }
+html.is-app body .app.ws-home .g2-home-top .g2-sub{ font-size:13px !important; color:#7D848D !important; }
+html.is-app body .app.ws-home .g2-home-top .g2-greet{ font-size:34px !important; line-height:1.15 !important; font-weight:300 !important; margin:0 !important; }
+html.is-app body .app.ws-home .g2-home-top .g2-prot{ position:relative; z-index:1; display:flex !important; flex-direction:row !important; align-items:baseline !important; gap:8px !important; margin-top:14px !important; text-align:left !important; }
+html.is-app body .app.ws-home .g2-home-top .g2-prot span{ font-size:13px !important; color:#7D848D !important; }
+html.is-app body .app.ws-home .g2-home-top .g2-prot b{ font-size:15px !important; font-weight:400 !important; }
+html.is-app body .app.ws-home .g2-hero-door{ display:block; position:absolute; right:-6px; top:-12px; width:160px; z-index:0; pointer-events:none; }
+html.is-app body .app.ws-home .g2-hero-door .sv{ width:160px !important; position:relative !important; transform:none !important; top:auto !important; right:auto !important; }
+html.is-app body .app.ws-home .g2-vaultcard .sv.g2-door-in{ display:none !important; }
+html.is-app body .app.ws-home .g2-vaultcard .g2-vc-txt{ padding-top:0 !important; }
+html.is-app body .app.ws-home .g2-home-top .g2-hero-l{ max-width:54% !important; }
+html.is-app body .app-vsearch{ position:relative; }
+html.is-app body .app-vsearch .app-vsearch-ic{ position:absolute; left:18px; top:50%; width:17px; height:17px; margin-top:-8.5px; fill:none; stroke:#7D848D; stroke-width:1.6; stroke-linecap:round; pointer-events:none; z-index:1; }
+html.is-app body .app-vsearch #search{ padding-left:44px !important; }
+html.is-app body .app.ws-vault .app-vsearch{ margin:6px 0 14px !important; }
+/* v207: phone notes tiles per GPNotes — two columns, title + preview + date */
+html.is-app body .app.ws-notes #list.tiles-mode{ grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:10px !important; padding:0 !important; }
+html.is-app body .app.ws-notes #list.tiles-mode .tile{ min-height:150px !important; padding:16px !important; border-radius:20px !important; display:flex !important; flex-direction:column !important; gap:8px !important; }
+html.is-app body .app.ws-notes #list.tiles-mode .tile .tile-top, html.is-app body .app.ws-notes #list.tiles-mode .tile .tile-glow{ display:none !important; }
+html.is-app body .app.ws-notes #list.tiles-mode .tile .tile-mid{ display:flex; flex-direction:column; gap:8px; margin:0 !important; }
+html.is-app body .app.ws-notes #list.tiles-mode .tile .tile-n{ font-size:16px !important; font-weight:600 !important; line-height:1.25; white-space:normal !important; }
+html.is-app body .app.ws-notes #list.tiles-mode .tile .tile-u{ font-size:13px !important; color:#B8BEC6 !important; line-height:1.45; white-space:normal !important; display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; }
+html.is-app body .app.ws-notes #list.tiles-mode .tile .tile-bot{ margin-top:auto !important; }
+html.is-app body .app.ws-notes #list.tiles-mode .tile .tile-d{ font-size:11px !important; color:#7D848D !important; }
+html.is-app body .app.ws-notes #list.tiles-mode .tile-new{ min-height:150px !important; border-radius:20px !important; }
+/* v207: phone calendar title per GPCalendar */
+html.is-app body .app.ws-cal .cal-title{ display:flex !important; flex-direction:column !important; gap:4px; font-size:30px !important; font-weight:300 !important; line-height:1.1 !important; }
+html.is-app body .app.ws-cal .cal-title .cal-my{ font-size:13px !important; font-weight:400 !important; color:#7D848D !important; }
