@@ -1340,7 +1340,7 @@ function scoreData() {
   const weak = wp.filter(x => strength(x.pass).score < 3), reused = wp.filter(x => c[x.pass] > 1);
   const oldp = wp.filter(x => Date.now() - (x.pwChanged || x.created) > 365 * 864e5), leaked = wp.filter(x => (breached.get(x.id) || 0) > 0);
   const bad = new Set([...weak, ...reused, ...oldp, ...leaked]).size;
-  return { score: wp.length ? Math.round(100 * (1 - bad / wp.length)) : 100, total: live().length, weak: weak.length, leaked: leaked.length };
+  return { score: wp.length ? Math.round(100 * (1 - bad / wp.length)) : 100, total: pwEntries().length, weak: weak.length, leaked: leaked.length };
 }
 function renderHome() {
   $("note-editor").classList.add("hidden"); $("detail-view").classList.add("hidden"); $("form-card").classList.add("hidden"); $("v-vault").classList.remove("show-detail");

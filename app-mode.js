@@ -17,6 +17,7 @@
   const H = document.documentElement;
   const applyMode = () => H.classList.toggle("is-app", native || mq.matches);
   H.classList.toggle("is-native", native);
+  try { const plat = window.Capacitor && Capacitor.getPlatform ? Capacitor.getPlatform() : ""; H.classList.toggle("is-ios", plat === "ios" || /[?&]ios=1\b/.test(location.search)); } catch {}
   H.classList.add("is-glass"); // стеклянный стиль — и в приложении, и на сайте (на компьютере тоже)
   applyMode();
   if (!native && mq.addEventListener) mq.addEventListener("change", applyMode); // повернули/растянули окно — переключаемся
@@ -97,6 +98,7 @@
       vv.classList.add("app-vsearch-on");
     } else {
       if (s.parentNode !== top) { const nb = $("b-new-entry"); top.insertBefore(s, nb && nb.parentNode === top ? nb : sBtn); }
+      sHold.remove(); // без поля — не оставляем на странице одинокую лупу
       vv.classList.remove("app-vsearch-on");
     }
   }
@@ -299,3 +301,26 @@
 })();
 // Заметки на телефоне по умолчанию плиткой в две колонки (как в макете), если человек сам не выбирал вид
 try { if ((document.documentElement.classList.contains("is-app")) && !localStorage.getItem("vault.notesmode")) notesViewMode = "tiles"; } catch {}
+
+/* iPhone: экран входа как в макете «Чёрное стекло» (GPLogin) — большая дверь, поле пароля со стрелкой */
+(() => {
+  const H = document.documentElement;
+  if (!H.classList.contains("is-ios")) return;
+  const u = document.getElementById("v-unlock"), pw = document.getElementById("unlock-pw"), go = document.getElementById("b-unlock");
+  if (!u || !pw || !go || u.querySelector(".ios-door")) return;
+  const top = document.createElement("div"); top.className = "ios-wm"; top.textContent = "SHUT";
+  const door = document.createElement("div"); door.className = "ios-door"; door.setAttribute("aria-hidden", "true");
+  try { if (typeof svDoor === "function") door.innerHTML = svDoor("g2-door-hero"); } catch {}
+  u.prepend(top, door);
+  const row = document.createElement("div"); row.className = "ios-pwrow";
+  pw.before(row); row.append(pw, go);
+  pw.placeholder = (typeof lang !== "undefined" && lang === "en") ? "Master password" : "Мастер-пароль";
+  go.setAttribute("aria-label", go.textContent.trim());
+  go.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+})();
+(() => {
+  if (!document.documentElement.classList.contains("is-ios")) return;
+  const en = typeof lang !== "undefined" && lang === "en";
+  const set = (sel, ru, e) => { const a = document.querySelector(sel); if (a) a.textContent = en ? e : ru; };
+  set("#v-unlock #b-forgot", "По фразе", "By phrase"); set("#v-unlock [data-dl-start]", "По QR-коду", "By QR code"); set("#v-unlock #b-new2", "Новый профиль", "New profile");
+})();

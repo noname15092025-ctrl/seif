@@ -826,3 +826,50 @@ html.is-app body .app.ws-notes #list.tiles-mode .tile-new{ min-height:150px !imp
 /* v207: phone calendar title per GPCalendar */
 html.is-app body .app.ws-cal .cal-title{ display:flex !important; flex-direction:column !important; gap:4px; font-size:30px !important; font-weight:300 !important; line-height:1.1 !important; }
 html.is-app body .app.ws-cal .cal-title .cal-my{ font-size:13px !important; font-weight:400 !important; color:#7D848D !important; }
+
+/* ===== v208 · iPhone: вход по макету GPLogin ===== */
+html.is-ios:root body #v-unlock{background:#000;display:block;position:relative;min-height:100vh;min-height:100dvh;overflow:hidden;padding:0}
+html.is-ios:root body #v-unlock .corner,html.is-ios:root body #v-unlock .art-panel,html.is-ios:root body #v-unlock .auth-foot,html.is-ios:root body #v-unlock .p-sub,html.is-ios:root body #v-unlock label[for="unlock-pw"]{display:none}
+html.is-ios:root body #v-unlock .ios-wm{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 18px);text-align:center;font-size:13px;font-weight:500;letter-spacing:.4em;color:#B8BEC6}
+html.is-ios:root body #v-unlock .ios-door{position:absolute;left:50%;top:calc(env(safe-area-inset-top,0px) + 90px);width:320px;height:320px;margin-left:-160px;background:radial-gradient(ellipse at 50% 42%,rgba(110,128,158,.16),transparent 65%)}
+html.is-ios:root body #v-unlock .ios-door .g2-door-hero{width:320px;height:320px;position:static;display:block}
+html.is-ios:root body #v-unlock .auth-side{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 450px);bottom:0;padding:0 24px calc(env(safe-area-inset-bottom,0px) + 28px);display:flex;flex-direction:column;background:none}
+html.is-ios:root body #v-unlock .panel{background:none!important;box-shadow:none!important;border:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding:0!important;margin:0;max-width:none;width:100%;flex:1;display:flex;flex-direction:column;align-items:center;text-align:center}
+html.is-ios:root body #v-unlock .p-title{font-size:26px!important;font-weight:300!important;margin:0 0 6px;letter-spacing:0}
+html.is-ios:root body #v-unlock .profiles{display:flex;justify-content:center;gap:6px;margin:0 0 26px;flex-wrap:wrap}
+html.is-ios:root body #v-unlock .profiles>*{background:none!important;border:0!important;box-shadow:none!important;padding:2px 6px!important;min-height:0!important;font-size:13px!important;color:#7D848D!important}
+html.is-ios:root body #v-unlock .profiles>.on,html.is-ios:root body #v-unlock .profiles>.active,html.is-ios:root body #v-unlock .profiles>[aria-pressed="true"]{color:#B8BEC6!important}
+html.is-ios:root body #v-unlock .ios-pwrow{position:relative;width:100%}
+html.is-ios:root body #v-unlock #unlock-pw{width:100%;height:56px;border-radius:999px!important;background:rgba(255,255,255,.05)!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)!important;padding:0 62px 0 22px!important;font-size:15px;color:#F2F3F5;margin:0}
+html.is-ios:root body #v-unlock #b-unlock{position:absolute;right:8px;top:8px;width:40px!important;height:40px!important;min-height:0!important;padding:0!important;margin:0!important;border-radius:50%!important;background:#F2F3F5!important;color:#0B0C0E!important;display:flex;align-items:center;justify-content:center;box-shadow:none!important}
+html.is-ios:root body #v-unlock .err{min-height:18px;margin:8px 0 0;font-size:12px}
+html.is-ios:root body #v-unlock .bio-btn:not(.hidden){margin-top:10px;width:100%}
+html.is-ios:root body #v-unlock .p-links{margin-top:auto;width:100%;display:flex;justify-content:space-between;gap:8px;font-size:12px}
+html.is-ios:root body #v-unlock .p-links a{color:#7D848D}
+html.is-ios body:has(#v-unlock:not(.hidden)){background:#000!important}
+html.is-ios:root body #v-unlock{background:#000!important;background-image:none!important}
+html.is-ios:root body #v-unlock .auth-side{position:absolute!important}
+html.is-ios:root body #v-unlock .art-panel,html.is-ios:root body #v-unlock .corner,html.is-ios:root body #v-unlock .auth-foot{display:none!important}
+html.is-ios:root body #v-unlock .auth-side{top:calc(env(safe-area-inset-top,0px) + 440px)!important;bottom:0!important;left:0!important;right:0!important;width:auto!important;height:auto!important;max-width:none!important;margin:0!important;transform:none!important}
+html.is-ios:root body #v-unlock .p-links{justify-content:center!important;gap:26px!important;font-size:12px!important;flex-wrap:nowrap}
+
+/* ===== v209 · iPhone: Главная по макету GPHome — приветствие с дверью, список «Сегодня», две плитки ===== */
+html.is-ios:root body #v-vault #list .g2-vaultcard,
+html.is-ios:root body #v-vault #list .g2-calendar,
+html.is-ios:root body #v-vault #list .g2-recent,
+html.is-ios:root body #v-vault #list .g2-today .g2-card-h,
+html.is-ios:root body #v-vault #list .g2-tiles > .g2-tile:nth-child(n+3),
+html.is-ios:root body #v-vault #list .g2-tile .g2-tile-s,
+html.is-ios:root body #v-vault #list .g2-tile .g2-tile-bar,
+html.is-ios:root body #v-vault #list .g2-tile .g2-tile-m,
+html.is-ios:root body #v-vault #list .g2-tile .g2-tile-i{display:none!important}
+html.is-ios:root body #v-vault #list .g2-home-grid{display:block!important;margin-top:8px}
+html.is-ios:root body #v-vault #list .g2-today{border-radius:24px!important;background:rgba(255,255,255,.035)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)!important;padding:6px 18px!important;min-height:0!important}
+html.is-ios:root body #v-vault #list .g2-today .g2-ag{min-height:54px;padding:0!important;border-bottom:1px solid rgba(255,255,255,.06)}
+html.is-ios:root body #v-vault #list .g2-today .g2-ag:last-child{border-bottom:0}
+html.is-ios:root body #v-vault #list .g2-today .g2-ag-v{font-size:15px;font-weight:300}
+html.is-ios:root body #v-vault #list .g2-tiles{display:grid!important;grid-template-columns:1fr 1fr!important;gap:10px!important;margin-top:12px}
+html.is-ios:root body #v-vault #list .g2-tile{min-height:92px!important;border-radius:20px!important;padding:14px 16px!important;background:rgba(255,255,255,.035)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)!important;display:flex!important;flex-direction:column;justify-content:space-between}
+html.is-ios:root body #v-vault #list .g2-tile .g2-tile-h{font-size:12px;color:#7D848D}
+html.is-ios:root body #v-vault #list .g2-tile b{font-size:26px!important;font-weight:300!important}
+html.is-ios:root body #v-verify #verify-fields input,html.is-ios:root body #v-verify #verify-fields .field{width:100%!important;max-width:none!important;box-sizing:border-box}
