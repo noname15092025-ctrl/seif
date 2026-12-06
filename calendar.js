@@ -116,8 +116,8 @@ function renderCalendar() {
   $("list").innerHTML = `<div class="cal">
     <div class="cal-bar">
       <button type="button" class="cal-today" data-cal-today>${T("Сегодня", "Today")}</button>
-      <button type="button" class="cal-nav" data-cal-step="-1" aria-label="${T("Назад", "Previous")}">‹</button>
-      <button type="button" class="cal-nav" data-cal-step="1" aria-label="${T("Вперёд", "Next")}">›</button>
+      <button type="button" class="cal-nav" data-cal-step="-1" aria-label="${T("Назад", "Previous")}"><svg class="cal-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button type="button" class="cal-nav" data-cal-step="1" aria-label="${T("Вперёд", "Next")}"><svg class="cal-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <h1 class="cal-title">${esc(title)}</h1>
       <div class="cal-segs">${seg("day", "День", "Day")}${seg("week", "Неделя", "Week")}${seg("month", "Месяц", "Month")}</div>
     </div>

@@ -297,7 +297,7 @@ $("b-signin").onclick = gotoUnlock;
 $("b-new3") && ($("b-new3").onclick = () => $("b-new").click());
 $("b-new2").onclick = () => $("b-new").click();
 document.querySelectorAll("[data-home]").forEach(a => a.onclick = () => { if (WORDS) { cancelToHome(true); } });
-document.querySelectorAll("[data-home-lock]").forEach(a => a.onclick = () => lock());
+document.querySelectorAll("[data-home-lock]").forEach(a => a.onclick = e => { e.preventDefault(); if (typeof vaultKey !== "undefined" && vaultKey) { $("v-vault").classList.remove("nav-open", "show-detail"); setView("home"); scrollTo(0, 0); } }); // логотип в меню сейфа — на Главную
 if ($("sec-tiles")) $("sec-tiles").innerHTML = Array.from({ length: 12 }, (_, i) => `<span><i>${i + 1}</i>••••</span>`).join("");
 
 function cancelToHome(toLanding) {
@@ -915,7 +915,9 @@ $("b-new-entry").onclick = () => { if (view === "notes") return newNote(); if (v
 if ($("b-menu")) $("b-menu").onclick = () => $("v-vault").classList.toggle("nav-open");
 $("v-vault").addEventListener("click", e => { if (e.target.classList.contains("nav-backdrop")) $("v-vault").classList.remove("nav-open"); });
 
-$("detail").addEventListener("click", e => { if (e.target === $("detail")) { if (!$("form-card").classList.contains("hidden")) closeForm(); else { $("detail-view").classList.remove("hidden"); $("v-vault").classList.remove("show-detail"); } } });
+$("detail").addEventListener("click", e => { if (e.target === $("detail")) { if (!$("form-card").classList.contains("hidden")) closeForm(); else if (noteBackBtn()) noteBackBtn().click(); else { $("detail-view").classList.remove("hidden"); $("v-vault").classList.remove("show-detail"); } } });
+// Окно заметки закрываем так же, как кнопкой «Назад»: сохраняем написанное, а пустой черновик убираем
+function noteBackBtn() { return view === "notes" && $("v-vault").classList.contains("show-detail") ? document.querySelector("#note-editor [data-note-back]") : null; }
 document.addEventListener("click", e => { if (e.target.closest("[data-detail-back]")) { closeForm(); } });
 function startEdit(x) {
   editingId = x.id; formType = x.type;
@@ -1310,6 +1312,7 @@ function setViewChrome(v) {
   const vv = $("v-vault"); if (vv) { vv.classList.remove("ws-notes", "ws-tasks", "ws-home", "ws-cal", "ws-vault"); if (v === "vault") vv.classList.add("ws-vault"); if (v === "calendar") vv.classList.add("ws-cal"); if (v === "notes") vv.classList.add("ws-notes"); else if (v === "tasks") vv.classList.add("ws-tasks"); else if (v === "home") vv.classList.add("ws-home"); }
 }
 function setView(v) {
+  if (view === "notes" && v !== "notes" && entries.some(isBlankDraft)) dropBlankNotes().then(ok => { if (ok) renderNav(); }).catch(() => {});
   view = v; selectedId = null; $("search").value = ""; setViewChrome(v);
   if (v !== "vault") { $("detail-view").classList.add("hidden"); $("form-card").classList.add("hidden"); }
   renderNav(); render();
@@ -1438,7 +1441,18 @@ function renderNotes() {
   }
   renderNoteEditor();
 }
+// Пустая заметка, которую создали и закрыли, ничего не написав, не должна оставаться в списке.
+// Убираем только «нетронутые» черновики: без названия, текста и файлов, ни разу не изменённые.
+const isBlankDraft = x => x.type === "page" && !x.deletedAt && !(x.title || "").trim() && !(x.body || "").trim() && !(x.att && x.att.length) && (x.updated || 0) === (x.created || 0);
+async function dropBlankNotes(keepId) {
+  const before = entries.length;
+  entries = entries.filter(x => !isBlankDraft(x) || x.id === keepId);
+  if (entries.length === before) return false;
+  if (selectedId && !entries.some(x => x.id === selectedId)) selectedId = null;
+  await persist(); return true;
+}
 async function newNote() {
+  await dropBlankNotes();
   const now = Date.now(), id = b64(rand(9));
   entries.push({ type: "page", id, title: "", body: "", created: now, updated: now, folder: notesFolderSel && notesFolderSel !== "*" ? notesFolderSel : "" });
   selectedId = id; noteMode = "edit"; await persist(); renderNav(); renderNotes();
@@ -1495,7 +1509,7 @@ $("note-editor").addEventListener("click", async e => {
   const av = e.target.closest("[data-note-att-view]"); if (av) { const x = notesList().find(y => y.id === selectedId); if (x && x.att) attView(x.att[+av.dataset.noteAttView]); return; }
   const adl = e.target.closest("[data-note-att-dl]"); if (adl) { const x = notesList().find(y => y.id === selectedId); if (x && x.att) attDownload(x.att[+adl.dataset.noteAttDl]); return; }
   const adel = e.target.closest("[data-note-att-del]"); if (adel) { const x = notesList().find(y => y.id === selectedId); if (x && x.att) { x.att.splice(+adel.dataset.noteAttDel, 1); x.updated = Date.now(); await persist(); renderNoteEditor(); } return; }
-  if (e.target.closest("[data-note-back],[data-note-done]")) { await saveNoteCore(); $("v-vault").classList.remove("show-detail"); return; }
+  if (e.target.closest("[data-note-back],[data-note-done]")) { await saveNoteCore(); $("v-vault").classList.remove("show-detail"); if (await dropBlankNotes()) { renderNav(); renderNotes(); } return; }
   const mb = e.target.closest("[data-note-mode]"); if (mb) { noteMode = mb.dataset.noteMode; renderNoteEditor(); return; }
   const box = e.target.closest(".md-box"); // клик по чекбоксу в режиме просмотра — переключает в тексте
   if (box) {
@@ -1939,7 +1953,7 @@ if ($("set-stay")) {
 addEventListener("keydown", e => {
   const ae = document.activeElement, inField = ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable);
   const inVault = !$("v-vault").classList.contains("hidden");
-  if (e.key === "Escape") { if (!$("form-card").classList.contains("hidden")) { closeForm(); } else if ($("v-vault").classList.contains("show-detail")) { $("v-vault").classList.remove("show-detail"); } return; }
+  if (e.key === "Escape") { if (!$("form-card").classList.contains("hidden")) { closeForm(); } else if ($("v-vault").classList.contains("show-detail")) { if (noteBackBtn()) noteBackBtn().click(); else $("v-vault").classList.remove("show-detail"); } return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && inVault) { e.preventDefault(); setView("home"); $("search").value = ""; $("search").focus(); return; }
   if (inField) return;
   if (e.key === "/" && inVault) { e.preventDefault(); $("search").focus(); }

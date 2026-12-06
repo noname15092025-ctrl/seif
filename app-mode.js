@@ -44,6 +44,7 @@
     tap();
     const v = b.dataset.tab;
     document.querySelectorAll(".cal-pop-ov, .qa-ov").forEach(o => o.remove());
+    if (view === "notes" && v !== "notes" && typeof dropBlankNotes === "function") dropBlankNotes().then(ok => { if (ok) renderNav(); }).catch(() => {});
     vv.classList.remove("nav-open", "show-detail");
     if (v === view && v !== "vault") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
     if (v === "vault") { view = "vault"; filter = "all"; selectedId = null; $("search").value = ""; setViewChrome("vault"); renderNav(); render(); }
