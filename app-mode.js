@@ -324,3 +324,29 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
   const set = (sel, ru, e) => { const a = document.querySelector(sel); if (a) a.textContent = en ? e : ru; };
   set("#v-unlock #b-forgot", "По фразе", "By phrase"); set("#v-unlock [data-dl-start]", "По QR-коду", "By QR code"); set("#v-unlock #b-new2", "Новый профиль", "New profile");
 })();
+
+/* iPhone: тип записи — одна кнопка с выбранным типом, остальные в выпадающем списке */
+(() => {
+  if (!document.documentElement.classList.contains("is-ios")) return;
+  const tt = document.getElementById("type-tabs"); if (!tt) return;
+  tt.classList.add("ios-dd");
+  tt.addEventListener("click", e => {
+    const b = e.target.closest(".tab"); if (!b) return;
+    if (!tt.classList.contains("open")) { e.stopImmediatePropagation(); e.preventDefault(); tt.classList.add("open"); return; }
+    setTimeout(() => tt.classList.remove("open"), 0); // выбор применяет обычный обработчик, затем список закрывается
+  }, true);
+  document.addEventListener("click", e => { if (!tt.contains(e.target)) tt.classList.remove("open"); }, true);
+})();
+
+/* iPhone: свой рисунок на фоне каждой вкладки, как в макете — дверь (Сейф), кольца (Задачи), циферблат (Календарь), листы (Заметки) */
+(() => {
+  if (!document.documentElement.classList.contains("is-ios")) return;
+  const bg = document.getElementById("v-vault"); if (!bg || bg.querySelector(".ios-art")) return;
+  const a = document.createElement("div"); a.className = "ios-art"; a.setAttribute("aria-hidden", "true");
+  a.innerHTML =
+    '<div class="ia-door"><div class="ring"></div><div class="bolts"></div><div class="face"></div><div class="wheel"><i></i><i class="r60"></i><i class="r120"></i></div><div class="hub"></div><div class="sheen"></div><div class="lamp"></div></div>' +
+    '<div class="ia-rings"><div class="arc a1"></div><div class="arc a2"></div><div class="arc a3"></div><div class="arc a4"></div></div>' +
+    '<div class="ia-dial"><span class="hd h1"></span><span class="hd h2"></span><span class="hd h3"></span><span class="pin"></span></div>' +
+    '<div class="ia-sheets"><div class="sheet s1"><i class="w50"></i><i></i><i></i><i class="w70"></i></div><div class="sheet s2"><i class="w40"></i><i></i><i class="w80"></i></div></div>';
+  bg.prepend(a);
+})();
