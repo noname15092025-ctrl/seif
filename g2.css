@@ -950,3 +950,4 @@ html.is-ios:root body #form-card #type-tabs.ios-dd.open .tab{border:0!important;
 html.is-ios:root body #form-card #type-tabs.ios-dd.open{gap:2px!important}
 html.is-ios:root body #form-card #type-tabs.ios-dd.open .tab-custom{order:99}
 html.is-ios:root body #form-card #type-tabs.ios-dd:not(.open) .tab.active{border:0!important}
+#sync-status.pre-line{white-space:pre-line}

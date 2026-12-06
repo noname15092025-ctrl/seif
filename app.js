@@ -678,7 +678,7 @@ async function syncPull(s) {
   const urls = syncUrls(); if (!urls.length || !s.syncId || !vaultKey) return { ok: false };
   const best = await syncFetchLatest(s.syncId, s.syncAuth, urls);
   if (!best) { if (s.dirty) schedulePush(); return { ok: true, empty: true }; }
-  if (typeof best.v === "number" && typeof s.syncV === "number" && best.v <= s.syncV) { if (s.dirty) schedulePush(); return { ok: true, same: true }; }
+  // Раньше при «той же» версии в облаке слияние пропускалось — и записи, которых нет в облаке, могли так и не уйти. Теперь сливаем всегда (сейф небольшой).
   const fresh = JSON.parse(dec.decode(await open(vaultKey, best.vault))).map(migrateEntry);
   // Слияние по записям (merge.js): локальные правки, сделанные без сети, больше не теряются
   const lastSync = s.syncAt || s.syncV || 0;
@@ -718,14 +718,15 @@ async function syncPush(s, retried) {
   const v = Math.max(Date.now(), (+s.syncV || 0) + 1); s.syncV = v; store.set(s); // syncAt (момент синхронизации) ставим только после успешной отправки
   const body = JSON.stringify({ v, vault: s.vault, name: await syncNameEncode(s.name) }); // название профиля — зашифровано
   let lastErr = null, ok = false, conflict = false;
-  for (const url of urls) {
+  // Пишем на ВСЕ серверы: иначе на запасном остаётся старая копия, и другое устройство может взять её
+  await Promise.all(urls.map(async url => {
     try {
       const r = await fetch(url + "/v?id=" + s.syncId, { method: "PUT", headers: { Authorization: "Bearer " + s.syncAuth, "Content-Type": "application/json" }, body, referrerPolicy: "no-referrer" });
-      if (r.ok) { ok = true; break; }
-      if (r.status === 409) { conflict = true; break; }
+      if (r.ok) { ok = true; return; }
+      if (r.status === 409) { conflict = true; return; }
       lastErr = new Error("HTTP " + r.status);
     } catch (e) { lastErr = e; }
-  }
+  }));
   // В облаке версия новее нашей — забираем её, сливаем с локальными записями и отправляем ещё раз
   if (conflict) {
     if (retried) throw new Error("HTTP 409");
@@ -1975,9 +1976,19 @@ if ($("b-sync-now")) $("b-sync-now").onclick = async () => {
   if (!syncUrl()) { $("sync-status").textContent = T("Сначала укажите адрес сервера.", "Set the server URL first."); return; }
   if (!s.syncId) { $("sync-status").textContent = T("Перезайдите в сейф, чтобы включить синхронизацию.", "Re-open the vault to enable sync."); return; }
   $("sync-status").textContent = T("Синхронизирую…", "Syncing…");
-  try { const pr = await syncPull(store.get()); await syncPush(store.get()); renderNav(); render();
-    $("sync-status").textContent = T("Готово.", "Done.") + (pr && pr.pulled ? T(" Подтянул свежую версию из облака.", " Pulled the latest from the cloud.") : T(" Сейф выгружен в облако.", " SHUT pushed to the cloud."));
-  } catch (e) { $("sync-status").textContent = T("Ошибка синхронизации: ", "Sync error: ") + e.message; }
+  let err = "";
+  try { await syncPull(store.get()); await syncPush(store.get()); renderNav(); render(); } catch (e) { err = e.message || String(e); }
+  // Отчёт: что на этом устройстве и что лежит на каждом сервере — чтобы сравнить устройства между собой
+  const cur = store.get(), isPw = x => !x.deletedAt && x.type !== "page" && x.type !== "task" && x.type !== "event";
+  const fmt = v => v ? new Date(v).toLocaleString(lang === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "—";
+  const lines = [T("Код облака: ", "Cloud ID: ") + String(cur.syncId || "").slice(0, 6), T("На этом устройстве: ", "On this device: ") + entries.filter(isPw).length + T(" записей сейфа", " vault entries")];
+  for (const u of syncUrls()) {
+    const d = await fetchOne(u, cur.syncId, cur.syncAuth); let n = "?";
+    if (d) { try { n = JSON.parse(dec.decode(await open(vaultKey, d.vault))).filter(isPw).length; } catch { n = T("не расшифровать", "can't decrypt"); } }
+    lines.push(u.replace(/^https:\/\//, "").split(".")[0] + ": " + (d ? n + T(" записей, ", " entries, ") + fmt(d.v) : T("нет данных / недоступен", "no data / unreachable")));
+  }
+  $("sync-status").textContent = (err ? T("Ошибка: ", "Error: ") + err : T("Готово.", "Done.")) + "\n" + lines.join("\n");
+  $("sync-status").classList.add("pre-line");
 };
 if ($("set-autolock")) {
   $("set-autolock").value = String(LOCK_IDLE_MS);
