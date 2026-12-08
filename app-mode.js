@@ -159,6 +159,7 @@
     const x = tasksList().find(t => t.id === row.dataset.id); if (!x) return;
     e.stopPropagation(); e.preventDefault(); tap(); taskSheet(x);
   }, true);
+  window.taskSheet = x => taskSheet(x); // и с Главной — быстрый просмотр
   function taskSheet(x) {
     const PR = [[0, T("Нет", "None")], [1, T("Низкий", "Low")], [2, T("Средний", "Medium")], [3, T("Высокий", "High")]];
     const subs = x.subs || [];
@@ -365,4 +366,55 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
   const ic = ['<path d="M12 3l7 3v6c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/>', '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>', '<path d="M3 13a9 9 0 0 1 18 0"/><path d="M7 13a5 5 0 0 1 10 0"/><circle cx="12" cy="17" r="1.6"/>'];
   items.forEach(([b, s], k) => { const li = document.createElement("li"); const i = document.createElement("i"); i.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ic[k] + "</svg>"; const d = document.createElement("div"); const bb = document.createElement("b"); bb.textContent = b; const ss = document.createElement("span"); ss.textContent = s; d.append(bb, ss); li.append(i, d); ul.append(li); });
   btns.before(ul);
+})();
+
+/* v232 · Телефон: вкладка «Профиль» в нижней панели вместо кнопки-гамбургера.
+   Меню (профиль, блокировка, инструменты, настройки) открывается как отдельный экран над панелью. */
+(() => {
+  if (!document.documentElement.classList.contains("is-app")) return;
+  const vv = document.getElementById("v-vault"), bar = vv && vv.querySelector(".app-tabs");
+  if (!bar || bar.querySelector('[data-tab="me"]')) return;
+  const b = document.createElement("button"); b.type = "button"; b.className = "app-tab"; b.dataset.tab = "me";
+  b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg><span>' + (typeof lang !== "undefined" && lang === "en" ? "Profile" : "Профиль") + "</span>";
+  bar.appendChild(b);
+  const mark = () => {
+    const open = vv.classList.contains("nav-open");
+    b.classList.toggle("on", open);
+    bar.querySelectorAll('.app-tab:not([data-tab="me"])').forEach(x => x.classList.toggle("dim", open));
+  };
+  bar.addEventListener("click", e => {
+    if (!e.target.closest('[data-tab="me"]')) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    try { navigator.vibrate && navigator.vibrate(6); } catch {}
+    vv.classList.remove("show-detail"); vv.classList.toggle("nav-open"); mark();
+  }, true);
+  // пункт меню выбран — меню закрывается само, подсветка возвращается к разделу
+  vv.querySelector("aside.side")?.addEventListener("click", e => { if (e.target.closest(".nav-item, [data-view], a[href]")) setTimeout(() => { vv.classList.remove("nav-open"); mark(); }, 0); });
+  new MutationObserver(mark).observe(vv, { attributes: true, attributeFilter: ["class"] });
+  vv.classList.remove("nav-open"); mark(); // после входа меню всегда закрыто
+})();
+
+/* v232 · iPhone: свайп от левого края вправо — «Назад» (закрыть окно / запись / меню / вернуться в прошлый раздел) */
+(() => {
+  if (!document.documentElement.classList.contains("is-ios")) return;
+  let sx = -1, sy = 0, st = 0;
+  addEventListener("touchstart", e => { const t = e.touches[0]; if (e.touches.length === 1 && t.clientX < 28) { sx = t.clientX; sy = t.clientY; st = Date.now(); } else sx = -1; }, { passive: true });
+  addEventListener("touchend", e => {
+    if (sx < 0) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = Math.abs(t.clientY - sy); sx = -1;
+    if (dx > 70 && dy < 70 && Date.now() - st < 800 && typeof window.appBackStep === "function") { try { navigator.vibrate && navigator.vibrate(6); } catch {} window.appBackStep(); }
+  }, { passive: true });
+})();
+
+/* v232 · Телефон: в заметке редкие действия (закрепить, история, экспорт, в задачу, удалить) спрятаны под «⋯» */
+(() => {
+  if (!document.documentElement.classList.contains("is-app")) return;
+  const add = () => {
+    const bar = document.querySelector("#note-editor .note-bar"); if (!bar || bar.querySelector(".nb-more")) return;
+    const m = document.createElement("button"); m.type = "button"; m.className = "ib nb-more"; m.setAttribute("aria-label", T("Ещё", "More"));
+    m.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>';
+    const done = bar.querySelector("[data-note-done]"); bar.insertBefore(m, done);
+    m.onclick = e => { e.stopPropagation(); bar.classList.toggle("more-on"); };
+  };
+  add(); new MutationObserver(add).observe(document.getElementById("note-editor") || document.body, { childList: true, subtree: true });
+  document.addEventListener("click", e => { const bar = document.querySelector("#note-editor .note-bar.more-on"); if (bar && !e.target.closest(".nb-more")) setTimeout(() => bar.classList.remove("more-on"), 0); });
 })();

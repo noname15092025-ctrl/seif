@@ -1152,7 +1152,7 @@ $("list").onclick = async e => {
   if (view === "home") {
     const rm = e.target.closest("[data-recentmode]"); if (rm) { recentMode = rm.dataset.recentmode; try { localStorage.setItem("vault.recentmode", recentMode); } catch {} renderHome(); return; }
     if (e.target.closest("[data-cats-more]")) { catsExpanded = !catsExpanded; renderHome(); return; }
-    const ho = e.target.closest("[data-home-occ]"); if (ho) { const f = calFindOcc(ho.dataset.homeOcc); if (f) { setView("calendar"); calDate = cDayStart(f.s); if (calView === "month") calView = "week"; renderCalendar(); calOpenPop(f.e, f); } return; }
+    const ho = e.target.closest("[data-home-occ]"); if (ho) { const f = calFindOcc(ho.dataset.homeOcc); if (f) { if (document.documentElement.classList.contains("is-app")) { calOpenPop(f.e, f); return; } setView("calendar"); calDate = cDayStart(f.s); if (calView === "month") calView = "week"; renderCalendar(); calOpenPop(f.e, f); } return; }
     if (e.target.closest("[data-home-search]")) { $("search").focus(); return; } if (e.target.closest("[data-home-new]")) { $("b-new-entry").click(); return; } if (e.target.closest("[data-home-gen]")) { $("b-generator").click(); return; }
     const dv = e.target.closest("[data-view]"); if (dv) { setView(dv.dataset.view); return; }
     const df = e.target.closest("[data-filter]"); if (df) { view = "vault"; filter = df.dataset.filter; setViewChrome("vault"); renderNav(); render(); scrollTo(0, 0); return; }

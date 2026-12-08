@@ -74,7 +74,7 @@ function undoShow(ids) {
     orig.apply(this, arguments);
     const list = document.getElementById("list"); if (!list || list.querySelector(".home-qa")) return;
     const box = document.createElement("div"); box.className = "home-qa";
-    box.innerHTML = `<input id="home-qa" class="field" maxlength="200" autocomplete="off" placeholder="${T("Добавить… «молоко завтра», «встреча пт 15:00», «заметка: идеи»", "Add… “milk tomorrow”, “meeting fri 3pm”, “note: ideas”")}"><div class="task-hint" id="home-qa-hint"></div>`;
+    box.innerHTML = `<input id="home-qa" class="field" maxlength="200" autocomplete="off" placeholder="${document.documentElement.classList.contains("is-app") ? T("Добавить… «молоко завтра»", "Add… “milk tomorrow”") : T("Добавить… «молоко завтра», «встреча пт 15:00», «заметка: идеи»", "Add… “milk tomorrow”, “meeting fri 3pm”, “note: ideas”")}"><div class="task-hint" id="home-qa-hint"></div>`;
     const anchor = list.querySelector(".g2-today") || list.firstElementChild;
     const isApp = document.documentElement.classList.contains("is-app"), today = list.querySelector(".g2-today");
     if (!isApp && today && today.firstElementChild) { box.classList.add("in-card"); today.firstElementChild.after(box); }
@@ -88,6 +88,23 @@ function undoShow(ids) {
       if (x) toast(qaDescribe(p).split(":")[0] + T(" — добавлено", " — added"));
       renderHome(); setTimeout(() => document.getElementById("home-qa")?.focus(), 30);
     };
+    // голосовой ввод: распознавание речи браузера/телефона; если его нет — системная диктовка клавиатуры
+    const mic = document.createElement("button"); mic.type = "button"; mic.className = "qa-mic"; mic.setAttribute("aria-label", T("Надиктовать", "Dictate"));
+    mic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
+    box.classList.add("has-mic"); inp.after(mic);
+    let rec = null;
+    mic.onclick = () => {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (rec) { rec.stop(); return; }
+      if (!SR) { inp.focus(); toast(T("Нажмите 🎤 на клавиатуре телефона и говорите", "Tap 🎤 on your keyboard and speak")); return; }
+      try { navigator.vibrate && navigator.vibrate(8); } catch {}
+      rec = new SR(); rec.lang = typeof lang !== "undefined" && lang === "en" ? "en-US" : "ru-RU"; rec.interimResults = true; rec.continuous = false;
+      const base = inp.value ? inp.value.trim() + " " : "";
+      rec.onresult = ev => { let s = ""; for (const r of ev.results) s += r[0].transcript; inp.value = base + s.trim(); inp.oninput(); };
+      rec.onerror = ev => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") toast(T("Разрешите доступ к микрофону", "Allow microphone access")); else if (ev.error !== "no-speech" && ev.error !== "aborted") { inp.focus(); toast(T("Не получилось — нажмите 🎤 на клавиатуре", "Didn't work — use 🎤 on the keyboard")); } };
+      rec.onend = () => { rec = null; mic.classList.remove("on"); if (inp.value.trim()) inp.focus(); };
+      mic.classList.add("on"); try { rec.start(); } catch { rec = null; mic.classList.remove("on"); }
+    };
   };
 }
 document.getElementById("list").addEventListener("click", async e => {
@@ -98,7 +115,8 @@ document.getElementById("list").addEventListener("click", async e => {
     if (x.repeat && x.repeat !== "none") { x.due = taskNextDue(x); toast(T("Выполнено. Следующий раз: ", "Done. Next: ") + x.due); }
     else { x.done = true; toast(T("Задача выполнена", "Task done")); }
     x.updated = Date.now(); await persist(); renderNav(); renderHome();
-  } else if (typeof qaOpenEntry === "function") qaOpenEntry(x);
+  } else if (typeof window.taskSheet === "function") window.taskSheet(x); // телефон: быстрая шторка, без перехода
+  else if (typeof qaOpenEntry === "function") qaOpenEntry(x);
 }, true);
 
 /* ---------- 5. Копирование пароля долгим нажатием по записи ---------- */

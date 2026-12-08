@@ -12,6 +12,11 @@ if (!existsSync(plist)) { console.error("Нет", plist, "— сначала в�
 const KEYS = {
   // Без этой строки iOS не разрешит Face ID (приложение упадёт при первом запросе).
   NSFaceIDUsageDescription: "<string>Face ID открывает сейф без ввода мастер-пароля.</string>",
+  // Камера: сканер QR-кода (вход на новом устройстве) и штрихкодов скидочных карт. Без этой строки iOS не откроет камеру.
+  NSCameraUsageDescription: "<string>Камера нужна, чтобы отсканировать QR-код для входа и штрихкоды карт.</string>",
+  // Голосовой ввод в поле «Добавить…» на Главной.
+  NSMicrophoneUsageDescription: "<string>Микрофон нужен, чтобы надиктовать задачу или заметку.</string>",
+  NSSpeechRecognitionUsageDescription: "<string>Распознавание речи превращает надиктованное в текст задачи или заметки.</string>",
   // Светлый текст статус-бара на тёмном фоне.
   UIStatusBarStyle: "<string>UIStatusBarStyleLightContent</string>",
   // Ссылки shut://tasks|calendar|notes открывают приложение (их использует виджет на главном экране).

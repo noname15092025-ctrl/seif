@@ -28,7 +28,8 @@ const CI_PATHS = {
   palette: '<path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.3 0 1.8-.9 1.4-1.9-.5-1.1.2-2.3 1.4-2.3h2.1a3.6 3.6 0 0 0 3.6-3.6C20.5 7.6 16.7 3.5 12 3.5z"/><circle cx="7.8" cy="11" r="1.1"/><circle cx="10.5" cy="7.6" r="1.1"/><circle cx="14.6" cy="7.8" r="1.1"/>'
 };
 const ci = n => `<svg class="ci" viewBox="0 0 24 24" aria-hidden="true">${CI_PATHS[n]}</svg>`;
-let calView = (() => { try { return localStorage.getItem("vault.calview") || ""; } catch { return ""; } })() || (innerWidth <= 600 ? "day" : "week");
+let calView = (() => { try { return localStorage.getItem("vault.calview") || ""; } catch { return ""; } })() || (innerWidth <= 600 ? "agenda" : "week");
+if (innerWidth <= 600 && calView === "week") calView = "agenda"; // на телефоне неделя из 7 колонок не читается — по умолчанию список
 let calDate = new Date(); calDate.setHours(0, 0, 0, 0);
 let calMini = null;          // месяц мини-календаря (Date 1-го числа) или null = как calDate
 let calScrolled = false;     // первый показ недели прокручивает к рабочему времени
