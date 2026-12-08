@@ -70,9 +70,9 @@ function undoShow(ids) {
 /* ---------- 3–4. Главная: строка «Добавить что угодно» и задачи с отметкой ---------- */
 {
   const orig = renderHome;
-  renderHome = function () {
-    orig.apply(this, arguments);
-    const list = document.getElementById("list"); if (!list || list.querySelector(".home-qa")) return;
+  // вставляем строку всегда, когда на экране Главная без неё: и после renderHome, и если карточки перерисовал кто-то ещё
+  const ensureQa = () => {
+    const list = document.getElementById("list"); if (!list || !list.querySelector(".g2-today") || list.querySelector(".home-qa")) return;
     const box = document.createElement("div"); box.className = "home-qa";
     box.innerHTML = `<input id="home-qa" class="field" maxlength="200" autocomplete="off" placeholder="${document.documentElement.classList.contains("is-app") ? T("Добавить… «молоко завтра»", "Add… “milk tomorrow”") : T("Добавить… «молоко завтра», «встреча пт 15:00», «заметка: идеи»", "Add… “milk tomorrow”, “meeting fri 3pm”, “note: ideas”")}"><div class="task-hint" id="home-qa-hint"></div>`;
     const anchor = list.querySelector(".g2-today") || list.firstElementChild;
@@ -106,6 +106,8 @@ function undoShow(ids) {
       mic.classList.add("on"); try { rec.start(); } catch { rec = null; mic.classList.remove("on"); }
     };
   };
+  renderHome = function () { orig.apply(this, arguments); ensureQa(); };
+  { const l = document.getElementById("list"); if (l) new MutationObserver(ensureQa).observe(l, { childList: true, subtree: true }); }
 }
 document.getElementById("list").addEventListener("click", async e => {
   const row = e.target.closest("[data-home-task]"); if (!row) return;
@@ -143,7 +145,7 @@ document.getElementById("list").addEventListener("click", async e => {
 
 /* ---------- 7. Поиск по всему — пункт в меню ---------- */
 (() => {
-  const nav = document.querySelector("#v-vault .nav-item")?.parentNode; if (!nav || document.getElementById("b-find-all")) return;
+  const nav = document.querySelector("#v-vault .side-tools"); if (!nav || document.getElementById("b-find-all")) return; // всегда в блоке инструментов, а не над «Главной»
   const a = document.createElement("a"); a.className = "nav-item nav-find"; a.id = "b-find-all";
   a.innerHTML = `<span>${T("Поиск по всему", "Search everything")}</span><kbd>Ctrl K</kbd>`;
   a.onclick = () => { document.getElementById("v-vault").classList.remove("nav-open"); qaOpen(); };
