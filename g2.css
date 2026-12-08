@@ -987,3 +987,9 @@ html.is-app body .app.ws-tasks #list .task-cal{ padding:0 !important; height:28p
 html.is-app body .app.ws-tasks #list .task-due{ height:28px !important; padding:0 10px !important; display:inline-flex !important; align-items:center !important; white-space:nowrap !important; }
 html.is-app body .app.ws-tasks #list .task-del{ width:22px !important; min-width:22px !important; padding:0 !important; }
 @media (max-width:380px){ html.is-app body .app.ws-tasks #list .task-text{ font-size:15px !important; } html.is-app body .app.ws-tasks #list .task-row{ gap:4px !important; padding:0 6px !important; } html.is-app body .app.ws-tasks #list .task-due{ padding:0 8px !important; } }
+
+/* v225: выбор типа записи — во всю ширину (телефон и айфон) */
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd{width:100%!important}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd .tab.active{width:100%!important;justify-content:space-between;box-sizing:border-box;height:48px}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open::before{left:-6px;right:-6px;width:auto}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open .tab,html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open .tab.active{width:100%!important}
