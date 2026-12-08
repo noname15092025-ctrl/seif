@@ -1039,3 +1039,33 @@ html.is-app:root body .app .cal-seg{min-width:0!important;padding-left:4px!impor
 html:root body .app #list .ag-ev,html:root body .app #list .ag-task{justify-content:flex-start!important;text-align:left!important;border:0!important;background:rgba(255,255,255,.045)!important;margin:0!important;width:100%!important;max-width:none!important}
 html:root body .app #list .ag-task span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 html:root body .app #list .ag-n{text-align:left!important;flex:1 1 auto}
+
+/* ===== v229 · Удобство ===== */
+.sync-ind{display:flex;align-items:center;gap:8px;width:calc(100% - 8px);margin:6px 4px;padding:8px 12px;border:0;border-radius:12px;background:rgba(255,255,255,.04);color:#9AA0A8;font:inherit;font-size:12px;text-align:left;cursor:pointer}
+.sync-ind::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:#8A9099}
+.sync-ind[data-st="ok"]::before{background:#E6E8EB;box-shadow:0 0 8px rgba(255,255,255,.5)}
+.sync-ind[data-st="busy"]::before{background:#E0B880;animation:iaPulse 1s ease-in-out infinite}
+.sync-ind[data-st="offline"]::before,.sync-ind[data-st="err"]::before{background:#E08A80}
+.autolock-chip{display:block;margin:0 4px 6px;padding:6px 12px;border:0;border-radius:999px;background:rgba(255,255,255,.04);color:#9AA0A8;font:inherit;font-size:12px;cursor:pointer}
+.nav-find{display:flex!important;align-items:center;justify-content:space-between}
+.nav-find kbd{font:inherit;font-size:10.5px;color:#7D848D;border:1px solid rgba(255,255,255,.12);border-radius:6px;padding:1px 6px}
+html.is-app .nav-find kbd{display:none}
+.undo-bar{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;pointer-events:none;z-index:9999;display:flex;align-items:center;gap:16px;padding:10px 10px 10px 18px;border-radius:999px;background:rgba(28,30,34,.92);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 12px 30px rgba(0,0,0,.5);color:#E6E8EB;font-size:14px;transition:transform .2s,opacity .2s}
+.undo-bar.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.undo-bar button{border:0;border-radius:999px;background:#F2F3F5;color:#000;font:inherit;font-weight:600;font-size:13px;padding:7px 14px;cursor:pointer}
+.home-qa{margin:0 0 14px}
+html:root body .app #list .home-qa .field{width:100%;box-sizing:border-box;height:50px;border-radius:16px}
+.g2-ag-task{position:relative}
+.g2-ag-chk{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35);margin-right:12px;cursor:pointer}
+.g2-ag-chk:hover{box-shadow:inset 0 0 0 1.5px #fff}
+.lp-hit{background:rgba(255,255,255,.12)!important;transition:background .2s}
+.empty-ex{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.tour{max-width:380px;text-align:left}
+.tour h3{font-size:22px;font-weight:400;margin:6px 0 10px;color:#F2F3F5}
+.tour p{color:#B9BEC6;line-height:1.5;margin:0}
+.tour .tour-n{font-size:12px;color:#7D848D}
+.tour-dots{display:flex;gap:6px;margin:18px 0 6px}
+.tour-dots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.2)}
+.tour-dots i.on{background:#fff;width:18px;border-radius:3px}
+html:root body .app #list .g2-ag-task{display:flex!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important}
+html:root body .app #list .g2-ag-task .g2-ag-t{flex:1 1 auto!important;min-width:0;align-items:flex-start!important;text-align:left!important}
