@@ -944,8 +944,8 @@ html:is(.is-ios,.is-app) .ia-sheets .sheet i{display:block;height:3px;border-rad
 html:is(.is-ios,.is-app) .ia-sheets i.w50{width:50%}html:is(.is-ios,.is-app) .ia-sheets i.w70{width:70%}html:is(.is-ios,.is-app) .ia-sheets i.w40{width:40%}html:is(.is-ios,.is-app) .ia-sheets i.w80{width:80%}
 html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open{flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-start!important;overflow:visible!important}
 /* iPhone: окно записи плотное — сквозь стекло не просвечивают белые кнопки страницы */
-html.is-ios:root body #detail > #form-card:not(.hidden){background:rgba(10,11,13,.97)!important}
-html.is-ios:root body #v-vault #detail:has(> #form-card:not(.hidden)){background:#0A0B0D!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html:is(.is-ios,.is-app):root body #detail > #form-card:not(.hidden){background:rgba(10,11,13,.97)!important}
+html:is(.is-ios,.is-app):root body #v-vault #detail:has(> #form-card:not(.hidden)){background:#0A0B0D!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open .tab{border:0!important;width:208px!important;min-width:0!important;height:40px!important;min-height:0!important;margin:0!important;font-weight:500;font-size:15px!important}
 html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open{gap:2px!important}
 html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open .tab-custom{order:99}
