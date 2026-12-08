@@ -341,7 +341,7 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
 
 /* iPhone: свой рисунок на фоне каждой вкладки, как в макете — дверь (Сейф), кольца (Задачи), циферблат (Календарь), листы (Заметки) */
 (() => {
-  { const H = document.documentElement; if (!H.classList.contains("is-ios") && !H.classList.contains("is-app")) return; }
+  /* фон вкладок — теперь и на ПК/вебе */
   const bg = document.getElementById("v-vault"); if (!bg || bg.querySelector(".ios-art")) return;
   const a = document.createElement("div"); a.className = "ios-art"; a.setAttribute("aria-hidden", "true");
   a.innerHTML =

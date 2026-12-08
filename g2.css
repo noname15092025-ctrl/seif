@@ -909,39 +909,39 @@ html:is(.is-ios,.is-app):root body #v-vault.ws-notes .ios-art .ia-sheets{display
 @keyframes iaDrift1{0%,100%{transform:translate(0,0) rotate(-8deg)}50%{transform:translate(-14px,18px) rotate(-4deg)}}
 @keyframes iaDrift2{0%,100%{transform:translate(0,0) rotate(10deg)}50%{transform:translate(16px,-14px) rotate(6deg)}}
 /* Сейф — дверь справа */
-html:is(.is-ios,.is-app) .ia-door{right:-190px;top:calc(env(safe-area-inset-top,0px) + 40px);width:460px;height:460px;opacity:.6;border-radius:50%;-webkit-mask:radial-gradient(circle,#000 55%,transparent 72%);mask:radial-gradient(circle,#000 55%,transparent 72%)}
-html:is(.is-ios,.is-app) .ia-door .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#2A2E35,#0C0D10,#24282E,#0A0B0D,#2A2E35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);animation:iaSpin 90s linear infinite}
-html:is(.is-ios,.is-app) .ia-door .bolts{position:absolute;inset:4%;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.16) 0 3deg,transparent 3deg 30deg);-webkit-mask:radial-gradient(closest-side,transparent 86%,#000 87%,#000 93%,transparent 94%);mask:radial-gradient(closest-side,transparent 86%,#000 87%,#000 93%,transparent 94%);animation:iaSpinR 60s linear infinite}
-html:is(.is-ios,.is-app) .ia-door .face{position:absolute;inset:11%;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.05) 0 1px,transparent 1px 14px),radial-gradient(circle at 40% 30%,#1E2126,#060708 75%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 20px 60px rgba(0,0,0,.7)}
-html:is(.is-ios,.is-app) .ia-door .wheel{position:absolute;inset:30%;animation:iaSpin 24s cubic-bezier(.6,0,.4,1) infinite}
-html:is(.is-ios,.is-app) .ia-door .wheel i{position:absolute;left:50%;top:0;bottom:0;width:6%;margin-left:-3%;border-radius:8px;background:linear-gradient(90deg,#3B4048,#15171B);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
-html:is(.is-ios,.is-app) .ia-door .wheel i.r60{transform:rotate(60deg)}
-html:is(.is-ios,.is-app) .ia-door .wheel i.r120{transform:rotate(120deg)}
-html:is(.is-ios,.is-app) .ia-door .hub{position:absolute;inset:42%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#555B64,#14161A);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 0 30px rgba(0,0,0,.8)}
-html:is(.is-ios,.is-app) .ia-door .sheen{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 300deg,rgba(255,255,255,.10) 330deg,transparent 360deg);animation:iaSpin 12s linear infinite}
-html:is(.is-ios,.is-app) .ia-door .lamp{position:absolute;left:50%;top:13%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#E0B880;box-shadow:0 0 14px #E0B880;animation:iaPulse 3s ease-in-out infinite}
+html .ia-door{right:-190px;top:calc(env(safe-area-inset-top,0px) + 40px);width:460px;height:460px;opacity:.6;border-radius:50%;-webkit-mask:radial-gradient(circle,#000 55%,transparent 72%);mask:radial-gradient(circle,#000 55%,transparent 72%)}
+html .ia-door .ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,#2A2E35,#0C0D10,#24282E,#0A0B0D,#2A2E35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);animation:iaSpin 90s linear infinite}
+html .ia-door .bolts{position:absolute;inset:4%;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.16) 0 3deg,transparent 3deg 30deg);-webkit-mask:radial-gradient(closest-side,transparent 86%,#000 87%,#000 93%,transparent 94%);mask:radial-gradient(closest-side,transparent 86%,#000 87%,#000 93%,transparent 94%);animation:iaSpinR 60s linear infinite}
+html .ia-door .face{position:absolute;inset:11%;border-radius:50%;background:repeating-radial-gradient(circle,rgba(255,255,255,.05) 0 1px,transparent 1px 14px),radial-gradient(circle at 40% 30%,#1E2126,#060708 75%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 20px 60px rgba(0,0,0,.7)}
+html .ia-door .wheel{position:absolute;inset:30%;animation:iaSpin 24s cubic-bezier(.6,0,.4,1) infinite}
+html .ia-door .wheel i{position:absolute;left:50%;top:0;bottom:0;width:6%;margin-left:-3%;border-radius:8px;background:linear-gradient(90deg,#3B4048,#15171B);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+html .ia-door .wheel i.r60{transform:rotate(60deg)}
+html .ia-door .wheel i.r120{transform:rotate(120deg)}
+html .ia-door .hub{position:absolute;inset:42%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#555B64,#14161A);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22),0 0 30px rgba(0,0,0,.8)}
+html .ia-door .sheen{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 300deg,rgba(255,255,255,.10) 330deg,transparent 360deg);animation:iaSpin 12s linear infinite}
+html .ia-door .lamp{position:absolute;left:50%;top:13%;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#E0B880;box-shadow:0 0 14px #E0B880;animation:iaPulse 3s ease-in-out infinite}
 /* Задачи — кольца прогресса */
-html:is(.is-ios,.is-app) .ia-rings{right:-150px;top:calc(env(safe-area-inset-top,0px) + 60px);width:400px;height:400px;opacity:.75;-webkit-mask:radial-gradient(closest-side,#000 75%,transparent);mask:radial-gradient(closest-side,#000 75%,transparent)}
-html:is(.is-ios,.is-app) .ia-rings .arc{position:absolute;border-radius:50%;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px),#000 99%,transparent);mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px),#000 99%,transparent)}
-html:is(.is-ios,.is-app) .ia-rings .a1{inset:0;background:conic-gradient(rgba(255,255,255,.35) 0 120deg,rgba(255,255,255,.06) 120deg);animation:iaSpin 30s linear infinite}
-html:is(.is-ios,.is-app) .ia-rings .a2{inset:14%;background:conic-gradient(rgba(255,255,255,.25) 0 220deg,rgba(255,255,255,.05) 220deg);animation:iaSpinR 22s linear infinite}
-html:is(.is-ios,.is-app) .ia-rings .a3{inset:28%;background:conic-gradient(#E0B880 0 70deg,rgba(255,255,255,.05) 70deg);animation:iaSpin 14s linear infinite}
-html:is(.is-ios,.is-app) .ia-rings .a4{inset:42%;background:conic-gradient(rgba(255,255,255,.3) 0 300deg,rgba(255,255,255,.05) 300deg);animation:iaSpinR 40s linear infinite}
+html .ia-rings{right:-150px;top:calc(env(safe-area-inset-top,0px) + 60px);width:400px;height:400px;opacity:.75;-webkit-mask:radial-gradient(closest-side,#000 75%,transparent);mask:radial-gradient(closest-side,#000 75%,transparent)}
+html .ia-rings .arc{position:absolute;border-radius:50%;-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px),#000 99%,transparent);mask:radial-gradient(closest-side,transparent calc(100% - 4px),#000 calc(100% - 3px),#000 99%,transparent)}
+html .ia-rings .a1{inset:0;background:conic-gradient(rgba(255,255,255,.35) 0 120deg,rgba(255,255,255,.06) 120deg);animation:iaSpin 30s linear infinite}
+html .ia-rings .a2{inset:14%;background:conic-gradient(rgba(255,255,255,.25) 0 220deg,rgba(255,255,255,.05) 220deg);animation:iaSpinR 22s linear infinite}
+html .ia-rings .a3{inset:28%;background:conic-gradient(#E0B880 0 70deg,rgba(255,255,255,.05) 70deg);animation:iaSpin 14s linear infinite}
+html .ia-rings .a4{inset:42%;background:conic-gradient(rgba(255,255,255,.3) 0 300deg,rgba(255,255,255,.05) 300deg);animation:iaSpinR 40s linear infinite}
 /* Календарь — циферблат */
-html:is(.is-ios,.is-app) .ia-dial{right:-170px;top:calc(env(safe-area-inset-top,0px) + 250px);width:440px;height:440px;opacity:.55;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.22) 0 .6deg,transparent .6deg 6deg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);-webkit-mask:radial-gradient(closest-side,#000 75%,transparent);mask:radial-gradient(closest-side,#000 75%,transparent)}
-html:is(.is-ios,.is-app) .ia-dial::after{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#17191D,#040405 75%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
-html:is(.is-ios,.is-app) .ia-dial .hd{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:4px;z-index:1}
-html:is(.is-ios,.is-app) .ia-dial .h1{width:6px;height:28%;margin-left:-3px;background:#3A3F47;animation:iaSpin 120s linear infinite}
-html:is(.is-ios,.is-app) .ia-dial .h2{width:3px;height:40%;margin-left:-1.5px;background:#8A9099;animation:iaSpin 20s linear infinite}
-html:is(.is-ios,.is-app) .ia-dial .h3{width:1px;height:44%;background:#E0B880;animation:iaSpin 6s steps(60) infinite}
-html:is(.is-ios,.is-app) .ia-dial .pin{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#2B2F36;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);z-index:2}
+html .ia-dial{right:-170px;top:calc(env(safe-area-inset-top,0px) + 250px);width:440px;height:440px;opacity:.55;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.22) 0 .6deg,transparent .6deg 6deg);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1);-webkit-mask:radial-gradient(closest-side,#000 75%,transparent);mask:radial-gradient(closest-side,#000 75%,transparent)}
+html .ia-dial::after{content:"";position:absolute;inset:9%;border-radius:50%;background:radial-gradient(circle at 40% 30%,#17191D,#040405 75%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+html .ia-dial .hd{position:absolute;left:50%;bottom:50%;transform-origin:50% 100%;border-radius:4px;z-index:1}
+html .ia-dial .h1{width:6px;height:28%;margin-left:-3px;background:#3A3F47;animation:iaSpin 120s linear infinite}
+html .ia-dial .h2{width:3px;height:40%;margin-left:-1.5px;background:#8A9099;animation:iaSpin 20s linear infinite}
+html .ia-dial .h3{width:1px;height:44%;background:#E0B880;animation:iaSpin 6s steps(60) infinite}
+html .ia-dial .pin{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:#2B2F36;box-shadow:inset 0 0 0 1px rgba(255,255,255,.25);z-index:2}
 /* Заметки — плавающие листы */
-html:is(.is-ios,.is-app) .ia-sheets{left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 120px);height:520px;opacity:.6;-webkit-mask:linear-gradient(#000,transparent 85%);mask:linear-gradient(#000,transparent 85%)}
-html:is(.is-ios,.is-app) .ia-sheets .sheet{position:absolute;border-radius:22px;padding-top:26px;box-sizing:border-box;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.015));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.14)}
-html:is(.is-ios,.is-app) .ia-sheets .s1{left:10%;top:6%;width:52%;height:60%;animation:iaDrift1 14s ease-in-out infinite}
-html:is(.is-ios,.is-app) .ia-sheets .s2{left:42%;top:22%;width:50%;height:58%;animation:iaDrift2 18s ease-in-out infinite}
-html:is(.is-ios,.is-app) .ia-sheets .sheet i{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.12);margin:0 18px 10px}
-html:is(.is-ios,.is-app) .ia-sheets i.w50{width:50%}html:is(.is-ios,.is-app) .ia-sheets i.w70{width:70%}html:is(.is-ios,.is-app) .ia-sheets i.w40{width:40%}html:is(.is-ios,.is-app) .ia-sheets i.w80{width:80%}
+html .ia-sheets{left:0;right:0;top:calc(env(safe-area-inset-top,0px) + 120px);height:520px;opacity:.6;-webkit-mask:linear-gradient(#000,transparent 85%);mask:linear-gradient(#000,transparent 85%)}
+html .ia-sheets .sheet{position:absolute;border-radius:22px;padding-top:26px;box-sizing:border-box;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.015));box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.14)}
+html .ia-sheets .s1{left:10%;top:6%;width:52%;height:60%;animation:iaDrift1 14s ease-in-out infinite}
+html .ia-sheets .s2{left:42%;top:22%;width:50%;height:58%;animation:iaDrift2 18s ease-in-out infinite}
+html .ia-sheets .sheet i{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.12);margin:0 18px 10px}
+html .ia-sheets i.w50{width:50%}html .ia-sheets i.w70{width:70%}html .ia-sheets i.w40{width:40%}html .ia-sheets i.w80{width:80%}
 html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open{flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-start!important;overflow:visible!important}
 /* iPhone: окно записи плотное — сквозь стекло не просвечивают белые кнопки страницы */
 html:is(.is-ios,.is-app):root body #detail > #form-card:not(.hidden){background:rgba(10,11,13,.97)!important}
@@ -1076,3 +1076,12 @@ html:root body .app aside.side{display:flex;flex-direction:column;overflow:hidde
 html:root body .app aside.side > *{flex:none}
 html:root body .app aside.side > .nav{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
 html:root body .app aside.side > .nav::-webkit-scrollbar{display:none}
+/* v231 · ПК и веб: свой рисунок на каждой вкладке, как на телефонах (Главная и Сейф — дверь, Задачи — кольца, Календарь — циферблат, Заметки — листы) */
+html:not(.is-ios):not(.is-app) .ios-art{display:block;position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+html:not(.is-ios):not(.is-app) .ios-art > *{display:none;position:absolute}
+html:not(.is-ios):not(.is-app):root body #v-vault:is(.ws-tasks,.ws-cal,.ws-notes) .vbg{display:none}
+html:not(.is-ios):not(.is-app):root body #v-vault.ws-tasks .ios-art .ia-rings,
+html:not(.is-ios):not(.is-app):root body #v-vault.ws-cal .ios-art .ia-dial,
+html:not(.is-ios):not(.is-app):root body #v-vault.ws-notes .ios-art .ia-sheets{display:block;left:29vw;right:auto;top:4.5vh;width:min(100vh,62.5vw);height:auto;aspect-ratio:1;opacity:.7}
+html:not(.is-ios):not(.is-app):root body #v-vault.ws-notes .ios-art .ia-sheets{opacity:.5}
+@media (max-width:1099px){html:not(.is-ios):not(.is-app):root body #v-vault:is(.ws-tasks,.ws-cal,.ws-notes) .ios-art > *{left:50%;top:50%;width:min(140vw,100vh);transform:translate(-50%,-50%);opacity:.3}}
