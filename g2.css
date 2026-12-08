@@ -1257,3 +1257,56 @@ html.is-app:root body #v-unlock #profiles{display:flex!important;justify-content
 html.is-app:root body #v-unlock #profiles > button{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;text-align:center!important;background:none!important;border:0!important;box-shadow:none!important;margin:0 auto!important;width:auto!important}
 html.is-app:root body #v-unlock #profiles .who{display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px}
 html.is-app:root body #v-unlock #profiles .who *{color:#7D848D!important;font-size:12px!important;font-weight:400!important}
+
+/* ===== v236 · Профиль — отдельный экран, открывается плавно на месте (без выезда сбоку) ===== */
+.app-prof{display:none}
+html.is-app:root body .app .app-prof{display:block;position:fixed;inset:0;z-index:125;background:#000;overflow-y:auto;-webkit-overflow-scrolling:touch;opacity:0;visibility:hidden;transform:scale(.985);transition:opacity .2s ease,transform .2s ease,visibility 0s .2s;padding:calc(env(safe-area-inset-top,0px) + 18px) 16px calc(110px + env(safe-area-inset-bottom,0px))}
+html.is-app:root body .app.prof-open .app-prof{opacity:1;visibility:visible;transform:none;transition:opacity .2s ease,transform .2s ease}
+html.is-app:root body .app.prof-open #b-new-entry{display:none!important}
+.app-prof .pr-head{display:flex;flex-direction:column;align-items:center;text-align:center;padding:14px 0 8px}
+.app-prof .pr-ava{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;font-weight:300;color:#F2F3F5;background:radial-gradient(circle at 35% 30%,#3A3F47,#121418);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 14px 40px rgba(0,0,0,.6)}
+.app-prof h1{margin:14px 0 4px;font-size:26px;font-weight:400;letter-spacing:-.01em;color:#F2F3F5}
+.app-prof .pr-head p{margin:0;font-size:13px;color:#7D848D}
+.app-prof .pr-acts{display:flex;gap:10px;width:100%;margin-top:18px}
+.app-prof .pr-btn{flex:1;height:48px;border-radius:24px;border:0;display:flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:15px;font-weight:600;color:#F2F3F5;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}
+.app-prof .pr-btn.main{background:#F2F3F5;color:#000;box-shadow:none}
+.app-prof .pr-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.app-prof h2{margin:26px 6px 8px;font-size:13px;font-weight:500;color:#7D848D;letter-spacing:.02em}
+.app-prof .pr-grp{border-radius:20px;background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);overflow:hidden}
+.app-prof .pr-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:0 14px;border:0;background:none;font:inherit;color:#F2F3F5;text-align:left;position:relative}
+.app-prof .pr-row + .pr-row::before{content:"";position:absolute;left:56px;right:0;top:0;height:1px;background:rgba(255,255,255,.07)}
+.app-prof .pr-row:active{background:rgba(255,255,255,.06)}
+.app-prof .pr-ic{width:30px;height:30px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08)}
+.app-prof .pr-ic svg{width:18px;height:18px;fill:none;stroke:#F2F3F5;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.app-prof .pr-l{flex:1;font-size:16px}
+.app-prof .pr-v{font-size:15px;color:#7D848D;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.app-prof .pr-ch{font-size:20px;color:#5A6068;margin-left:2px}
+/* старое выезжающее меню на телефоне больше не показываем */
+html.is-app:root body .app aside.side{visibility:hidden!important;pointer-events:none!important}
+
+/* ===== v236 · Карточки (запись, заметка) — шторкой снизу, как событие в календаре, а не на весь экран ===== */
+html.is-app:root body .app.show-detail #detail{position:fixed!important;left:8px!important;right:8px!important;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;width:auto!important;height:auto!important;max-height:calc(100% - env(safe-area-inset-top,0px) - 40px)!important;min-height:0!important;border-radius:28px!important;overflow-y:auto!important;z-index:140!important;background:#141518!important;box-shadow:0 0 0 100vmax rgba(0,0,0,.6),0 -10px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08)!important;transform:none!important;animation:shSheetUp .24s cubic-bezier(.2,.8,.2,1)}
+@keyframes shSheetUp{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+html.is-app:root body .app.show-detail #detail > #detail-view,html.is-app:root body .app.show-detail #detail > #note-editor,html.is-app:root body .app.show-detail #detail > #form-card{min-height:0!important;padding-top:10px!important;background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important}
+html.is-app:root body .app.show-detail #detail::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.22);margin:8px auto 0}
+html.is-app:root body .app #note-editor{padding-top:0!important}
+html.is-app:root body .app #detail-view{padding-top:0!important}
+html.is-app:root body .app #note-editor .note-ed{min-height:0!important}
+html.is-app:root body .app #note-editor .note-view,html.is-app:root body .app #note-editor textarea{min-height:30vh!important}
+.sheet-bd{display:none}
+html.is-app:root body .app.show-detail .sheet-bd{display:block;position:fixed;inset:0;z-index:139;background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+html.is-app:root body .app.show-detail #detail{box-shadow:0 -10px 40px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08)!important}
+html.is-app:root body #v-vault.show-detail #detail{background:#141518!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;max-height:calc(100% - env(safe-area-inset-top,0px) - 90px)!important}
+html.is-app:root body #v-vault.show-detail #detail > *{background-color:transparent!important}
+html.is-app:root body #v-vault.show-detail #detail #form-card,html.is-app:root body #v-vault.show-detail #detail #detail-view,html.is-app:root body #v-vault.show-detail #detail #note-editor{padding-left:16px!important;padding-right:16px!important;padding-bottom:18px!important}
+/* v236 карточка подзадачи */
+.task-sub .sub-open{cursor:pointer;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.sub-bd{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:300}
+.sub-sheet{position:fixed;left:8px;right:8px;margin:0 auto;max-width:520px;bottom:max(16px,env(safe-area-inset-bottom,0px));background:#141518;border:1px solid rgba(255,255,255,.08);border-radius:28px;padding:20px 16px 16px;z-index:301;display:flex;flex-direction:column;gap:12px;animation:shSheetUp .22s ease}
+.sub-sheet .sub-par{font-size:13px;opacity:.6}
+.sub-sheet .sub-txt{min-height:120px;font-size:16px;resize:vertical}
+.sub-sheet .sub-acts{display:flex;gap:8px}.sub-sheet .sub-acts .btn{flex:1}
+@media(min-width:601px){.sub-sheet{bottom:auto;top:30%}}
+.sub-sheet .sub-acts .btn{background:rgba(255,255,255,.07)!important;color:#fff!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:999px!important;height:44px;box-shadow:none!important}
+.sub-sheet .sub-acts .btn.danger{color:#e8a0a0!important}
+.sub-sheet .sub-acts .btn.primary{background:#fff!important;color:#000!important}

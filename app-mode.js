@@ -377,21 +377,88 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
   const b = document.createElement("button"); b.type = "button"; b.className = "app-tab"; b.dataset.tab = "me";
   b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg><span>' + (typeof lang !== "undefined" && lang === "en" ? "Profile" : "Профиль") + "</span>";
   bar.appendChild(b);
+  /* Экран «Профиль»: своя страница (а не выезжающее сбоку меню) — шапка с аватаром и сгруппированные настройки, как в приложениях iOS.
+     Каждая строка нажимает на настоящую кнопку приложения, поэтому вся логика остаётся прежней. */
+  const P = document.createElement("section"); P.className = "app-prof"; P.setAttribute("aria-label", T("Профиль", "Profile")); vv.appendChild(P);
+  const I = {
+    lock: '<rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/>',
+    timer: '<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M10 3h4"/>',
+    shield: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/>',
+    sync: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
+    trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
+    search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+    globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
+    book: '<path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9"/>',
+    swap: '<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
+  };
+  const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+  const txt = sel => ((document.querySelector(sel) || {}).textContent || "").trim();
+  const row = (act, ic, label, val, danger) => `<button type="button" class="pr-row${danger ? " danger" : ""}" data-pr="${act}"><span class="pr-ic">${svg(I[ic])}</span><span class="pr-l">${label}</span>${val ? `<span class="pr-v">${val}</span>` : ""}<span class="pr-ch">›</span></button>`;
+  const draw = () => {
+    const name = txt("#vault-name") || T("Профиль", "Profile");
+    const live = (typeof entries !== "undefined" ? entries : []).filter(x => !x.deletedAt);
+    const cnt = t => live.filter(x => t(x.type)).length;
+    const pw = cnt(t => !["task", "page", "event"].includes(t)), tk = cnt(t => t === "task"), nt = cnt(t => t === "page");
+    const trash = (typeof entries !== "undefined" ? entries : []).filter(x => x.deletedAt).length;
+    const auto = txt("#b-autolock").replace(/^.*?через\s*/i, "").replace(/^⏱\s*/, "") || "—";
+    const sync = txt("#sync-ind") || "—";
+    const en = typeof lang !== "undefined" && lang === "en";
+    P.innerHTML = `<div class="pr-wrap">
+      <header class="pr-head"><span class="pr-ava">${esc((name[0] || "?").toUpperCase())}</span><h1>${esc(name)}</h1>
+        <p>${pw} ${T("в сейфе", "in vault")} · ${tk} ${T("задач", "tasks")} · ${nt} ${T("заметок", "notes")}</p>
+        <div class="pr-acts"><button type="button" class="pr-btn main" data-pr="lock">${svg(I.lock)}${T("Заблокировать", "Lock")}</button><button type="button" class="pr-btn" data-pr="switch">${svg(I.swap)}${T("Сменить", "Switch")}</button></div></header>
+      <h2>${T("Безопасность", "Security")}</h2><div class="pr-grp">
+        ${row("autolock", "timer", T("Автоблокировка", "Auto-lock"), esc(auto))}
+        ${row("audit", "shield", T("Аудит паролей", "Password audit"))}
+        ${row("gen", "key", T("Генератор паролей", "Password generator"))}</div>
+      <h2>${T("Данные", "Data")}</h2><div class="pr-grp">
+        ${row("sync", "sync", T("Синхронизация", "Sync"), esc(sync.replace(/^Синхронизировано\s*·\s*/, "").replace(/^Synced\s*·\s*/, "")))}
+        ${row("settings", "gear", T("Настройки и копии", "Settings & backups"))}
+        ${row("trash", "trash", T("Корзина", "Trash"), trash ? String(trash) : "")}</div>
+      <h2>${T("Ещё", "More")}</h2><div class="pr-grp">
+        ${row("find", "search", T("Поиск по всему", "Search everything"))}
+        ${row("lang", "globe", T("Язык", "Language"), en ? "English" : "Русский")}
+        ${row("guide", "book", T("Инструкция", "Guide"))}</div>
+    </div>`;
+  };
+  const close = () => { vv.classList.remove("prof-open"); mark(); };
+  P.addEventListener("click", e => {
+    const r = e.target.closest("[data-pr]"); if (!r) return;
+    try { navigator.vibrate && navigator.vibrate(6); } catch {}
+    const go = sel => { const el = document.querySelector(sel); if (el) el.click(); };
+    switch (r.dataset.pr) {
+      case "lock": close(); go("#b-logout"); break;
+      case "switch": close(); go("#b-switch"); break;
+      case "autolock": go("#b-autolock"); setTimeout(draw, 30); break;
+      case "sync": go("#sync-ind"); setTimeout(draw, 600); break;
+      case "lang": go(".side-foot [data-lang-toggle]"); setTimeout(draw, 60); break;
+      case "audit": close(); go("#b-audit"); break;
+      case "gen": close(); go("#b-generator"); break;
+      case "settings": close(); go("#b-settings"); break;
+      case "guide": close(); go("aside.side [data-guide]"); break;
+      case "find": close(); if (typeof qaOpen === "function") qaOpen(); break;
+      case "trash": close(); go('#nav [data-filter="trash"]'); break;
+    }
+  });
   const mark = () => {
-    const open = vv.classList.contains("nav-open");
+    const open = vv.classList.contains("prof-open");
     b.classList.toggle("on", open);
     bar.querySelectorAll('.app-tab:not([data-tab="me"])').forEach(x => x.classList.toggle("dim", open));
   };
   bar.addEventListener("click", e => {
-    if (!e.target.closest('[data-tab="me"]')) return;
+    if (!e.target.closest('[data-tab="me"]')) { if (vv.classList.contains("prof-open")) close(); return; }
     e.stopImmediatePropagation(); e.preventDefault();
     try { navigator.vibrate && navigator.vibrate(6); } catch {}
-    vv.classList.remove("show-detail"); vv.classList.toggle("nav-open"); mark();
+    if (vv.classList.contains("prof-open")) { close(); return; }
+    vv.classList.remove("show-detail", "nav-open"); draw(); P.scrollTop = 0; vv.classList.add("prof-open"); mark();
   }, true);
-  // пункт меню выбран — меню закрывается само, подсветка возвращается к разделу
-  vv.querySelector("aside.side")?.addEventListener("click", e => { if (e.target.closest(".nav-item, [data-view], a[href]")) setTimeout(() => { vv.classList.remove("nav-open"); mark(); }, 0); });
+  // «Назад» (свайп / кнопка Android) сначала закрывает профиль
+  const back0 = window.appBackStep;
+  if (back0) window.appBackStep = () => { if (vv.classList.contains("prof-open")) { close(); return true; } return back0(); };
   new MutationObserver(mark).observe(vv, { attributes: true, attributeFilter: ["class"] });
-  vv.classList.remove("nav-open"); mark(); // после входа меню всегда закрыто
+  vv.classList.remove("nav-open", "prof-open"); mark(); // после входа профиль закрыт
 })();
 
 /* v232 · iPhone: свайп от левого края вправо — «Назад» (закрыть окно / запись / меню / вернуться в прошлый раздел) */
@@ -417,4 +484,12 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
   };
   add(); new MutationObserver(add).observe(document.getElementById("note-editor") || document.body, { childList: true, subtree: true });
   document.addEventListener("click", e => { const bar = document.querySelector("#note-editor .note-bar.more-on"); if (bar && !e.target.closest(".nb-more")) setTimeout(() => bar.classList.remove("more-on"), 0); });
+})();
+
+/* v236 · Телефон: затемнение под шторкой карточки — нажатие мимо закрывает её (как у событий календаря) */
+(() => {
+  if (!document.documentElement.classList.contains("is-app")) return;
+  const vv = document.getElementById("v-vault"); if (!vv || vv.querySelector(".sheet-bd")) return;
+  const bd = document.createElement("div"); bd.className = "sheet-bd"; vv.appendChild(bd);
+  bd.addEventListener("click", () => { if (typeof window.appBackStep === "function") window.appBackStep(); else vv.classList.remove("show-detail"); });
 })();

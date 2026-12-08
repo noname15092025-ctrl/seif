@@ -232,7 +232,7 @@ function taskSubsBadge(x) {
 function taskSubsHtml(x) {
   if (!taskSubsOpen.has(x.id)) return "";
   const s = x.subs || [];
-  return `<div class="task-subs" data-id="${esc(x.id)}">${s.map((i, n) => `<div class="task-sub${i.done ? " done" : ""}"><button type="button" class="task-check sm" data-sub-toggle="${n}">${i.done ? "✓" : ""}</button><span>${esc(i.t)}</span><button type="button" class="ib task-del" data-sub-del="${n}" aria-label="×">✕</button></div>`).join("")}
+  return `<div class="task-subs" data-id="${esc(x.id)}">${s.map((i, n) => `<div class="task-sub${i.done ? " done" : ""}"><button type="button" class="task-check sm" data-sub-toggle="${n}">${i.done ? "✓" : ""}</button><span class="sub-open" data-sub-open="${n}">${esc(i.t)}</span><button type="button" class="ib task-del" data-sub-del="${n}" aria-label="×">✕</button></div>`).join("")}
     <input class="field task-sub-new" data-sub-add maxlength="200" placeholder="${T("Новая подзадача… (Enter)", "New subtask… (Enter)")}"></div>`;
 }
 /* ---------- задачи из заметок ---------- */
@@ -254,6 +254,7 @@ $("list").addEventListener("click", async e => {
     const st = e.target.closest("[data-sub-toggle]"), sd = e.target.closest("[data-sub-del]");
     if (st) { const i = x.subs[+st.dataset.subToggle]; i.done = !i.done; x.updated = Date.now(); if (x.subs.length && x.subs.every(s => s.done) && !x.done) toast(T("Все подзадачи готовы — можно закрыть задачу", "All subtasks done — you can close the task")); await persist(); renderTasks(); }
     if (sd) { x.subs.splice(+sd.dataset.subDel, 1); x.updated = Date.now(); await persist(); renderTasks(); }
+    const so = e.target.closest("[data-sub-open]"); if (so) subSheet(x, +so.dataset.subOpen);
     return;
   }
   const nt = e.target.closest("[data-ntask]");
@@ -387,3 +388,23 @@ document.addEventListener("keydown", e => {
   b.onclick = () => qaOpen("+");
   s.after(b);
 })();
+
+/* ---------- карточка подзадачи ---------- */
+function subSheet(x, n) {
+  const i = x.subs[n]; if (!i) return;
+  const bd = document.createElement("div"); bd.className = "sub-bd";
+  const sh = document.createElement("div"); sh.className = "sub-sheet";
+  sh.innerHTML = `<div class="sub-par">${esc(x.title || "")}</div><textarea class="field sub-txt" maxlength="2000"></textarea>
+    <div class="sub-acts"><button type="button" class="btn" data-a="done">${i.done ? T("Вернуть", "Undo") : T("Готово", "Done")}</button><button type="button" class="btn danger" data-a="del">${T("Удалить", "Delete")}</button><button type="button" class="btn primary" data-a="save">${T("Сохранить", "Save")}</button></div>`;
+  sh.querySelector("textarea").value = i.t;
+  document.body.append(bd, sh);
+  const close = () => { bd.remove(); sh.remove(); };
+  bd.onclick = close;
+  sh.onclick = async e => {
+    const a = e.target.closest("[data-a]"); if (!a) return;
+    if (a.dataset.a === "save") { const v = sh.querySelector("textarea").value.trim(); if (v) i.t = v; }
+    if (a.dataset.a === "done") i.done = !i.done;
+    if (a.dataset.a === "del") x.subs.splice(n, 1);
+    x.updated = Date.now(); close(); await persist(); renderTasks();
+  };
+}
