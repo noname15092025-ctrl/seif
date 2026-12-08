@@ -884,15 +884,15 @@ html.is-ios:root body #v-vault.ws-cal .ios-art::after{left:auto;right:-80px;top:
 html.is-ios:root body #v-vault.ws-notes .ios-art::after{left:-60px;top:calc(env(safe-area-inset-top,0px) - 90px)}
 
 /* ===== v211 · iPhone: тип записи выпадающим списком ===== */
-html.is-ios:root body #form-card #type-tabs.ios-dd{position:relative;display:block!important;min-height:44px;margin-bottom:14px;overflow:visible!important}
-html.is-ios:root body #form-card #type-tabs.ios-dd:not(.open) .tab:not(.active){display:none!important}
-html.is-ios:root body #form-card #type-tabs.ios-dd .tab.active{display:inline-flex!important;align-items:center;gap:10px;height:40px;padding:0 16px!important;border-radius:999px!important;background:rgba(255,255,255,.08)!important;color:#F2F3F5!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important}
-html.is-ios:root body #form-card #type-tabs.ios-dd:not(.open) .tab.active::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.7}
-html.is-ios:root body #form-card #type-tabs.ios-dd.open{z-index:30}
-html.is-ios:root body #form-card #type-tabs.ios-dd.open::before{content:"";position:absolute;left:-6px;top:-6px;width:220px;height:calc(11 * 42px + 12px);border-radius:20px;background:rgba(20,22,26,.96);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 20px 50px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);z-index:-1}
-html.is-ios:root body #form-card #type-tabs.ios-dd.open{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;height:44px}
-html.is-ios:root body #form-card #type-tabs.ios-dd.open .tab{display:flex!important;width:208px;height:40px;flex:none;padding:0 14px!important;border-radius:12px!important;background:none!important;box-shadow:none!important;color:#B8BEC6!important;justify-content:flex-start;position:relative;z-index:1}
-html.is-ios:root body #form-card #type-tabs.ios-dd.open .tab.active{background:rgba(255,255,255,.1)!important;color:#F2F3F5!important}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd{position:relative;display:block!important;min-height:44px;margin-bottom:14px;overflow:visible!important}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd:not(.open) .tab:not(.active){display:none!important}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd .tab.active{display:inline-flex!important;align-items:center;gap:10px;height:40px;padding:0 16px!important;border-radius:999px!important;background:rgba(255,255,255,.08)!important;color:#F2F3F5!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)!important}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd:not(.open) .tab.active::after{content:"";width:7px;height:7px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-2px) rotate(45deg);opacity:.7}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open{z-index:30}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open::before{content:"";position:absolute;left:-6px;top:-6px;width:220px;height:calc(11 * 42px + 12px);border-radius:20px;background:rgba(20,22,26,.96);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 20px 50px rgba(0,0,0,.7);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);z-index:-1}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open{display:flex!important;flex-direction:column;align-items:flex-start;gap:2px;height:44px}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open .tab{display:flex!important;width:208px;height:40px;flex:none;padding:0 14px!important;border-radius:12px!important;background:none!important;box-shadow:none!important;color:#B8BEC6!important;justify-content:flex-start;position:relative;z-index:1}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open .tab.active{background:rgba(255,255,255,.1)!important;color:#F2F3F5!important}
 
 /* ===== v211 · iPhone: рисунки фона вкладок из макета ===== */
 html.is-ios:root body #v-vault .vbg > *:not(.ios-art){display:none!important}
@@ -942,16 +942,48 @@ html.is-ios .ia-sheets .s1{left:10%;top:6%;width:52%;height:60%;animation:iaDrif
 html.is-ios .ia-sheets .s2{left:42%;top:22%;width:50%;height:58%;animation:iaDrift2 18s ease-in-out infinite}
 html.is-ios .ia-sheets .sheet i{display:block;height:3px;border-radius:2px;background:rgba(255,255,255,.12);margin:0 18px 10px}
 html.is-ios .ia-sheets i.w50{width:50%}html.is-ios .ia-sheets i.w70{width:70%}html.is-ios .ia-sheets i.w40{width:40%}html.is-ios .ia-sheets i.w80{width:80%}
-html.is-ios:root body #form-card #type-tabs.ios-dd.open{flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-start!important;overflow:visible!important}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open{flex-direction:column!important;flex-wrap:nowrap!important;align-items:flex-start!important;overflow:visible!important}
 /* iPhone: окно записи плотное — сквозь стекло не просвечивают белые кнопки страницы */
 html.is-ios:root body #detail > #form-card:not(.hidden){background:rgba(10,11,13,.97)!important}
 html.is-ios:root body #v-vault #detail:has(> #form-card:not(.hidden)){background:#0A0B0D!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
-html.is-ios:root body #form-card #type-tabs.ios-dd.open .tab{border:0!important;width:208px!important;min-width:0!important;height:40px!important;min-height:0!important;margin:0!important;font-weight:500;font-size:15px!important}
-html.is-ios:root body #form-card #type-tabs.ios-dd.open{gap:2px!important}
-html.is-ios:root body #form-card #type-tabs.ios-dd.open .tab-custom{order:99}
-html.is-ios:root body #form-card #type-tabs.ios-dd:not(.open) .tab.active{border:0!important}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open .tab{border:0!important;width:208px!important;min-width:0!important;height:40px!important;min-height:0!important;margin:0!important;font-weight:500;font-size:15px!important}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open{gap:2px!important}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open .tab-custom{order:99}
+html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd:not(.open) .tab.active{border:0!important}
 #sync-status.pre-line{white-space:pre-line}
 
 /* v221: полупрозрачная кнопка «+» в приложении (все вкладки) */
 html.is-app:root body .app #b-new-entry{ background:rgba(255,255,255,.16) !important; -webkit-backdrop-filter:blur(18px) saturate(140%); backdrop-filter:blur(18px) saturate(140%); border:1px solid rgba(255,255,255,.22) !important; box-shadow:0 10px 28px rgba(0,0,0,.45) !important; }
 html.is-app:root body .app #b-new-entry::before, html.is-app:root body .app #b-new-entry::after{ background:#fff !important; }
+
+/* ===== v222 · Android/телефон: правки по скриншотам ===== */
+/* Поиск: значок по центру поля (у обёртки есть нижний отступ поля, поэтому 50% уводило значок вниз) */
+html.is-app body .app-vsearch .app-vsearch-ic{ top:23px !important; }
+/* Календарь «День»: у выбранного сегодняшнего дня число было белым на белом */
+html:root body .app .aw-d.on.today b, html:root body .app .aw-d.on b{ color:#000 !important; }
+/* Календарь «Неделя»: день недели над числом, чтобы подписи не налезали друг на друга */
+html.is-app body .app .cg-n7 .cg-dh{ flex-direction:column !important; align-items:center !important; justify-content:center !important; gap:2px !important; padding:4px 0 !important; min-width:0 !important; overflow:hidden; }
+html.is-app body .app .cg-n7 .cg-dh .cg-wd{ font-size:10px !important; line-height:1.2 !important; margin:0 !important; text-transform:uppercase; }
+html.is-app body .app .cg-n7 .cg-dh .cg-dn{ width:28px !important; min-width:0 !important; height:28px !important; padding:0 !important; margin:0 !important; font-size:14px !important; justify-content:center !important; border-radius:50% !important; }
+html.is-app body .app .cg-n7 .cg-headrow{ height:auto !important; min-height:52px; }
+/* Задачи: «+» подзадачи — ровный круг перед датой, на одном месте в каждой строке */
+html.is-app body .app.ws-tasks #list .task-text{ flex:1 1 auto !important; min-width:0 !important; }
+html.is-app body .app.ws-tasks #list .task-subs-b{ flex:none !important; height:30px !important; min-width:30px !important; margin:0 2px 0 6px !important; padding:0 9px !important; display:inline-flex !important; align-items:center !important; justify-content:center !important; line-height:1 !important; font-size:13px !important; opacity:1 !important; position:static !important; transform:none !important; }
+html.is-app body .app.ws-tasks #list .task-subs-b.empty{ width:30px !important; padding:0 !important; font-size:17px !important; font-weight:400 !important; color:#B8BEC6 !important; }
+html.is-app body .app.ws-tasks #list .task-cal{ flex:none !important; margin-left:4px !important; position:static !important; }
+/* Сейф: фильтры помещаются в ширину экрана без прокрутки */
+html.is-app body .app .g2-hero .g2-pills{ overflow:visible !important; flex-wrap:nowrap !important; gap:6px !important; margin:0 !important; padding:0 !important; }
+html.is-app body .app .g2-hero .g2-pills .g2-pill{ flex:1 1 auto !important; min-width:0 !important; justify-content:center !important; padding:0 8px !important; font-size:12.5px !important; white-space:nowrap !important; }
+html.is-app body .app .g2-hero .g2-pills .g2-pill i{ margin-left:1px; }
+html.is-app body .app .cg-n7 .cg-dh.today .cg-wd{ background:none !important; color:#F2F3F5 !important; padding:0 !important; box-shadow:none !important; }
+html.is-app body .app.ws-tasks #list .task-text{ -webkit-hyphens:manual !important; hyphens:manual !important; }
+html.is-app body .app.ws-tasks #list .task-row{ gap:6px !important; }
+html.is-app body .app.ws-tasks #list .task-text{ word-break:normal !important; overflow-wrap:break-word !important; }
+html.is-app body .app.ws-tasks #list .task-subs-b{ height:28px !important; min-width:28px !important; margin:0 !important; padding:0 8px !important; }
+html.is-app body .app.ws-tasks #list .task-subs-b.empty{ width:28px !important; padding:0 !important; }
+html.is-app body .app.ws-tasks #list .task-cal{ margin-left:0 !important; }
+html.is-app body .app.ws-tasks #list .task-cal, html.is-app body .app.ws-tasks #list .task-cal *{ font-size:13px !important; }
+html.is-app body .app.ws-tasks #list .task-cal{ padding:0 !important; height:28px !important; min-width:0 !important; }
+html.is-app body .app.ws-tasks #list .task-due{ height:28px !important; padding:0 10px !important; display:inline-flex !important; align-items:center !important; white-space:nowrap !important; }
+html.is-app body .app.ws-tasks #list .task-del{ width:22px !important; min-width:22px !important; padding:0 !important; }
+@media (max-width:380px){ html.is-app body .app.ws-tasks #list .task-text{ font-size:15px !important; } html.is-app body .app.ws-tasks #list .task-row{ gap:4px !important; padding:0 6px !important; } html.is-app body .app.ws-tasks #list .task-due{ padding:0 8px !important; } }

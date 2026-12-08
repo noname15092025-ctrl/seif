@@ -325,13 +325,14 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
   set("#v-unlock #b-forgot", "По фразе", "By phrase"); set("#v-unlock [data-dl-start]", "По QR-коду", "By QR code"); set("#v-unlock #b-new2", "Новый профиль", "New profile");
 })();
 
-/* iPhone: тип записи — одна кнопка с выбранным типом, остальные в выпадающем списке */
+/* Телефон (iPhone и Android): тип записи — одна кнопка с выбранным типом, остальные в выпадающем списке */
 (() => {
-  if (!document.documentElement.classList.contains("is-ios")) return;
+  const H = document.documentElement, dd = () => H.classList.contains("is-ios") || H.classList.contains("is-app");
+  if (!dd()) return;
   const tt = document.getElementById("type-tabs"); if (!tt) return;
   tt.classList.add("ios-dd");
   tt.addEventListener("click", e => {
-    const b = e.target.closest(".tab"); if (!b) return;
+    const b = e.target.closest(".tab"); if (!b || !dd()) return;
     if (!tt.classList.contains("open")) { e.stopImmediatePropagation(); e.preventDefault(); tt.classList.add("open"); return; }
     setTimeout(() => tt.classList.remove("open"), 0); // выбор применяет обычный обработчик, затем список закрывается
   }, true);
