@@ -684,6 +684,7 @@ function qaParse(input, now) {
   if ((m = cut(/^\s*(заметка|заметку|note)[:\s]/i))) kind = "note";
   else if ((m = cut(/^\s*(задача|задачу|task|todo)[:\s]/i))) kind = "task";
   else if ((m = cut(/^\s*(событие|встреча|event)[:\s]/i))) kind = "event";
+  const kw = m ? m[1] : ""; // «встреча пт 15:00» — если кроме слова-признака названия нет, им и назовём
   if (kind !== "note") {
     if ((m = cut(/\s(напомнить|напоминание|remind(?:\s+me)?)\s+(?:за\s+|in\s+)?(\d+)?\s*(мин[а-яё]*|min[a-z]*|m|час[а-яё]*|ч|hours?|h|д(?:ень|ня|ней)|days?|d)(?:\s+до)?(?=\s)/i))) {
       const n = +(m[2] || 1), u = m[3].toLowerCase(); remind = /^(час|ч|h)/.test(u) ? n * 60 : /^(д|d)/.test(u) ? n * 1440 : n;
@@ -720,7 +721,8 @@ function qaParse(input, now) {
       const wd = QA_WD[m[1].toLowerCase()]; let add = (wd - d0.getDay() + 7) % 7; if (add === 0) add = 7; date = cAddDays(d0, add);
     }
   }
-  const title = s.replace(/\s+/g, " ").trim().replace(/^[,.:;\-–—]+|[,.:;\-–—]+$/g, "").trim();
+  let title = s.replace(/\s+/g, " ").trim().replace(/^[,.:;\-–—]+|[,.:;\-–—]+$/g, "").trim();
+  if (!title && kw && !/^(событие|event|задача|задачу|task|todo|заметка|заметку|note)$/i.test(kw)) title = kw[0].toUpperCase() + kw.slice(1).toLowerCase();
   if (!kind) kind = time || repeat !== "none" ? "event" : "task";
   if (kind === "event" && !date) { date = new Date(now); date.setHours(0, 0, 0, 0); if (time && (time[0] * 60 + time[1]) <= now.getHours() * 60 + now.getMinutes() && repeat === "none") date = cAddDays(date, 1); }
   return every > 1 ? { kind, title, date, time, dur, remind, repeat, every } : { kind, title, date, time, dur, remind, repeat };

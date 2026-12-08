@@ -1183,7 +1183,7 @@ html.is-app:root body .app #note-editor .note-bar.more-on [data-note-totask]{top
 html.is-app:root body .app #note-editor .note-bar.more-on .danger-text{top:236px;border-radius:0 0 16px 16px!important;color:#E08A80!important}
 html.is-app:root body .app #note-editor .note-bar.more-on::after{content:"";position:absolute;right:0;top:52px;width:200px;height:230px;border-radius:16px;box-shadow:0 20px 50px rgba(0,0,0,.7),inset 0 0 0 1px rgba(255,255,255,.1);pointer-events:none;z-index:51}
 html.is-app:root body .app #note-editor .note-title{font-size:26px!important;font-weight:600!important;letter-spacing:-.01em}
-html.is-app:root body .app #note-editor .note-folder{font-size:13px!important}
+html.is-app:root body .app #note-editor .note-folder{font-size:16px!important}
 html.is-app:root body .app #note-editor .note-view,html.is-app:root body .app #note-editor textarea{font-size:17px!important;line-height:1.5!important}
 html.is-app:root body .app #note-editor .note-bar > .back{order:0}
 html.is-app:root body .app #note-editor .note-modes{order:1}
@@ -1225,7 +1225,7 @@ html.is-app:root body .app #list .g2-home-top{margin-bottom:0!important;min-heig
 html.is-app:root body .app #list .g2-home-grid{margin-top:0!important}
 html.is-app:root body .app #list .home-qa{margin-bottom:0!important}
 html.is-app:root body .app.ws-vault .list-sub{display:flex!important;align-items:center!important;justify-content:space-between!important}
-html.is-app:root body .app .list-sub #sort{width:auto!important;min-width:0!important;flex:none!important;height:36px!important;border-radius:18px!important;padding:0 32px 0 14px!important;font-size:14px!important}
+html.is-app:root body .app .list-sub #sort{width:auto!important;min-width:0!important;flex:none!important;height:36px!important;border-radius:18px!important;padding:0 32px 0 14px!important;font-size:16px!important}
 html.is-app:root body .app .list-sub .muted{font-size:13px!important}
 html.is-app:root body #v-vault.app .list-sub select#sort.field.slim{width:auto!important;max-width:150px!important;min-width:0!important;flex:0 0 auto!important;margin-left:auto!important}
 /* голосовой ввод в «Добавить…» */
@@ -1237,3 +1237,23 @@ html.is-app:root body #v-vault.app .list-sub select#sort.field.slim{width:auto!i
 @keyframes qaMic{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}50%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
 html.is-app:root body .app #list .home-qa .qa-mic{top:6px;width:36px;height:36px}
 html:root body .app #list .g2-today .home-qa.in-card .qa-mic{top:3px;width:36px;height:36px}
+/* v235 · Телефон: экран не приближается и не «прыгает» как браузер.
+   iPhone приближает страницу при фокусе на поле с текстом меньше 16px — поэтому на сенсорных экранах все поля ≥16px. */
+@media (pointer:coarse){
+  html:root body input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),html:root body textarea,html:root body select,html:root body [contenteditable="true"]{font-size:16px!important}
+  html,body{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+}
+html.is-app,html.is-app body{overscroll-behavior:none}
+html:root body #v-vault #note-editor input.note-folder{font-size:16px!important}
+/* v235 · регистрация на телефоне: подсказки не обрезаются многоточием, полоса надёжности пароля пустая — тёмная */
+html.is-app:root body :is(#v-phrase,#v-setpw,#v-verify,#v-restore) .p-sub{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important;-webkit-line-clamp:unset!important;font-size:14px!important;line-height:1.45!important;max-width:none!important}
+html.is-app:root body .meter{background:rgba(255,255,255,.08)!important}
+/* карточка записи на телефоне: без рамки окна, заголовок в общей шкале */
+html.is-app:root body .app #detail:has(> #detail-view:not(.hidden)),html.is-app:root body .app #detail > #detail-view{border:0!important;border-radius:0!important;box-shadow:none!important;background:#0A0B0D!important}
+html.is-app:root body .app #detail-view{padding-top:calc(env(safe-area-inset-top,0px) + 6px)!important}
+html.is-app:root body .app #detail-view h1,html.is-app:root body .app #detail-view .d-title,html.is-app:root body .app #detail-view .dv-title{font-size:28px!important;font-weight:400!important;letter-spacing:-.01em!important}
+html.is-app:root body #v-unlock #profiles .who{color:#B8BEC6!important;font-size:14px!important}
+html.is-app:root body #v-unlock #profiles{display:flex!important;justify-content:center!important}
+html.is-app:root body #v-unlock #profiles > button{display:flex!important;flex-direction:column!important;align-items:center!important;gap:6px!important;text-align:center!important;background:none!important;border:0!important;box-shadow:none!important;margin:0 auto!important;width:auto!important}
+html.is-app:root body #v-unlock #profiles .who{display:flex!important;flex-direction:column!important;align-items:center!important;gap:2px}
+html.is-app:root body #v-unlock #profiles .who *{color:#7D848D!important;font-size:12px!important;font-weight:400!important}

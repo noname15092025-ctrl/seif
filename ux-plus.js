@@ -85,7 +85,8 @@ function undoShow(ids) {
     inp.onkeydown = async e => {
       if (e.key !== "Enter" || !inp.value.trim()) return;
       const p = parse(inp.value); const x = await qaCreate(p);
-      if (x) toast(qaDescribe(p).split(":")[0] + T(" — добавлено", " — added"));
+      if (!x) { toast(T("Добавьте название — например, «встреча с Олей пт 15:00»", "Add a title — e.g. “lunch with Ann fri 1pm”")); return; }
+      toast(qaDescribe(p).split(":")[0] + T(" — добавлено", " — added"));
       renderHome(); setTimeout(() => document.getElementById("home-qa")?.focus(), 30);
     };
     // голосовой ввод: распознавание речи браузера/телефона; если его нет — системная диктовка клавиатуры
@@ -106,8 +107,11 @@ function undoShow(ids) {
       mic.classList.add("on"); try { rec.start(); } catch { rec = null; mic.classList.remove("on"); }
     };
   };
-  renderHome = function () { orig.apply(this, arguments); ensureQa(); };
+  renderHome = function () { orig.apply(this, arguments); ensureQa(); fixPh(); };
   { const l = document.getElementById("list"); if (l) new MutationObserver(ensureQa).observe(l, { childList: true, subtree: true }); }
+  const fixPh = () => { const i = document.getElementById("home-qa"); if (i && document.documentElement.classList.contains("is-app")) i.placeholder = T("Добавить… «молоко завтра»", "Add… “milk tomorrow”"); };
+  addEventListener("DOMContentLoaded", fixPh); addEventListener("load", fixPh); setTimeout(fixPh, 0);
+  ensureQa(); // Главная могла нарисоваться ещё до загрузки этого файла (автовход после перезапуска)
 }
 document.getElementById("list").addEventListener("click", async e => {
   const row = e.target.closest("[data-home-task]"); if (!row) return;
