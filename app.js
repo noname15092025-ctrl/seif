@@ -1167,7 +1167,8 @@ $("list").onclick = async e => {
   if (view === "tasks") {
     const row = e.target.closest(".task-row"); if (!row) return;
     const x = tasksList().find(t => t.id === row.dataset.id); if (!x) return;
-    if (e.target.closest("[data-task-toggle]")) { x.done = !x.done; x.updated = Date.now(); await persist(); renderNav(); renderTasks(); }
+    if (e.target.closest("[data-task-toggle]")) { await taskToggle(x); }
+    else if (e.target.closest("[data-task-rep]")) { await taskCycleRepeat(x); }
     else if (e.target.closest("[data-task-del]")) { x.deletedAt = Date.now(); await persist(); renderNav(); renderTasks(); }
     else if (e.target.closest("[data-task-pri]")) { x.priority = ((x.priority || 0) + 1) % 4; x.updated = Date.now(); await persist(); renderTasks(); }
     else if (e.target.closest("[data-task-cal]")) { const di = row.querySelector(".task-date"); di.showPicker ? di.showPicker() : di.focus(); }
@@ -1597,22 +1598,18 @@ function renderTasks() {
   const todayISO = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   const shown = taskFilter === "done" ? list.filter(x => x.done)
     : taskFilter === "today" ? list.filter(x => !x.done && x.due === todayISO) : list;
-  // На телефоне (как в макете): сначала «Сегодня» (срок сегодня или просрочено), потом «Позже», потом выполненные
-  const grp = document.documentElement.classList.contains("is-app") && taskFilter === "all";
-  const isToday = x => !x.done && x.due && x.due <= todayISO;
-  const shownG = grp ? [...shown.filter(isToday), ...shown.filter(x => !x.done && !isToday(x)), ...shown.filter(x => x.done)] : shown;
-  const hasToday = grp && shownG.some(isToday);
-  $("list").innerHTML = `<div class="task-add"><input id="task-new" class="field" maxlength="200" placeholder="${T("Новая задача…", "New task…")}"></div>` +
+  // Группы по сроку: Просрочено, Сегодня, Завтра, На неделе, Позже, Без срока, Выполнено
+  const grp = taskFilter === "all";
+  const shownG = grp ? shown.slice().sort((a, b) => taskGroup(a, todayISO) - taskGroup(b, todayISO)) : shown;
+  $("list").innerHTML = `<div class="task-add"><input id="task-new" class="field" maxlength="200" placeholder="${T("Новая задача… «молоко завтра»", "New task… “milk tomorrow”")}"><div class="task-hint" id="task-hint"></div></div>` +
     (shownG.length ? shownG.map((x, i, shown) => {
-      const divider = x.done && (i === 0 || !shown[i - 1].done) ? `<div class="task-divider">${T("Выполнено", "Done")}</div>`
-        : hasToday && i === 0 && isToday(x) ? `<div class="task-divider">${T("Сегодня", "Today")}</div>`
-        : hasToday && !x.done && !isToday(x) && (i === 0 || isToday(shown[i - 1])) ? `<div class="task-divider">${T("Позже", "Later")}</div>` : "";
+      const g = taskGroup(x, todayISO), divider = grp && (i === 0 || taskGroup(shown[i - 1], todayISO) !== g) ? `<div class="task-divider${g === 0 ? " overdue" : ""}">${TASK_GROUPS()[g]}</div>` : "";
       return divider + (() => {
       const p = pr[x.priority || 0], overdue = !x.done && x.due && new Date(x.due + "T23:59") < Date.now();
       return `<div class="task-row${x.done ? " done" : ""}" data-id="${esc(x.id)}">
         <button class="task-check" data-task-toggle aria-label="${T("Готово", "Done")}">${x.done ? "✓" : ""}</button>
         <button class="task-pri ${p.c}" data-task-pri title="${T("Приоритет", "Priority")}: ${p.l || T("нет", "none")}">${ci("flag")}</button>
-        <span class="task-text">${esc(x.title)}</span>${taskSubsBadge(x)}
+        <span class="task-text">${esc(x.title)}</span>${taskSubsBadge(x)}${x.repeat && x.repeat !== "none" ? `<button class="task-rep" data-task-rep title="${T("Повтор: ", "Repeat: ")}${esc(taskRepLabel(x))}" aria-label="${T("Повтор: ", "Repeat: ")}${esc(taskRepLabel(x))}">↻</button>` : ""}
         <button class="task-cal" data-task-cal title="${T("Срок", "Due date")}">${x.due ? `<span class="task-due${overdue ? " overdue" : ""}">${new Date(x.due + "T12:00").toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "short" })}</span>` : `<svg class="ic"><use href="#i-cal"/></svg>`}</button>
         <input type="date" class="task-date" value="${esc(x.due || "")}">
         <button class="ib task-del" data-task-del aria-label="×">✕</button>
@@ -1622,11 +1619,15 @@ function renderTasks() {
   const inp = $("task-new");
   inp.onkeydown = async e => {
     if (e.key === "Enter" && inp.value.trim()) {
-      const now = Date.now();
-      entries.push({ type: "task", id: b64(rand(9)), title: inp.value.trim(), done: false, priority: 0, due: "", created: now, updated: now });
-      await persist(); renderNav(); renderTasks(); setTimeout(() => $("task-new") && $("task-new").focus(), 30);
+      // Быстрый ввод: «Купить молоко пт», «Отчёт каждый понедельник», «Созвон завтра в 15:00» (со временем — событие в календаре)
+      const p = taskQuickParse(inp.value);
+      const x = await qaCreate(p);
+      if (x && x.type === "event") toast(T("Добавлено в календарь: ", "Added to calendar: ") + qaDescribe(p).replace(/^[^:]*:\s*/, ""));
+      renderTasks(); setTimeout(() => $("task-new") && $("task-new").focus(), 30);
     }
   };
+  inp.oninput = () => { const h = $("task-hint"); if (!h) return; const v = inp.value.trim(); const p = v ? taskQuickParse(v) : null;
+    h.textContent = p && (p.date || p.time || (p.repeat && p.repeat !== "none")) ? "→ " + qaDescribe(p) + (p.kind === "task" && p.repeat && p.repeat !== "none" ? " · ↻ " + taskRepLabel(p) : "") : ""; };
   $("list").querySelectorAll(".task-date").forEach(di => di.onchange = async () => {
     const x = tasksList().find(t => t.id === di.closest(".task-row").dataset.id); if (!x) return;
     x.due = di.value; x.updated = Date.now(); await persist(); renderTasks();

@@ -50,7 +50,8 @@ function noteBarExtra(x) {
   const h = (x.hist || []).length;
   return `<span class="nb-break"></span><button class="ib nb-btn${x.pinned ? " on" : ""}" data-note-pin title="${x.pinned ? T("Открепить", "Unpin") : T("Закрепить сверху", "Pin to top")}">${ci("pinmark")}</button>` +
     `<button class="ib nb-btn" data-note-hist title="${T("История версий", "Version history")}">${T("История", "History")}${h ? ` <span>${h}</span>` : ""}</button>` +
-    `<button class="ib nb-btn" data-note-export title="${T("Экспорт", "Export")}">${T("Экспорт", "Export")}</button>`;
+    `<button class="ib nb-btn" data-note-export title="${T("Экспорт", "Export")}">${T("Экспорт", "Export")}</button>` +
+    `<button class="ib nb-btn" data-note-totask title="${T("Создать задачу из заметки", "Create a task from this note")}">${T("В задачу", "To task")}</button>`;
 }
 function noteMetaRow(x) {
   return `<div class="note-meta"><span class="note-meta-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></span><input id="note-folder" class="note-folder" list="note-folders" maxlength="80" placeholder="${T("Без папки — введите название, например «Работа/Проекты»", "No folder — type a name, e.g. “Work/Projects”")}" value="${esc(x.folder || "")}">
@@ -217,6 +218,7 @@ async function noteEditorClick(e) {
   const x = curNote(); if (!x) return false;
   if (e.target.closest("[data-note-pin]")) { x.pinned = !x.pinned; x.updated = Date.now(); await persist(); renderNotes(); return true; }
   if (e.target.closest("[data-note-hist]")) { await saveNoteCore(); noteHistoryOpen(x); return true; }
+  if (e.target.closest("[data-note-totask]")) { await saveNoteCore(); await noteToTask(x); return true; }
   if (e.target.closest("[data-note-export]")) { await saveNoteCore(); noteExport(x); return true; }
   return false;
 }
@@ -287,7 +289,7 @@ async function qaCreate(p) {
   if (!p.title) return null;
   const now = Date.now();
   if (p.kind === "note") { const n = { type: "page", id: b64(rand(9)), title: p.title, body: "", created: now, updated: now }; entries.push(n); await persist(); renderNav(); return n; }
-  if (p.kind === "task") { const t = { type: "task", id: b64(rand(9)), title: p.title, done: false, priority: 0, due: p.date ? cYmd(p.date) : "", created: now, updated: now }; entries.push(t); await persist(); renderNav(); return t; }
+  if (p.kind === "task") { const t = { type: "task", id: b64(rand(9)), title: p.title, done: false, priority: 0, due: p.date ? cYmd(p.date) : (p.repeat && p.repeat !== "none" ? cYmd(new Date()) : ""), created: now, updated: now }; if (p.repeat && p.repeat !== "none") { t.repeat = p.repeat; if ((p.every || 1) > 1) t.every = p.every; } entries.push(t); await persist(); renderNav(); return t; }
   const allDay = !p.time, s = new Date(p.date); if (p.time) s.setHours(p.time[0], p.time[1], 0, 0);
   const e = new Date(s.getTime() + (p.dur || 60) * 6e4);
   const ev = calMakeEvent({ title: p.title, allDay, start: cFmt(s, allDay), end: allDay ? cYmd(s) : cFmt(e, false), repeat: p.repeat, every: p.every || 1, until: "", meet: "", location: "", guests: "", note: "", remind: p.remind != null ? p.remind : allDay ? -1 : 10, color: 0 });

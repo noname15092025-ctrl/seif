@@ -1007,3 +1007,35 @@ html.is-app:root body #v-start .st-feats span{display:block;font-size:13px;color
 html.is-app:root body #v-start .st-feats i{width:40px!important;height:40px!important;border-radius:13px!important;display:flex;align-items:center;justify-content:center;color:#C9CDD3;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 6px 16px rgba(0,0,0,.5)!important}
 html.is-app:root body #v-start .st-feats b{font-weight:500!important;letter-spacing:.01em}
 html.is-app:root body #v-start .st-feats{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015))!important}
+
+/* ===== v228 · Задачи: подсказка быстрого ввода, повтор, свайпы, группы ===== */
+.task-add{position:relative}
+.task-hint{min-height:0;font-size:12px;color:#8A9099;padding:6px 4px 0}
+.task-hint:empty{display:none}
+.task-rep{flex:none;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border:0;background:rgba(255,255,255,.07);color:#D6D9DE;font:inherit;font-size:14px;padding:0;border-radius:50%;cursor:pointer}
+html:root body .app #list .task-divider.overdue{color:#E08A80!important}
+.task-row{transition:transform .18s ease,background .18s ease}
+.task-row.sw-done{background:rgba(255,255,255,.10)!important}
+.task-row.sw-later{background:rgba(224,184,128,.10)!important}
+/* ===== v228 · Календарь: вид «Список» ===== */
+.ag{display:flex;flex-direction:column;gap:14px;padding:4px 2px 120px}
+.ag-day{display:flex;gap:14px;padding:14px 16px;border-radius:20px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07)}
+.ag-day.today{box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.ag-h{flex:none;width:54px;display:flex;flex-direction:column;align-items:flex-start}
+.ag-h b{font-size:26px;font-weight:300;line-height:1;color:#F2F3F5}
+.ag-h span{font-size:12px;color:#B9BEC6;margin-top:6px;text-transform:capitalize}
+.ag-h small{display:block;color:#6F757E;font-size:11px;text-transform:none}
+.ag-list{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+.ag-ev,.ag-task{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:rgba(255,255,255,.04);color:#E6E8EB;font:inherit;font-size:14px;padding:10px 12px;border-radius:12px;cursor:pointer}
+.ag-t{flex:none;min-width:62px;font-size:12.5px;color:#8A9099}
+.ag-n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ag-task .ic{width:16px;height:16px;flex:none;color:#8A9099}
+.ag-task.done span{text-decoration:line-through;color:#6F757E}
+.ag-empty{color:#8A9099;text-align:center;padding:40px 10px}
+html:not(.is-glass) .ag-day{background:var(--card,#fff)}
+html:root body .app .cal-segs{flex-wrap:nowrap!important}
+html.is-app:root body .app .cal-segs{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;flex:1 1 auto;min-width:0}
+html.is-app:root body .app .cal-seg{min-width:0!important;padding-left:4px!important;padding-right:4px!important;white-space:nowrap}
+html:root body .app #list .ag-ev,html:root body .app #list .ag-task{justify-content:flex-start!important;text-align:left!important;border:0!important;background:rgba(255,255,255,.045)!important;margin:0!important;width:100%!important;max-width:none!important}
+html:root body .app #list .ag-task span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html:root body .app #list .ag-n{text-align:left!important;flex:1 1 auto}

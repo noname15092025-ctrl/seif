@@ -99,7 +99,10 @@ function renderCalendar() {
   $("v-vault").classList.remove("show-detail");
   $("list-count").textContent = "";
   let range, title, grid;
-  if (calView === "month") {
+  if (calView === "agenda") {
+    const a = cDayStart(calDate); range = [a, cAddDays(a, 30)];
+    { const z = cAddDays(a, 29), f = { day: "numeric", month: "short" }; title = a.toLocaleDateString(cLoc(), f) + " – " + z.toLocaleDateString(cLoc(), f); } grid = calAgendaHtml(a);
+  } else if (calView === "month") {
     const first = new Date(calDate.getFullYear(), calDate.getMonth(), 1), gs = cWeekStart(first);
     range = [gs, cAddDays(gs, 42)]; title = cMonthName(calDate); grid = calMonthGrid(gs);
   } else {
@@ -119,12 +122,25 @@ function renderCalendar() {
       <button type="button" class="cal-nav" data-cal-step="-1" aria-label="${T("Назад", "Previous")}"><svg class="cal-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button type="button" class="cal-nav" data-cal-step="1" aria-label="${T("Вперёд", "Next")}"><svg class="cal-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <h1 class="cal-title">${esc(title)}</h1>
-      <div class="cal-segs">${seg("day", "День", "Day")}${seg("week", "Неделя", "Week")}${seg("month", "Месяц", "Month")}</div>
+      <div class="cal-segs">${seg("day", "День", "Day")}${seg("week", "Неделя", "Week")}${seg("month", "Месяц", "Month")}${seg("agenda", "Список", "List")}</div>
     </div>
     <div class="cal-wrap"><aside class="cal-side">${calMiniHtml()}${calUpcomingHtml()}<div class="cal-io"><label class="cal-io-b">${ci("upload")}${T("Импорт .ics", "Import .ics")}<input type="file" accept=".ics,text/calendar" hidden data-cal-import></label><button type="button" class="cal-io-b" data-cal-export>${ci("download")}${T("Экспорт .ics", "Export .ics")}</button></div><p class="cal-io-hint">${T("Из Google Календаря: Настройки → Импорт и экспорт → Экспорт, распакуйте архив и выберите файл .ics.", "From Google Calendar: Settings → Import &amp; export → Export, unzip and pick the .ics file.")}</p></aside><div class="cal-main">${grid}</div></div>
   </div>`;
   calLayout();
   const nb = $("cg-body"); if (nb && keepScroll != null) nb.scrollTop = keepScroll; // перерисовка не сбрасывает прокрутку
+}
+
+// Вид «Список»: события и задачи со сроком на 30 дней вперёд, по дням
+function calAgendaHtml(a) {
+  const today = cDayStart(new Date()), out = [];
+  for (let i = 0; i < 30; i++) {
+    const d = cAddDays(a, i), ymd = cYmd(d), occ = occInRange(d, cAddDays(d, 1)), tasks = calTaskChips(ymd, "ag-task");
+    if (!occ.length && !tasks) continue;
+    const head = cSameDay(d, today) ? T("Сегодня", "Today") : cSameDay(d, cAddDays(today, 1)) ? T("Завтра", "Tomorrow") : d.toLocaleDateString(cLoc(), { weekday: "long" });
+    out.push(`<section class="ag-day${cSameDay(d, today) ? " today" : ""}"><header class="ag-h"><b>${d.getDate()}</b><span>${esc(head)}<small>${esc(d.toLocaleDateString(cLoc(), { month: "long" }))}</small></span></header>
+      <div class="ag-list">${occ.map(o => `<button type="button" class="ag-ev" data-occ="${esc(occKey(o))}"><span class="cal-dot c-${o.e.color || 0}"></span><span class="ag-t">${o.e.allDay ? T("весь день", "all day") : esc(cTimeLabel(o.s))}</span><span class="ag-n">${esc(o.e.title || T("Без названия", "(No title)"))}</span></button>`).join("")}${tasks}</div></section>`);
+  }
+  return `<div class="ag">${out.length ? out.join("") : `<p class="ag-empty">${T("В ближайшие 30 дней ничего не запланировано", "Nothing planned for the next 30 days")}</p>`}</div>`;
 }
 
 function calTimeGrid(days) {
@@ -379,12 +395,13 @@ function calClick(ev) {
   const t = ev.target;
   const o = t.closest("[data-occ]"); if (o) { const f = calFindOcc(o.dataset.occ); if (f) calOpenPop(f.e, f); return true; }
   const v = t.closest("[data-cal-view]"); if (v) { calView = v.dataset.calView; try { localStorage.setItem("vault.calview", calView); } catch {} calMini = null; renderCalendar(); return true; }
-  const tk = t.closest("[data-cal-task]"); if (tk) { const x = entries.find(y => y.id === tk.dataset.calTask); if (x) { x.done = !x.done; x.updated = Date.now(); persist(); renderNav(); renderCalendar(); toast(x.done ? T("Задача выполнена", "Task done") : T("Задача снова активна", "Task reopened")); } return true; }
+  const tk = t.closest("[data-cal-task]"); if (tk) { const x = entries.find(y => y.id === tk.dataset.calTask); if (x && !x.done && x.repeat && x.repeat !== "none" && typeof taskNextDue === "function") { x.due = taskNextDue(x); x.updated = Date.now(); persist(); renderNav(); renderCalendar(); toast(T("Выполнено. Следующий раз: ", "Done. Next: ") + x.due); }
+    else if (x) { x.done = !x.done; x.updated = Date.now(); persist(); renderNav(); renderCalendar(); toast(x.done ? T("Задача выполнена", "Task done") : T("Задача снова активна", "Task reopened")); } return true; }
   if (t.closest("[data-cal-export]")) { calExportIcs(); return true; }
   if (t.closest("[data-cal-today]")) { calDate = cDayStart(new Date()); calMini = null; calScrolled = false; renderCalendar(); return true; }
   const st = t.closest("[data-cal-step]"); if (st) {
     const k = +st.dataset.calStep;
-    if (calView === "month") calDate = new Date(calDate.getFullYear(), calDate.getMonth() + k, 1); else calDate = cAddDays(calDate, k * (calView === "day" ? 1 : 7));
+    if (calView === "month") calDate = new Date(calDate.getFullYear(), calDate.getMonth() + k, 1); else calDate = cAddDays(calDate, k * (calView === "day" ? 1 : calView === "agenda" ? 30 : 7));
     calMini = null; renderCalendar(); return true;
   }
   const mm = t.closest("[data-mm-step]"); if (mm) { const m = calMini || new Date(calDate.getFullYear(), calDate.getMonth(), 1); calMini = new Date(m.getFullYear(), m.getMonth() + +mm.dataset.mmStep, 1); renderCalendar(); return true; }
@@ -641,6 +658,11 @@ function calScheduleNative() {
         const n = calNotifText(o, r);
         list.push({ id: Math.abs(h) % 2147483000 + 1, title: n.title, body: n.body, schedule: { at, allowWhileIdle: true } });
       }));
+      if (typeof taskRemindList === "function") taskRemindList(new Date(now + 5000), new Date(now + 14 * 864e5)).forEach(o => {
+        let h = 7; for (const ch of "t|" + o.t.id + "|" + o.t.due) h = (h * 31 + ch.charCodeAt(0)) | 0;
+        const n = taskNotifText(o.t);
+        list.push({ id: Math.abs(h) % 2147483000 + 1, title: n.title, body: n.body, schedule: { at: o.at, allowWhileIdle: true } });
+      });
       list.sort((a, b) => a.schedule.at - b.schedule.at);
       if (list.length) await LN.schedule({ notifications: list.slice(0, 60) }); // iOS хранит до 64 запланированных
     } catch {}

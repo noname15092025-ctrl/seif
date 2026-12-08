@@ -22,6 +22,7 @@ const INCLUDE = [
   "datepicker.js",
   "passkey.js",
   "notes-plus.js",
+  "tasks-plus.js",
   "devlink.js",
   "app-mode.js",
   "date-ico.svg",
