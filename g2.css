@@ -993,3 +993,17 @@ html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd{width:100%!impor
 html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd .tab.active{width:100%!important;justify-content:space-between;box-sizing:border-box;height:48px}
 html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open::before{left:-6px;right:-6px;width:auto}
 html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open .tab,html:is(.is-ios,.is-app):root body #form-card #type-tabs.ios-dd.open .tab.active{width:100%!important}
+
+/* v226: стартовый экран телефона — текст поднят наверх, без пустоты */
+html.is-app:root body #v-start .hero{justify-content:flex-start!important;padding-top:24px!important}
+html.is-app:root body #v-start .hero-left{margin-top:0!important;flex:1 1 auto!important;justify-content:flex-start!important}
+html.is-app:root body #v-start .hero-btns{margin-top:auto!important}
+html.is-app:root body #v-start .st-feats{list-style:none;margin:28px 0 0;padding:6px 18px;border-radius:22px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+html.is-app:root body #v-start .st-feats li{display:flex;align-items:center;gap:14px;padding:14px 0}
+html.is-app:root body #v-start .st-feats li + li{border-top:1px solid rgba(255,255,255,.07)}
+html.is-app:root body #v-start .st-feats i{flex:none;width:8px;height:8px;border-radius:50%;background:#E0B880;box-shadow:0 0 10px rgba(224,184,128,.6)}
+html.is-app:root body #v-start .st-feats b{display:block;font-size:15px;font-weight:600;color:#F2F3F5}
+html.is-app:root body #v-start .st-feats span{display:block;font-size:13px;color:#7D848D;margin-top:2px}
+html.is-app:root body #v-start .st-feats i{width:40px!important;height:40px!important;border-radius:13px!important;display:flex;align-items:center;justify-content:center;color:#C9CDD3;background:linear-gradient(160deg,rgba(255,255,255,.09),rgba(255,255,255,.02))!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 6px 16px rgba(0,0,0,.5)!important}
+html.is-app:root body #v-start .st-feats b{font-weight:500!important;letter-spacing:.01em}
+html.is-app:root body #v-start .st-feats{background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.015))!important}

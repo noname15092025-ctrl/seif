@@ -351,3 +351,18 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
     '<div class="ia-sheets"><div class="sheet s1"><i class="w50"></i><i></i><i></i><i class="w70"></i></div><div class="sheet s2"><i class="w40"></i><i></i><i class="w80"></i></div></div>';
   bg.prepend(a);
 })();
+
+/* Телефон: на стартовом экране под текстом — три коротких преимущества, чтобы не было пустоты */
+(() => {
+  if (!document.documentElement.classList.contains("is-app")) return;
+  const l = document.querySelector("#v-start .hero-left"), btns = l && l.querySelector(".hero-btns");
+  if (!btns || l.querySelector(".st-feats")) return;
+  const en = typeof lang !== "undefined" && lang === "en";
+  const items = en
+    ? [["Zero-knowledge", "We never see your data"], ["12-word key", "Only you can open the vault"], ["Works offline", "Syncs when you're back online"]]
+    : [["Нулевое знание", "Мы не видим ваши данные"], ["Ключ из 12 слов", "Открыть сейф можете только вы"], ["Работает офлайн", "Синхронизация при появлении сети"]];
+  const ul = document.createElement("ul"); ul.className = "st-feats";
+  const ic = ['<path d="M12 3l7 3v6c0 4.2-3 7.6-7 9-4-1.4-7-4.8-7-9V6z"/><path d="M9 12l2 2 4-4"/>', '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3M15 8l2 2"/>', '<path d="M3 13a9 9 0 0 1 18 0"/><path d="M7 13a5 5 0 0 1 10 0"/><circle cx="12" cy="17" r="1.6"/>'];
+  items.forEach(([b, s], k) => { const li = document.createElement("li"); const i = document.createElement("i"); i.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ic[k] + "</svg>"; const d = document.createElement("div"); const bb = document.createElement("b"); bb.textContent = b; const ss = document.createElement("span"); ss.textContent = s; d.append(bb, ss); li.append(i, d); ul.append(li); });
+  btns.before(ul);
+})();
