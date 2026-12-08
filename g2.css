@@ -1069,3 +1069,10 @@ html:root body .app #list .home-qa .field{width:100%;box-sizing:border-box;heigh
 .tour-dots i.on{background:#fff;width:18px;border-radius:3px}
 html:root body .app #list .g2-ag-task{display:flex!important;align-items:center!important;justify-content:flex-start!important;text-align:left!important}
 html:root body .app #list .g2-ag-task .g2-ag-t{flex:1 1 auto!important;min-width:0;align-items:flex-start!important;text-align:left!important}
+html:root body .app #list .g2-today .home-qa.in-card{margin:12px 0 10px}
+html:root body .app #list .home-qa.in-card .field{height:42px;border-radius:12px;font-size:13px}
+/* v230: раскрытие «Сейфа» прокручивается внутри меню — шапка, чипы и низ не прыгают */
+html:root body .app aside.side{display:flex;flex-direction:column;overflow:hidden}
+html:root body .app aside.side > *{flex:none}
+html:root body .app aside.side > .nav{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+html:root body .app aside.side > .nav::-webkit-scrollbar{display:none}

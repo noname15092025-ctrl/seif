@@ -76,7 +76,9 @@ function undoShow(ids) {
     const box = document.createElement("div"); box.className = "home-qa";
     box.innerHTML = `<input id="home-qa" class="field" maxlength="200" autocomplete="off" placeholder="${T("Добавить… «молоко завтра», «встреча пт 15:00», «заметка: идеи»", "Add… “milk tomorrow”, “meeting fri 3pm”, “note: ideas”")}"><div class="task-hint" id="home-qa-hint"></div>`;
     const anchor = list.querySelector(".g2-today") || list.firstElementChild;
-    if (anchor && anchor !== list.firstElementChild) anchor.parentNode.insertBefore(box, anchor); else list.prepend(box);
+    const isApp = document.documentElement.classList.contains("is-app"), today = list.querySelector(".g2-today");
+    if (!isApp && today && today.firstElementChild) { box.classList.add("in-card"); today.firstElementChild.after(box); }
+    else if (anchor && anchor !== list.firstElementChild) anchor.parentNode.insertBefore(box, anchor); else list.prepend(box);
     const inp = box.querySelector("input"), hint = box.querySelector(".task-hint");
     const parse = v => { const p = qaParse(v); if (p.kind === "event" && !p.time) p.kind = "task"; return p; };
     inp.oninput = () => { const v = inp.value.trim(); hint.textContent = v ? "→ " + qaDescribe(parse(v)) : ""; };
