@@ -170,7 +170,7 @@
       <div class="cp-top"><button type="button" class="ts-done${x.done ? " on" : ""}" data-ts-done>${x.done ? T("✓ Выполнена", "✓ Done") : T("Отметить выполненной", "Mark as done")}</button><button type="button" class="cp-x" data-ts-x aria-label="${T("Закрыть", "Close")}">✕</button></div>
       <textarea class="ts-title" rows="1" maxlength="200" placeholder="${T("Название задачи", "Task name")}">${esc(x.title || "")}</textarea>
       <label class="ts-l">${T("Срок", "Due date")}</label>
-      <div class="ts-row"><input type="date" class="field ts-due" value="${esc(x.due || "")}"><button type="button" class="ghost ts-clear" data-ts-nodue>${T("Без срока", "No date")}</button></div>
+      <div class="ts-row"><input type="date" class="field ts-due" value="${esc(x.due || "")}"><button type="button" class="ghost ts-clear${x.due ? "" : " on"}" data-ts-nodue>${T("Без срока", "No date")}</button></div>
       <label class="ts-l">${T("Приоритет", "Priority")}</label>
       <div class="ts-pri">${PR.map(([v, l]) => `<button type="button" class="ts-p p${v}${(x.priority || 0) === v ? " on" : ""}" data-ts-pri="${v}">${l}</button>`).join("")}</div>
       ${subs.length ? `<label class="ts-l">${T("Подзадачи", "Subtasks")} · ${subs.filter(s => s.done).length}/${subs.length}</label><div class="ts-subs">${subs.map((s, i) => `<button type="button" class="ts-sub${s.done ? " on" : ""}" data-ts-sub="${i}"><i>${s.done ? "✓" : ""}</i><span>${esc(s.t || "")}</span></button>`).join("")}</div>` : ""}
@@ -179,7 +179,7 @@
     document.body.appendChild(ov);
     let pri = x.priority || 0, done = !!x.done, due = x.due || "", changed = false;
     const title = ov.querySelector(".ts-title"), dueI = ov.querySelector(".ts-due");
-    dueI.onchange = () => { due = dueI.value; changed = true; };
+    dueI.onchange = () => { due = dueI.value; changed = true; ov.querySelector("[data-ts-nodue]").classList.toggle("on", !due); };
     const close = async del => {
       if (!document.body.contains(ov)) return;
       ov.remove();
@@ -202,7 +202,7 @@
       if (d) { tap(); done = !done; d.classList.toggle("on", done); d.textContent = done ? T("✓ Выполнена", "✓ Done") : T("Отметить выполненной", "Mark as done"); return; }
       const p = e.target.closest("[data-ts-pri]");
       if (p) { tap(); pri = +p.dataset.tsPri; ov.querySelectorAll("[data-ts-pri]").forEach(b => b.classList.toggle("on", b === p)); return; }
-      if (e.target.closest("[data-ts-nodue]")) { due = ""; dueI.value = ""; changed = true; return; }
+      if (e.target.closest("[data-ts-nodue]")) { due = ""; dueI.value = ""; e.target.closest("[data-ts-nodue]").classList.add("on"); changed = true; return; }
       const s = e.target.closest("[data-ts-sub]");
       if (s) { tap(); const it = subs[+s.dataset.tsSub]; it.done = !it.done; changed = true; s.classList.toggle("on", it.done); s.querySelector("i").textContent = it.done ? "✓" : ""; }
     };

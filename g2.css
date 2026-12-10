@@ -1481,3 +1481,25 @@ html.is-ios:root body .plan-new .pn-b{min-height:62px!important;padding:0 16px!i
 html.is-ios:root body .plan-new .pn-ic{width:36px!important;height:36px!important;border-radius:11px!important}
 html.is-ios:root body .plan-new .pn-ic svg{width:21px!important;height:21px!important}
 html.is-ios:root body .plan-new .pn-b b{font-size:18px!important}
+/* v245 веб/ПК: приветственная инструкция крупнее */
+@media (min-width:761px){
+  html:root body .tour-ov .cal-pop.tour{width:min(560px,calc(100vw - 48px))!important;max-width:none!important;padding:36px 40px 32px!important;border-radius:32px!important}
+  html:root body .tour-ov .tour .tour-n{font-size:14px!important;margin:0 0 12px!important}
+  html:root body .tour-ov .tour h3{font-size:30px!important;line-height:1.2!important;margin:0 0 14px!important;font-weight:500!important}
+  html:root body .tour-ov .tour > p:not(.tour-n){font-size:17px!important;line-height:1.55!important;margin:0 0 22px!important}
+  html:root body .tour-ov .tour .tour-dots{margin:0 0 24px!important}
+  html:root body .tour-ov .tour .cp-actions button{height:52px!important;padding:0 28px!important;font-size:16px!important}
+}
+/* v245: поля проверки фразы — нормального размера */
+html:root body #verify-fields{display:flex!important;flex-direction:column!important;gap:6px!important;text-align:left}
+html:root body #verify-fields label{display:block!important;font-size:13px!important;opacity:.7;margin:8px 4px 0!important}
+html:root body #verify-fields input{display:block!important;width:100%!important;height:50px!important;box-sizing:border-box!important;padding:0 18px!important;border-radius:16px!important;border:1px solid rgba(255,255,255,.12)!important;background:rgba(255,255,255,.05)!important;color:#F2F3F5!important;font-size:16px!important;outline:none}
+html:root body #verify-fields input:focus{border-color:rgba(255,255,255,.35)!important}
+html:root body #sync-ind.sync-ind{white-space:normal!important;overflow:hidden!important;text-overflow:clip!important;height:auto!important;min-height:44px;line-height:1.3!important;padding:10px 16px!important;text-align:center!important;word-break:normal;box-sizing:border-box;max-width:100%}
+html:root body .cal-pop-ov .cal-pop .ts-row button.ts-clear.on.on{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.55)!important;color:#fff!important}
+html:root body .cal-pop-ov .cal-pop.inv-pop{max-width:420px!important;padding:24px!important;height:fit-content!important}
+html:root body .inv-pop h3{margin:0 0 6px!important;font-size:20px!important;font-weight:600!important}
+html:root body .inv-pop .muted{margin:0 0 18px!important;word-break:break-all}
+html:root body .inv-pop .inv-b{display:flex;flex-direction:column;gap:8px}
+html:root body .inv-pop .inv-b button{height:48px!important;width:100%!important;border-radius:16px!important;font-size:15px!important}
+html:root body .cal-task .cal-tchk{display:inline-grid;place-items:center;cursor:pointer;border-radius:6px;padding:2px;margin:-2px 2px -2px -2px}html:root body .cal-task .cal-tchk:hover{background:rgba(255,255,255,.14)}html:root body .cal-task{cursor:pointer}

@@ -331,6 +331,7 @@ function calOpenPop(e, occ) {
       calApplyEdit(x, data, S, S0, scope);
     }
     await persist(); close(); renderNav(); render();
+    { const was = new Set(String(isNew ? "" : e.guests || "").toLowerCase().split(/[,;\s]+/)); const fresh = data.guests.split(/[,;\s]+/).filter(m => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m) && !was.has(m.toLowerCase())); if (fresh.length) setTimeout(() => calInvite(data, fresh), 250); }
     toast(isNew ? T("Событие создано", "Event created") : T("Событие сохранено", "Event saved"));
     if (rem >= 0 && "Notification" in window && Notification.permission === "default") { try { Notification.requestPermission(); } catch {} }
   };
@@ -634,7 +635,7 @@ document.addEventListener("change", e => { const f = e.target.closest && e.targe
 
 // Задачи со сроком — в календаре (в полосе «весь день» и в месяце)
 function calTasks() { const q = ($("search").value || "").trim().toLowerCase(); return tasksList().filter(t => t.due && (!q || (t.title || "").toLowerCase().includes(q))); }
-function calTaskChips(day, cls) { return calTasks().filter(t => t.due === day).map(t => `<button type="button" class="${cls} cal-task${t.done ? " done" : ""}" data-cal-task="${esc(t.id)}" title="${T("Отметить выполненной", "Mark done")}">${ci("task")}<span>${esc(t.title || T("Задача", "Task"))}</span></button>`).join(""); }
+function calTaskChips(day, cls) { return calTasks().filter(t => t.due === day).map(t => `<div role="button" tabindex="0" class="${cls} cal-task${t.done ? " done" : ""}" data-plan-task="${esc(t.id)}" title="${T("Открыть задачу", "Open task")}"><span class="cal-tchk" data-cal-task="${esc(t.id)}" title="${T("Отметить выполненной", "Mark done")}">${ci("task")}</span><span>${esc(t.title || T("Задача", "Task"))}</span></div>`).join(""); }
 
 // Главная: ближайшие события на 7 дней
 function homeUpcomingHtml() {
@@ -773,3 +774,45 @@ document.addEventListener("keydown", async e => {
   toast(qaDescribe(p).split(":")[0] + T(" — добавлено", " — added")); renderNav(); renderCalendar(); setTimeout(() => document.getElementById("plan-qa")?.focus(), 30);
 });
 document.addEventListener("input", e => { if (e.target.id !== "plan-qa") return; const v = e.target.value.trim(), h = e.target.parentNode.querySelector(".pl-hint"); if (!h) return; if (!v) { h.textContent = ""; return; } const p = qaParse(v); if (p.kind === "event" && !p.time) p.kind = "task"; h.textContent = "→ " + qaDescribe(p); });
+// Приглашение гостям: письмо из почты пользователя (mailto) + файл .ics через «Поделиться». Без своего сервера.
+function calInviteText(d) {
+  const S = cParse(d.start), E = cParse(d.end);
+  const fmt = x => x.toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", { weekday: "long", day: "numeric", month: "long" });
+  const when = d.allDay ? fmt(S) : fmt(S) + ", " + cHm(S) + (E ? "–" + cHm(E) : "");
+  return [T("Приглашаю на встречу", "You're invited") + ": " + d.title, "", "🗓 " + when,
+    d.location && "📍 " + d.location, d.meet && "🔗 " + T("Ссылка на встречу", "Meeting link") + ": " + d.meet, d.note && "\n" + d.note].filter(Boolean).join("\n");
+}
+function calInviteIcs(d) {
+  const S = cParse(d.start), E = cParse(d.end) || S, now = new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//SHUT//RU", "METHOD:REQUEST", "BEGIN:VEVENT", "UID:" + Date.now() + "@shut", "DTSTAMP:" + now];
+  if (d.allDay) L.push("DTSTART;VALUE=DATE:" + cYmd(S).replace(/-/g, ""), "DTEND;VALUE=DATE:" + cYmd(E).replace(/-/g, ""));
+  else L.push("DTSTART:" + icsDT(cFmt(S, false), false), "DTEND:" + icsDT(cFmt(E, false), false));
+  L.push("SUMMARY:" + icsEsc(d.title));
+  if (d.location) L.push("LOCATION:" + icsEsc(d.location));
+  if (d.meet) L.push("URL:" + d.meet);
+  L.push("DESCRIPTION:" + icsEsc(calInviteText(d)), "END:VEVENT", "END:VCALENDAR");
+  return L.map(icsFold).join("\r\n") + "\r\n";
+}
+function calInvite(d, mails) {
+  const ov = document.createElement("div"); ov.className = "cal-pop-ov";
+  const canShare = !!(navigator.canShare && window.File);
+  ov.innerHTML = `<div class="cal-pop inv-pop" role="dialog"><h3>${T("Отправить приглашение?", "Send an invite?")}</h3>
+    <p class="muted">${esc(mails.join(", "))}</p>
+    <div class="inv-b"><button type="button" class="cp-save" data-inv-mail>${T("Написать письмо", "Write email")}</button>
+    ${canShare ? `<button type="button" class="ghost" data-inv-share>${T("Поделиться приглашением (.ics)", "Share invite (.ics)")}</button>` : ""}
+    <button type="button" class="ghost" data-inv-no>${T("Не сейчас", "Not now")}</button></div></div>`;
+  document.body.appendChild(ov);
+  const close = () => ov.remove();
+  ov.addEventListener("click", async ev => {
+    if (ev.target === ov || ev.target.closest("[data-inv-no]")) return close();
+    if (ev.target.closest("[data-inv-mail]")) {
+      location.href = "mailto:" + mails.map(encodeURIComponent).join(",") + "?subject=" + encodeURIComponent(T("Приглашение: ", "Invitation: ") + d.title) + "&body=" + encodeURIComponent(calInviteText(d));
+      return close();
+    }
+    if (ev.target.closest("[data-inv-share]")) {
+      const f = new File([calInviteIcs(d)], "invite.ics", { type: "text/calendar" });
+      try { if (navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: d.title, text: calInviteText(d) }); else download(f, "invite.ics"); } catch {}
+      return close();
+    }
+  });
+}
