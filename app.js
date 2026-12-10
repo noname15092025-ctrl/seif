@@ -1082,6 +1082,7 @@ function render() {
   listEl.classList.toggle("tiles-mode", listMode === "tiles");
   if (!list.length && filter !== "t:loyalty") { listEl.innerHTML = empty; if ($("form-card").classList.contains("hidden")) renderDetail(); return; }
   if ((filter === "t:loyalty" || filter === "t:card") && document.documentElement.classList.contains("is-ios") && typeof iosWallet === "function") { iosWallet(list, listEl); return; }
+  if (document.documentElement.classList.contains("is-ios") && filter !== "trash" && typeof iosDeck === "function") { iosDeck(list, listEl, subline); return; }
   if (filter === "t:loyalty") { // «Кошелёк»: карты магазинов плитками в фирменных цветах
     listEl.classList.remove("tiles-mode");
     listEl.innerHTML = `<div class="lc-grid">${list.slice().sort((a, b) => (b.used || 0) - (a.used || 0) || a.title.localeCompare(b.title)).map(x => `<a class="lc-tile${x.id === selectedId ? " active" : ""}" data-id="${esc(x.id)}" data-brand="${esc(x.title)}"><span class="lc-name">${esc(x.title)}</span><span class="lc-num">${esc(((x.f || {}).num || "").slice(-4))}</span></a>`).join("")}<button class="lc-tile lc-new" data-act-new><span class="lc-plus">+</span>${T("Добавить карту", "Add card")}</button></div>`;

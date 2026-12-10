@@ -1522,3 +1522,110 @@ html:root body .task-row .task-pri.low{color:var(--pri1)!important;opacity:1}
 html:root body .task-row .task-pri.med{color:var(--pri2)!important;opacity:1}
 html:root body .task-row .task-pri.high{color:var(--pri3)!important;opacity:1}
 html:root body #list .task-row .task-pri.high.high{color:var(--pri3)!important;opacity:1!important}html:root body #list .task-row .task-pri.med.med{color:var(--pri2)!important;opacity:1!important}html:root body #list .task-row .task-pri.low.low{color:var(--pri1)!important;opacity:1!important}html:root body #list .task-row .task-pri svg{stroke:currentColor!important}
+/* v250: приоритет — 4 равные кнопки, точка не вылезает */
+html:root body .ts-pri{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:8px!important}
+html:root body .ts-pri .ts-p{display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;padding:0 6px!important;min-width:0!important;width:auto!important;white-space:nowrap!important;overflow:hidden}
+html:root body .ts-pri .ts-p::before{margin:0!important;flex:none;width:7px!important;height:7px!important}
+@media (max-width:430px){html:root body .ts-pri .ts-p{font-size:14px!important}}
+/* v250 iPhone: окно новой задачи/события — без пустой полосы сверху, крестик в углу */
+html.is-ios:root body .cal-pop-ov .cal-pop.cal-pop{padding-top:16px!important}
+html.is-ios:root body .cal-pop .cp-top{position:absolute!important;top:12px!important;right:12px!important;height:auto!important;margin:0!important;padding:0!important;z-index:2}
+html.is-ios:root body .cal-pop .cp-title{padding-right:44px!important;margin-top:0!important}
+/* v250 iPhone: колода записей Сейфа */
+html.is-ios:root body #v-vault #list .deck{display:flex;flex-direction:column;padding:4px 0 120px}
+html.is-ios:root body #v-vault #list .deck-card{position:sticky;top:calc(env(safe-area-inset-top,0px) + 8px);display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;height:168px;margin:0 0 -64px;padding:18px 20px;border-radius:24px;border:1px solid rgba(255,255,255,.12);background:linear-gradient(160deg,#2a2b31 0%,#17181c 100%);box-shadow:0 -10px 30px rgba(0,0,0,.55);color:#F2F3F5;transform-origin:50% 0;transition:transform .25s cubic-bezier(.2,.8,.2,1)}
+html.is-ios:root body #v-vault #list .deck-card:last-child{margin-bottom:0}
+html.is-ios:root body #v-vault #list .deck-card:active{transform:scale(.97)}
+html.is-ios:root body #v-vault #list .dk-top{display:flex;width:100%;align-items:center;justify-content:space-between}
+html.is-ios:root body #v-vault #list .dk-ic{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;font-weight:700;font-size:17px;background:rgba(255,255,255,.1);color:#fff}
+html.is-ios:root body #v-vault #list .dk-type{font-size:12px;padding:5px 11px;border-radius:99px;border:1px solid rgba(255,255,255,.14);opacity:.75}
+html.is-ios:root body #v-vault #list .dk-n{font-size:19px;font-weight:600;margin-top:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.is-ios:root body #v-vault #list .dk-u{font-size:13.5px;opacity:.55;margin-top:3px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* «перелистывание»: карточка, уходящая наверх, слегка уменьшается и темнеет */
+@supports (animation-timeline: view()){
+  html.is-ios:root body #v-vault #list .deck-card{animation:dkOut linear both;animation-timeline:view();animation-range:exit-crossing 0% exit-crossing 100%}
+  @keyframes dkOut{to{transform:scale(.9);filter:brightness(.55)}}
+}
+@keyframes dkIn{from{opacity:0;transform:translateY(40px) scale(.96)}}
+html.is-ios:root body #v-vault #list .deck-card{animation-name:dkIn;animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
+@supports (animation-timeline: view()){html.is-ios:root body #v-vault #list .deck-card{animation:dkOut linear both;animation-timeline:view();animation-range:exit-crossing 0% exit-crossing 100%}}
+/* v250 iPhone: меню «⋯» заметки — сверху справа под кнопкой */
+html.is-ios:root body .cal-pop-ov:has(.nm-pop){align-items:flex-start!important}
+html.is-ios:root body .cal-pop-ov .cal-pop.plan-new.nm-pop{top:calc(env(safe-area-inset-top,0px) + 120px)!important;bottom:auto!important;left:auto!important;right:24px!important;transform:none!important;width:230px!important;animation:nmIn .2s cubic-bezier(.2,.8,.2,1)!important;transform-origin:100% 0}
+@keyframes nmIn{from{opacity:0;transform:scale(.9)}}
+html.is-ios:root body .nm-pop .pn-b{min-height:50px!important}
+html.is-ios:root body .nm-pop .pn-b b{font-size:16px!important}
+html.is-ios:root body .nm-pop .nm-danger b{color:#FF6B6B!important}
+/* v250 iPhone: окно события/задачи — без лишнего места снизу */
+html.is-ios:root body .cal-pop-ov .cal-pop.cal-pop{padding-bottom:16px!important}
+html.is-ios:root body .cal-pop .cp-actions{margin-top:12px!important;margin-bottom:0!important;padding-bottom:0!important}
+/* v250 iPhone: задачи в Списке календаря — галочка узкая, текст слева */
+html.is-ios:root body .cal .cal-task{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;text-align:left!important}
+html.is-ios:root body .cal .cal-task .cal-tchk{flex:none!important;width:26px!important;min-width:0!important;height:26px!important;padding:0!important;margin:0!important;background:rgba(255,255,255,.08)!important;border-radius:8px!important;display:grid!important;place-items:center!important}
+html.is-ios:root body .cal .cal-task > span:last-child{flex:1!important;min-width:0;text-align:left!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* v250 iPhone: Главная — без большого сейфа справа, фон как на других вкладках */
+html.is-ios:root body #v-vault .g2-hero .g2-vaultcard,html.is-ios:root body .g2-home-dial,html.is-ios:root body .g2-hero-vault{display:none!important}
+html.is-ios:root body #v-vault #list .dk-top{gap:12px}
+html.is-ios:root body #v-vault #list .dk-tx{flex:1;min-width:0;display:flex;flex-direction:column}
+html.is-ios:root body #v-vault #list .dk-tx .dk-n{margin-top:0;font-size:18px}
+html.is-ios:root body #v-vault #list .dk-tx .dk-u{margin-top:2px}
+html.is-ios:root body #v-vault #list .dk-type{flex:none}
+html.is-ios:root body #v-vault #list .dk-foot{margin-top:auto;opacity:.3;letter-spacing:3px;font-size:14px}
+html.is-ios:root body .g2-home .g2-hero-door{display:none!important}
+html.is-ios:root body #v-vault.ws-home .ios-art .ia-door{display:block}
+/* v250 iPhone: все окна-карточки (запись, задача, событие, заметка, подзадача) — одного размера, стоят на месте при клавиатуре */
+html.is-ios:root body #v-vault.show-detail #detail#detail,
+html.is-ios:root body .cal-pop-ov .cal-pop.cal-pop:not(.plan-new):not(.inv-pop):not(.tour),
+html.is-ios:root body .sub-sheet.sub-sheet{
+  position:fixed!important;left:16px!important;right:16px!important;width:auto!important;max-width:none!important;
+  top:calc(env(safe-area-inset-top,0px) + 56px)!important;bottom:auto!important;margin:0!important;transform:none!important;
+  height:min(640px,calc(100lvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 170px))!important;max-height:none!important;min-height:0!important;
+  overflow-y:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;box-sizing:border-box!important}
+html.is-ios:root body .cal-pop-ov:has(.cal-pop:not(.plan-new):not(.inv-pop):not(.tour)){position:fixed!important;inset:0!important;height:100lvh!important}
+/* кнопки «Отмена/Создать» в окнах задачи/события прижаты к низу карточки */
+html.is-ios:root body .cal-pop.cal-pop:not(.plan-new):not(.inv-pop):not(.tour){display:flex!important;flex-direction:column!important}
+html.is-ios:root body .cal-pop.cal-pop:not(.plan-new):not(.inv-pop):not(.tour) > .cp-actions{margin-top:auto!important;padding-top:14px!important;position:sticky;bottom:0}
+html.is-ios:root body .cal-pop-ov .cal-pop.plan-new.plan-new{background:rgba(30,31,36,.96)!important;-webkit-backdrop-filter:blur(30px)!important;backdrop-filter:blur(30px)!important}
+html.is-ios:root body:has(.nm-pop) .app-tabs .app-plus svg{transform:none}
+/* v250b iPhone: ОДИН стиль у всех окон — заголовок слева, круглый «✕» справа вверху, без стрелок */
+html.is-ios:root body .cal-pop .cp-x,
+html.is-ios:root body .sub-sheet .cp-x,
+html.is-ios:root body #v-vault.show-detail #detail#detail .ib.back{
+  width:36px!important;height:36px!important;min-width:36px!important;padding:0!important;border-radius:50%!important;
+  background:rgba(255,255,255,.1)!important;border:0!important;color:#fff!important;font-size:15px!important;line-height:1!important;
+  display:grid!important;place-items:center!important;box-shadow:none!important}
+html.is-ios:root body .cal-pop .cp-top{top:16px!important;right:16px!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail .ib.back svg{display:none!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail .ib.back::before{content:"✕";font-size:15px}
+/* в записи и заметке «✕» уезжает вправо, заголовок — слева */
+html.is-ios:root body #v-vault.show-detail #detail#detail :has(> .ib.back){display:flex!important;align-items:center!important;gap:10px!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail .ib.back{order:99!important;margin:0 0 0 auto!important;position:static!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail .note-bar .nb-more{order:98!important;margin-left:auto!important;width:36px!important;height:36px!important;border-radius:50%!important;background:rgba(255,255,255,.1)!important;border:0!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail .note-bar .ib.back{margin-left:0!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail .note-bar .seg-done{display:none!important}
+/* одинаковые заголовки */
+html.is-ios:root body #v-vault.show-detail #detail#detail .d-title,
+html.is-ios:root body .cal-pop .cp-title,html.is-ios:root body .cal-pop .ts-title{font-size:22px!important;font-weight:600!important;line-height:1.25!important;margin:0!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail{padding-top:16px!important}
+html.is-ios:root body .cal-pop-ov .cal-pop.cal-pop input.cp-title,html.is-ios:root body .cal-pop-ov .cal-pop.cal-pop input.ts-title{font-size:22px!important;font-weight:600!important;color:#F2F3F5!important;padding:6px 48px 10px 0!important;height:auto!important;min-height:40px!important}
+html.is-ios:root body .cal-pop-ov .cal-pop.cal-pop input.cp-title::placeholder{color:rgba(242,243,245,.4)!important;font-weight:600}
+html.is-ios:root body .cal-pop.cal-pop:not(.plan-new):not(.inv-pop):not(.tour) > .cp-actions{background:linear-gradient(to bottom,rgba(26,27,31,0),rgba(26,27,31,.97) 35%)!important;margin:auto -20px -16px!important;padding:22px 20px 16px!important;z-index:3}
+html.is-ios:root body #v-vault.show-detail #detail#detail .note-bar{flex-wrap:nowrap!important;display:flex!important;align-items:center!important;gap:10px!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail .note-bar .note-modes{order:1!important;flex:0 1 210px!important;margin:0!important;position:static!important}
+html.is-ios:root body .cal-pop .cp-top:has(.nh-h){position:static!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;margin:0 0 12px!important}html.is-ios:root body .cal-pop .cp-top .nh-h{font-size:22px!important;font-weight:600!important;line-height:1.25}
+html.is-ios:root body #v-vault.ws-home{isolation:isolate}
+html.is-ios:root body #v-vault.ws-home .ios-art{z-index:0!important}
+html.is-ios:root body #v-vault.ws-home .list-pane{position:relative;z-index:1}
+/* приветствие — на всю ширину */
+html.is-ios:root body .app.ws-home .g2-home-top .g2-greet{max-width:none!important;width:100%!important;padding-right:56px!important;box-sizing:border-box}
+html.is-ios:root body .app.ws-home .g2-home-top{grid-template-columns:1fr!important;display:block!important}
+html.is-ios:root body .app.ws-home .g2-home-top .g2-hero-l{max-width:none!important;width:100%!important}
+/* v250: вместо полоски слева — кружок-галочка задачи окрашен в цвет приоритета */
+html:root body .cal-task[class*="pri-"],html:root body .g2-ag-task[class*="pri-"],html:root body .pl-task[class*="pri-"]{box-shadow:none!important}
+html:root body .g2-ag-task.pri-1 .g2-ag-chk,html:root body .pl-task.pri-1 .pl-chk{border-color:var(--pri1)!important;border-width:2px!important}
+html:root body .g2-ag-task.pri-2 .g2-ag-chk,html:root body .pl-task.pri-2 .pl-chk{border-color:var(--pri2)!important;border-width:2px!important}
+html:root body .g2-ag-task.pri-3 .g2-ag-chk,html:root body .pl-task.pri-3 .pl-chk{border-color:var(--pri3)!important;border-width:2px!important}
+html:root body .cal-task.pri-1 .cal-tchk{color:var(--pri1)!important}html:root body .cal-task.pri-2 .cal-tchk{color:var(--pri2)!important}html:root body .cal-task.pri-3 .cal-tchk{color:var(--pri3)!important}
+html:root body .g2-ag-task.pri-1 .g2-ag-chk.g2-ag-chk{box-shadow:inset 0 0 0 2px var(--pri1)!important}
+html:root body .g2-ag-task.pri-2 .g2-ag-chk.g2-ag-chk{box-shadow:inset 0 0 0 2px var(--pri2)!important}
+html:root body .g2-ag-task.pri-3 .g2-ag-chk.g2-ag-chk{box-shadow:inset 0 0 0 2px var(--pri3)!important}

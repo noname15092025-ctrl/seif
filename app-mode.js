@@ -482,7 +482,7 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
     const m = document.createElement("button"); m.type = "button"; m.className = "ib nb-more"; m.setAttribute("aria-label", T("Ещё", "More"));
     m.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="18" cy="12" r="1.6"/></svg>';
     const done = bar.querySelector("[data-note-done]"); bar.insertBefore(m, done);
-    m.onclick = e => { e.stopPropagation(); bar.classList.toggle("more-on"); };
+    m.onclick = e => { e.stopPropagation(); if (document.documentElement.classList.contains("is-ios")) return noteMoreSheet(bar); bar.classList.toggle("more-on"); };
   };
   add(); new MutationObserver(add).observe(document.getElementById("note-editor") || document.body, { childList: true, subtree: true });
   document.addEventListener("click", e => { const bar = document.querySelector("#note-editor .note-bar.more-on"); if (bar && !e.target.closest(".nb-more")) setTimeout(() => bar.classList.remove("more-on"), 0); });
@@ -565,9 +565,9 @@ if (document.documentElement.classList.contains("is-ios") && typeof renderTasks 
 })();
 /* v244 iPhone: Сейф разбит по типам — сначала «Пароли», дальше карты, скидочные и т.д. */
 function iosTypePills(pw, pill, cAtt) {
-  const TYPES = [["t:login", T("Пароли", "Passwords")], ["t:loyalty", T("Скидочные", "Loyalty")], ["t:card", T("Карты", "Cards")], ["t:doc", T("Документы", "Docs")], ["t:bank", T("Счета", "Accounts")], ["t:crypto", T("Крипто", "Crypto")], ["t:key", T("Ключи", "Keys")], ["t:contact", T("Контакты", "Contacts")], ["t:note", T("Заметки", "Notes")]];
+  const TYPES = [["t:login", T("Пароли", "Passwords")], ["t:wifi", "Wi-Fi"], ["t:loyalty", T("Скидочные", "Loyalty")], ["t:card", T("Карты", "Cards")], ["t:doc", T("Документы", "Docs")], ["t:bank", T("Счета", "Accounts")], ["t:crypto", T("Крипто", "Crypto")], ["t:key", T("Ключи", "Keys")], ["t:contact", T("Контакты", "Contacts")], ["t:note", T("Заметки", "Notes")], ["t:custom", T("Своё", "Custom")]];
   const n = t => pw.filter(x => x.type === t.slice(2)).length;
-  return TYPES.filter(([k]) => k === "t:login" || n(k) || filter === k).map(([k, l]) => pill(k, l, n(k))).join("") + pill("fav", T("Избранное", "Favorites"), pw.filter(x => x.fav).length) + pill("attention", T("Внимание", "Attention"), cAtt) + pill("all", T("Все", "All"), pw.length);
+  return TYPES.map(([k, l]) => pill(k, l, n(k))).join("") + pill("fav", T("Избранное", "Favorites"), pw.filter(x => x.fav).length) + pill("attention", T("Внимание", "Attention"), cAtt) + pill("all", T("Все", "All"), pw.length);
 }
 if (document.documentElement.classList.contains("is-ios") && typeof filter !== "undefined" && filter === "all") filter = "t:login";
 /* v244 iPhone: карты как в «Кошельке» — стопка внизу, выбранная крупно сверху */
@@ -600,3 +600,21 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-wl-close]")) { e.stopPropagation(); wlSel = null; render(); return; }
   const cp = e.target.closest("[data-wl-copy]"); if (cp) { e.stopPropagation(); const x = entries.find(y => y.id === cp.dataset.wlCopy); const n = String(((x || {}).f || {}).num || (x || {}).num || ""); navigator.clipboard && navigator.clipboard.writeText(n.replace(/\s/g, "")); toast(T("Номер скопирован", "Number copied")); }
 }, true);
+/* v250 iPhone: все записи Сейфа — колодой карточек, которые при прокрутке наезжают друг на друга */
+function iosDeck(list, el, subline) {
+  el.classList.remove("tiles-mode");
+  const TN = { login: T("Пароль", "Password"), loyalty: T("Скидочная", "Loyalty"), card: T("Карта", "Card"), doc: T("Документ", "Document"), bank: T("Счёт", "Account"), crypto: T("Крипто", "Crypto"), key: T("Ключ", "Key"), contact: T("Контакт", "Contact"), note: T("Заметка", "Note") };
+  el.innerHTML = `<div class="deck">${list.map((x, i) => `<button type="button" class="deck-card" data-id="${esc(x.id)}" data-brand="${esc(x.title)}">
+    <span class="dk-top"><span class="dk-ic">${esc((x.title || "?").trim().charAt(0).toUpperCase())}</span><span class="dk-tx"><span class="dk-n">${esc(x.title || "")}</span><span class="dk-u">${esc(subline ? subline(x) : "")}</span></span><span class="dk-type">${TN[x.type] || ""}</span></span>
+    <span class="dk-foot"><span class="dk-dots">••••••••</span></span></button>`).join("")}</div>`;
+  // фирменный цвет — только на иконку
+  el.querySelectorAll(".deck-card").forEach(c => { const col = typeof brandColor === "function" ? brandColor(c.dataset.brand) : ""; if (col) c.querySelector(".dk-ic").style.background = col; });
+}
+/* v250 iPhone: «⋯» в заметке — аккуратное меню-список (как у «+»), действия нажимают настоящие кнопки панели */
+function noteMoreSheet(bar) {
+  const btns = [...bar.querySelectorAll(".nb-btn, .danger-text")];
+  const ov = document.createElement("div"); ov.className = "cal-pop-ov";
+  ov.innerHTML = `<div class="cal-pop plan-new nm-pop" role="dialog"><div class="pn-grid">${btns.map((b, i) => `<button type="button" class="pn-b${b.classList.contains("danger-text") ? " nm-danger" : ""}" data-nm="${i}"><b>${esc(b.textContent.replace(/\s+/g, " ").trim() || b.title || "")}</b></button>`).join("")}</div></div>`;
+  document.body.appendChild(ov);
+  ov.addEventListener("click", e => { const k = e.target.closest("[data-nm]"); ov.remove(); if (k) btns[+k.dataset.nm].click(); });
+}
