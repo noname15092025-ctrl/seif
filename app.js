@@ -1082,7 +1082,7 @@ function render() {
   listEl.classList.toggle("tiles-mode", listMode === "tiles");
   if (!list.length && filter !== "t:loyalty") { listEl.innerHTML = empty; if ($("form-card").classList.contains("hidden")) renderDetail(); return; }
   if ((filter === "t:loyalty" || filter === "t:card") && document.documentElement.classList.contains("is-ios") && typeof iosWallet === "function") { iosWallet(list, listEl); return; }
-  if (document.documentElement.classList.contains("is-ios") && filter !== "trash" && typeof iosDeck === "function") { iosDeck(list, listEl, subline); return; }
+  if (document.documentElement.classList.contains("is-ios") && listMode === "tiles" && filter !== "trash" && typeof iosDeck === "function") { iosDeck(list, listEl, subline); return; }
   if (filter === "t:loyalty") { // «Кошелёк»: карты магазинов плитками в фирменных цветах
     listEl.classList.remove("tiles-mode");
     listEl.innerHTML = `<div class="lc-grid">${list.slice().sort((a, b) => (b.used || 0) - (a.used || 0) || a.title.localeCompare(b.title)).map(x => `<a class="lc-tile${x.id === selectedId ? " active" : ""}" data-id="${esc(x.id)}" data-brand="${esc(x.title)}"><span class="lc-name">${esc(x.title)}</span><span class="lc-num">${esc(((x.f || {}).num || "").slice(-4))}</span></a>`).join("")}<button class="lc-tile lc-new" data-act-new><span class="lc-plus">+</span>${T("Добавить карту", "Add card")}</button></div>`;
@@ -1185,7 +1185,7 @@ $("list").onclick = async e => {
   }
   if (e.target.closest("[data-fix-weak]")) { $("b-audit").click(); return; }
   if (e.target.closest("[data-act-new]")) { clearForm(); if (filter === "t:loyalty") { formType = "loyalty"; applyTypeLabels(); } showForm(); return; }
-  const r = e.target.closest(".g2-row, .rrow, .tile, .lc-tile"); if (!r || !r.dataset.id) return;
+  const r = e.target.closest(".g2-row, .rrow, .tile, .lc-tile, .deck-card"); if (!r || !r.dataset.id) return;
   if (e.target.closest("[data-copy-totp]")) { const xt = entries.find(y => y.id === r.dataset.id); const cfg = xt && parseTotp(xt.totp); if (cfg) totpCode(cfg).then(rr => { copySecret(rr.code); markUsed(xt); }); return; }
   if (e.target.closest("[data-copy-login]")) { const xi = entries.find(y => y.id === r.dataset.id); if (xi && xi.login) { copySecret(xi.login); markUsed(xi); } return; }
   if (e.target.closest("[data-copy-pass]")) { const xp = entries.find(y => y.id === r.dataset.id); if (xp && xp.pass) { copySecret(xp.pass); markUsed(xp); } return; }

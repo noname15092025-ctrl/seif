@@ -1629,3 +1629,52 @@ html:root body .cal-task.pri-1 .cal-tchk{color:var(--pri1)!important}html:root b
 html:root body .g2-ag-task.pri-1 .g2-ag-chk.g2-ag-chk{box-shadow:inset 0 0 0 2px var(--pri1)!important}
 html:root body .g2-ag-task.pri-2 .g2-ag-chk.g2-ag-chk{box-shadow:inset 0 0 0 2px var(--pri2)!important}
 html:root body .g2-ag-task.pri-3 .g2-ag-chk.g2-ag-chk{box-shadow:inset 0 0 0 2px var(--pri3)!important}
+/* v252 телефон: заметка заполняет окно, без пустоты снизу */
+html.is-ios:root body #v-vault.show-detail #detail#detail{display:flex!important;flex-direction:column!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail > #note-editor{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;min-height:0!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail #note-editor .note-ed{flex:1 1 auto!important;display:flex!important;flex-direction:column!important;min-height:0!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail #note-editor .note-body{flex:1 1 auto!important;min-height:140px!important;height:auto!important;resize:none!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail #note-editor .note-att{align-self:flex-start;margin-top:10px!important}
+/* v252 телефон: «✕» профиля — как во всех окнах */
+html.is-ios:root body .app-ava.app-ava.on,html.is-ios:root body.prof-open .app-ava,html.is-ios:root body .app.prof-on .app-ava{background:rgba(255,255,255,.1)!important;color:#fff!important;border:0!important;box-shadow:none!important;width:36px!important;height:36px!important;font-size:15px!important}
+html.is-ios:root body #v-vault.prof-open .app-ava.app-ava{background:rgba(255,255,255,.1)!important;color:#fff!important;border:0!important;width:36px!important;height:36px!important;font-size:15px!important;top:calc(env(safe-area-inset-top,0px) + 12px)!important;right:18px!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail #note-editor .note-ed{flex-wrap:nowrap!important;align-items:stretch!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail #note-editor .note-ed > *{flex-shrink:0}
+html.is-ios:root body #v-vault.show-detail #detail#detail #note-editor .note-ed > .note-body{flex:1 1 auto!important;width:100%!important}
+/* окна: верхняя строка с кнопками (например «Отметить выполненной») — обычной строкой, не поверх заголовка */
+html.is-ios:root body .cal-pop .cp-top:has(> :not(.cp-grip):not(.cp-x)){position:static!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;margin:0 0 12px!important}
+/* кнопки снизу окна прижаты к низу */
+html.is-ios:root body .cal-pop.cal-pop:not(.plan-new):not(.inv-pop):not(.tour):not(.sc-pop) > :last-child{margin-top:auto!important}
+/* приоритет на телефоне: без точек, цвет у выбранной кнопки */
+html.is-ios:root body .ts-pri .ts-p::before{display:none!important}
+html.is-ios:root body .ts-pri .ts-p{font-size:14px!important;padding:0 4px!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail #note-editor .note-ed > *:not(.note-body){flex:0 0 auto!important;height:auto!important;min-height:0!important}
+/* v252 телефон: колода — без налипания, плавное «перелистывание» при прокрутке */
+html.is-ios:root body #v-vault #list .deck{gap:12px!important;padding-bottom:110px!important}
+html.is-ios:root body #v-vault #list .deck-card{position:relative!important;top:auto!important;margin:0!important;height:auto!important;min-height:0!important;padding:16px 18px!important;box-shadow:0 10px 30px rgba(0,0,0,.35)!important}
+html.is-ios:root body #v-vault #list .deck-card .dk-foot{display:none!important}
+html.is-ios:root body #v-vault #list .dk-type:empty{display:none!important}
+@supports (animation-timeline: view()){
+  html.is-ios:root body #v-vault #list .deck-card{animation:dkFlow linear both!important;animation-timeline:view()!important;animation-range:entry 0% exit 100%!important}
+  @keyframes dkFlow{
+    0%{opacity:0;transform:perspective(900px) translateY(40px) rotateX(-18deg) scale(.92)}
+    18%{opacity:1;transform:none}
+    82%{opacity:1;transform:none}
+    100%{opacity:0;transform:perspective(900px) translateY(-20px) rotateX(14deg) scale(.94)}
+  }
+}
+/* карточка записи: шапка как была (по центру), «✕» в углу окна */
+html.is-ios:root body #v-vault.show-detail #detail#detail #detail-view .d-head{display:flex!important;flex-direction:column!important;align-items:center!important;position:relative!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail #detail-view .d-head > .ib.back{position:absolute!important;top:0!important;right:0!important;margin:0!important;order:0!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail #detail-view .d-head > .ib.back.back{left:auto!important;right:0!important;inset:0 0 auto auto!important}
+html.is-ios:root body #v-vault.prof-open .app-ava.app-ava{font-size:0!important;display:grid!important;place-items:center!important}html.is-ios:root body #v-vault.prof-open .app-ava.app-ava::after{font-size:15px!important;color:#fff!important;position:static!important}
+/* v253 телефон: ровный «✕» — рисуем линиями, а не символом шрифта */
+html.is-ios:root body .cal-pop .cp-x.cp-x,html.is-ios:root body .sub-sheet .cp-x.cp-x,
+html.is-ios:root body #v-vault.show-detail #detail#detail .ib.back.back,
+html.is-ios:root body #v-vault.prof-open .app-ava.app-ava.app-ava{
+  font-size:0!important;color:transparent!important;
+  background:linear-gradient(45deg,transparent calc(50% - 1px),#fff calc(50% - 1px),#fff calc(50% + 1px),transparent calc(50% + 1px)) center/14px 14px no-repeat,
+             linear-gradient(-45deg,transparent calc(50% - 1px),#fff calc(50% - 1px),#fff calc(50% + 1px),transparent calc(50% + 1px)) center/14px 14px no-repeat,
+             rgba(255,255,255,.12)!important}
+html.is-ios:root body .cal-pop .cp-x.cp-x *,html.is-ios:root body #v-vault.show-detail #detail#detail .ib.back.back *{display:none!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail .ib.back.back::before,html.is-ios:root body #v-vault.prof-open .app-ava.app-ava.app-ava::after,html.is-ios:root body .cal-pop .cp-x.cp-x::before,html.is-ios:root body .cal-pop .cp-x.cp-x::after{content:none!important;display:none!important}

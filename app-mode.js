@@ -603,7 +603,7 @@ document.addEventListener("click", e => {
 /* v250 iPhone: все записи Сейфа — колодой карточек, которые при прокрутке наезжают друг на друга */
 function iosDeck(list, el, subline) {
   el.classList.remove("tiles-mode");
-  const TN = { login: T("Пароль", "Password"), loyalty: T("Скидочная", "Loyalty"), card: T("Карта", "Card"), doc: T("Документ", "Document"), bank: T("Счёт", "Account"), crypto: T("Крипто", "Crypto"), key: T("Ключ", "Key"), contact: T("Контакт", "Contact"), note: T("Заметка", "Note") };
+  const TN = { login: T("Пароль", "Password"), wifi: "Wi-Fi", custom: T("Своё", "Custom"), page: T("Заметка", "Note"), loyalty: T("Скидочная", "Loyalty"), card: T("Карта", "Card"), doc: T("Документ", "Document"), bank: T("Счёт", "Account"), crypto: T("Крипто", "Crypto"), key: T("Ключ", "Key"), contact: T("Контакт", "Contact"), note: T("Заметка", "Note") };
   el.innerHTML = `<div class="deck">${list.map((x, i) => `<button type="button" class="deck-card" data-id="${esc(x.id)}" data-brand="${esc(x.title)}">
     <span class="dk-top"><span class="dk-ic">${esc((x.title || "?").trim().charAt(0).toUpperCase())}</span><span class="dk-tx"><span class="dk-n">${esc(x.title || "")}</span><span class="dk-u">${esc(subline ? subline(x) : "")}</span></span><span class="dk-type">${TN[x.type] || ""}</span></span>
     <span class="dk-foot"><span class="dk-dots">••••••••</span></span></button>`).join("")}</div>`;
@@ -618,3 +618,5 @@ function noteMoreSheet(bar) {
   document.body.appendChild(ov);
   ov.addEventListener("click", e => { const k = e.target.closest("[data-nm]"); ov.remove(); if (k) btns[+k.dataset.nm].click(); });
 }
+/* v252 телефон: по умолчанию «Плитка» = колода карточек; «Список» = обычные строки */
+try { if (document.documentElement.classList.contains("is-ios") && !localStorage.getItem("vault.listmode") && typeof listMode !== "undefined") listMode = "tiles"; } catch {}
