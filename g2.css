@@ -1678,3 +1678,18 @@ html.is-ios:root body #v-vault.prof-open .app-ava.app-ava.app-ava{
              rgba(255,255,255,.12)!important}
 html.is-ios:root body .cal-pop .cp-x.cp-x *,html.is-ios:root body #v-vault.show-detail #detail#detail .ib.back.back *{display:none!important}
 html.is-ios:root body #v-vault.show-detail #detail#detail .ib.back.back::before,html.is-ios:root body #v-vault.prof-open .app-ava.app-ava.app-ava::after,html.is-ios:root body .cal-pop .cp-x.cp-x::before,html.is-ios:root body .cal-pop .cp-x.cp-x::after{content:none!important;display:none!important}
+/* v254 телефон: кнопка входа — всегда стрелка, при проверке — крутилка, без текста */
+html.is-ios:root body #v-unlock #b-unlock#b-unlock{font-size:0!important;color:transparent!important;overflow:hidden!important}
+html.is-ios:root body #v-unlock #b-unlock#b-unlock > *{display:none!important}
+html.is-ios:root body #v-unlock #b-unlock#b-unlock::before{content:"";position:absolute;left:50%;top:50%;width:16px;height:2px;margin:-1px 0 0 -9px;background:#0B0C0E;border-radius:2px}
+html.is-ios:root body #v-unlock #b-unlock#b-unlock::after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;margin:-5px 0 0 -1px;border-top:2px solid #0B0C0E;border-right:2px solid #0B0C0E;transform:rotate(45deg);border-radius:1px}
+html.is-ios:root body #v-unlock #b-unlock#b-unlock:disabled::before,html.is-ios:root body #v-unlock #b-unlock#b-unlock[aria-busy="true"]::before,html.is-ios:root body #v-unlock #b-unlock#b-unlock.busy::before{width:18px;height:18px;margin:-9px 0 0 -9px;background:none;border:2px solid rgba(11,12,14,.2);border-top-color:#0B0C0E;border-radius:50%;animation:ulSpin .7s linear infinite}
+html.is-ios:root body #v-unlock #b-unlock#b-unlock:disabled::after,html.is-ios:root body #v-unlock #b-unlock#b-unlock[aria-busy="true"]::after,html.is-ios:root body #v-unlock #b-unlock#b-unlock.busy::after{display:none}
+@keyframes ulSpin{to{transform:rotate(360deg)}}
+html.is-ios:root body .g2-ag-more .g2-ag-t span{opacity:.6;font-weight:500!important}
+/* v255 потянуть-чтобы-обновить */
+html.is-ios .ptr{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);z-index:300;width:34px;height:34px;border-radius:50%;background:rgba(40,41,46,.9);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:0 6px 20px rgba(0,0,0,.4);transform:translate(-50%,-50px);opacity:0;pointer-events:none;display:grid;place-items:center}
+html.is-ios .ptr i{width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.25);border-top-color:#fff}
+html.is-ios .ptr.ready i{border-color:#fff;border-top-color:#fff;border-right-color:rgba(255,255,255,.25)}
+html.is-ios .ptr.spin i{animation:ulSpin .7s linear infinite;border:2px solid rgba(255,255,255,.25);border-top-color:#fff}
+html:not(.is-ios) .ptr{display:none}

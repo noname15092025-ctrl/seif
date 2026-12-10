@@ -620,3 +620,29 @@ function noteMoreSheet(bar) {
 }
 /* v252 телефон: по умолчанию «Плитка» = колода карточек; «Список» = обычные строки */
 try { if (document.documentElement.classList.contains("is-ios") && !localStorage.getItem("vault.listmode") && typeof listMode !== "undefined") listMode = "tiles"; } catch {}
+/* v255 телефон: потянуть вниз — обновить (как в Instagram). Синхронизирует с облаком и перерисовывает экран */
+(() => {
+  const H = document.documentElement;
+  if (!H.classList.contains("is-ios")) return;
+  const ind = document.createElement("div"); ind.className = "ptr"; ind.setAttribute("aria-hidden", "true"); ind.innerHTML = "<i></i>";
+  document.body.appendChild(ind);
+  const MAX = 110, GO = 70; let y0 = null, d = 0, busy = false;
+  const blocked = () => {
+    const v = document.getElementById("v-vault");
+    return !v || v.classList.contains("hidden") || v.classList.contains("show-detail") || v.classList.contains("prof-open") || document.querySelector(".cal-pop-ov, .sub-sheet, .tour-ov");
+  };
+  const set = (px, anim) => { ind.style.transition = anim ? "transform .3s cubic-bezier(.2,.8,.2,1), opacity .3s" : "none"; ind.style.transform = `translate(-50%, ${px - 50}px) rotate(${px * 3}deg)`; ind.style.opacity = Math.min(1, px / GO); };
+  document.addEventListener("touchstart", e => { if (busy || blocked() || (window.scrollY || document.scrollingElement.scrollTop) > 0 || e.touches.length !== 1) { y0 = null; return; } y0 = e.touches[0].clientY; d = 0; }, { passive: true });
+  document.addEventListener("touchmove", e => { if (y0 === null) return; const dy = e.touches[0].clientY - y0; if (dy <= 0) { d = 0; set(0); return; } d = Math.min(MAX, dy * 0.5); set(d); ind.classList.toggle("ready", d >= GO); }, { passive: true });
+  document.addEventListener("touchend", async () => {
+    if (y0 === null) return; y0 = null;
+    if (d < GO) { set(0, true); return; }
+    busy = true; ind.classList.add("spin"); set(GO, true);
+    try { navigator.vibrate && navigator.vibrate(8); } catch {}
+    const t0 = Date.now();
+    try { if (typeof syncUrl === "function" && syncUrl() && typeof store !== "undefined" && store.get()) { await syncPull(store.get()); const c = store.get(); if (c && c.dirty) await syncPush(c); } } catch {}
+    try { renderNav(); render(); } catch {}
+    await new Promise(r => setTimeout(r, Math.max(0, 600 - (Date.now() - t0))));
+    ind.classList.remove("spin", "ready"); set(0, true); busy = false;
+  });
+})();
