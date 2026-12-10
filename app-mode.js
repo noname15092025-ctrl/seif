@@ -93,7 +93,8 @@
     const s = $("search"), chips = $("vault-chips"), head = $("ws-head");
     const anchor = v === "vault" ? chips : (v === "tasks" || v === "notes") && head && !head.classList.contains("hidden") ? head : null;
     if (on() && (anchor || v === "calendar")) {
-      if (anchor && v === "vault") { if (sHold.nextElementSibling !== anchor) anchor.before(sHold); } // в сейфе — над фильтрами, как в макете
+      if (anchor && v === "vault" && H.classList.contains("is-ios")) { const ls = document.querySelector("#v-vault .list-sub"); if (ls && sHold.parentNode !== ls) ls.prepend(sHold); } // телефон: лупа в строке «N записей»
+      else if (anchor && v === "vault") { if (sHold.nextElementSibling !== anchor) anchor.before(sHold); } // в сейфе — над фильтрами, как в макете
       else if (anchor) { if (sHold.previousElementSibling !== anchor) anchor.after(sHold); }
       else if (sHold.nextElementSibling !== $("list")) $("list").before(sHold);
       if (s.parentNode !== sHold) sHold.appendChild(s);
@@ -572,26 +573,27 @@ function iosTypePills(pw, pill, cAtt) {
 if (document.documentElement.classList.contains("is-ios") && typeof filter !== "undefined" && filter === "all") filter = "t:login";
 /* v244 iPhone: карты как в «Кошельке» — стопка внизу, выбранная крупно сверху */
 let wlSel = null;
-function iosWallet(list, el) {
+function iosWallet(list, el, subline) {
   el.classList.remove("tiles-mode");
-  const loy = filter === "t:loyalty";
+  const loy = filter === "t:loyalty", bank = filter === "t:card", gen = !loy && !bank;
   const items = list.slice().sort((a, b) => (b.used || 0) - (a.used || 0) || String(a.title).localeCompare(String(b.title)));
   if (wlSel && !items.some(x => x.id === wlSel)) wlSel = null;
-  const num = x => String((x.f || {}).num || x.num || "");
+  const num = x => String((x.f || {}).num || x.num || x.number || "");
   const last4 = x => num(x).replace(/\s/g, "").slice(-4);
+  const low = x => gen ? (subline ? subline(x) : "") : (loy ? "" : (last4(x) ? "•••• " + last4(x) : ""));
   const sel = items.find(x => x.id === wlSel);
   const rest = items.filter(x => x !== sel);
   const big = x => {
     const n = num(x), bc = loy && n && typeof barcodeSvg === "function" ? barcodeSvg(n, (x.f || {}).fmt) : "";
     return `<div class="wl-sel">
-      <div class="wl-card big" data-brand="${esc(x.title)}" data-wl-close><span class="wl-n">${esc(x.title)}</span><span class="wl-num">${loy ? "" : "•••• "}${esc(loy ? n : last4(x))}</span></div>
+      <div class="wl-card big" data-brand="${esc(x.title)}" data-wl-close><span class="wl-n">${esc(x.title)}</span><span class="wl-num">${esc(loy ? n : low(x))}</span></div>
       ${bc ? `<div class="wl-code">${bc}<span class="mono">${esc(n)}</span></div>` : ""}
-      <div class="wl-acts">${n ? `<button type="button" class="wl-b" data-wl-copy="${esc(x.id)}">${T("Копировать номер", "Copy number")}</button>` : ""}<button type="button" class="wl-b" data-id="${esc(x.id)}">${T("Подробнее", "Details")}</button></div>
+      <div class="wl-acts">${gen ? (x.login ? `<button type="button" class="wl-b" data-wl-cp="login" data-wl-id="${esc(x.id)}">${T("Копировать логин", "Copy login")}</button>` : "") + (x.pass ? `<button type="button" class="wl-b" data-wl-cp="pass" data-wl-id="${esc(x.id)}">${T("Копировать пароль", "Copy password")}</button>` : "") : n ? `<button type="button" class="wl-b" data-wl-copy="${esc(x.id)}">${T("Копировать номер", "Copy number")}</button>` : ""}<button type="button" class="wl-b" data-id="${esc(x.id)}">${T("Подробнее", "Details")}</button></div>
     </div>`;
   };
   el.innerHTML = `<div class="wl${sel ? " has-sel" : ""}">${sel ? big(sel) : ""}
-    <div class="wl-stack">${rest.map(x => `<button type="button" class="wl-card" data-brand="${esc(x.title)}" data-wl="${esc(x.id)}"><span class="wl-n">${esc(x.title)}</span><span class="wl-num">${loy ? "" : "•••• "}${esc(last4(x))}</span></button>`).join("")}
-      <button type="button" class="wl-add" data-act-new>+ ${loy ? T("Добавить карту", "Add card") : T("Добавить банковскую карту", "Add bank card")}</button></div></div>`;
+    <div class="wl-stack">${rest.map(x => `<button type="button" class="wl-card" data-brand="${esc(x.title)}" data-wl="${esc(x.id)}"><span class="wl-n">${esc(x.title)}</span><span class="wl-num">${esc(low(x))}</span></button>`).join("")}
+      <button type="button" class="wl-add" data-act-new>+ ${loy ? T("Добавить карту", "Add card") : bank ? T("Добавить банковскую карту", "Add bank card") : T("Добавить", "Add")}</button></div></div>`;
   if (typeof paintBrands === "function") paintBrands(el);
 }
 document.addEventListener("click", e => {
@@ -645,4 +647,16 @@ try { if (document.documentElement.classList.contains("is-ios") && !localStorage
     await new Promise(r => setTimeout(r, Math.max(0, 600 - (Date.now() - t0))));
     ind.classList.remove("spin", "ready"); set(0, true); busy = false;
   });
+})();
+/* v256: копирование логина/пароля из выбранной карточки и «Подробнее» */
+document.addEventListener("click", e => {
+  if (!document.documentElement.classList.contains("is-ios")) return;
+  const b = e.target.closest("[data-wl-cp]"); if (b) { e.stopPropagation(); const x = entries.find(y => y.id === b.dataset.wlId); const v = x && x[b.dataset.wlCp]; if (v) { copySecret(v); if (typeof markUsed === "function") markUsed(x); } return; }
+  const d = e.target.closest(".wl-acts .wl-b[data-id]"); if (d) { e.stopPropagation(); selectedId = d.dataset.id; clearForm(); showDetail(); document.getElementById("v-vault").classList.add("show-detail"); document.getElementById("detail").scrollTop = 0; }
+}, true);
+/* v256: поиск-лупа раскрывается по нажатию */
+(() => {
+  const s = document.getElementById("search"); if (!s) return;
+  const upd = () => { const h = s.closest(".app-vsearch"); if (h) h.classList.toggle("open", document.activeElement === s || !!s.value); };
+  s.addEventListener("focus", upd); s.addEventListener("blur", () => setTimeout(upd, 80)); s.addEventListener("input", upd);
 })();

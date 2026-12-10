@@ -1082,7 +1082,7 @@ function render() {
   listEl.classList.toggle("tiles-mode", listMode === "tiles");
   if (!list.length && filter !== "t:loyalty") { listEl.innerHTML = empty; if ($("form-card").classList.contains("hidden")) renderDetail(); return; }
   if ((filter === "t:loyalty" || filter === "t:card") && document.documentElement.classList.contains("is-ios") && typeof iosWallet === "function") { iosWallet(list, listEl); return; }
-  if (document.documentElement.classList.contains("is-ios") && listMode === "tiles" && filter !== "trash" && typeof iosDeck === "function") { iosDeck(list, listEl, subline); return; }
+  if (document.documentElement.classList.contains("is-ios") && listMode === "tiles" && filter !== "trash" && typeof iosWallet === "function") { iosWallet(list, listEl, subline); return; }
   if (filter === "t:loyalty") { // «Кошелёк»: карты магазинов плитками в фирменных цветах
     listEl.classList.remove("tiles-mode");
     listEl.innerHTML = `<div class="lc-grid">${list.slice().sort((a, b) => (b.used || 0) - (a.used || 0) || a.title.localeCompare(b.title)).map(x => `<a class="lc-tile${x.id === selectedId ? " active" : ""}" data-id="${esc(x.id)}" data-brand="${esc(x.title)}"><span class="lc-name">${esc(x.title)}</span><span class="lc-num">${esc(((x.f || {}).num || "").slice(-4))}</span></a>`).join("")}<button class="lc-tile lc-new" data-act-new><span class="lc-plus">+</span>${T("Добавить карту", "Add card")}</button></div>`;
@@ -1255,7 +1255,7 @@ function renderDetail() {
       `<div class="d-btns"><button data-act="restore">${T("Восстановить", "Restore")}</button><button class="danger" data-act="purge">${T("Удалить навсегда", "Delete forever")}</button></div>`;
   } else {
   h = h.replace("<!--dhact-->", `<div class="d-hact"><button class="ghost" data-act="edit">${T("Изменить", "Edit")}</button>${x.pass && x.type !== "card" ? `<button class="g2-primary" data-act="copypass">${T("Копировать пароль", "Copy password")}</button>` : ""}</div>`);
-  h += `<div class="d-btns"><button class="ghost" data-act="share">${T("Поделиться", "Share")}</button><button class="ghost" data-act="fav">${x.fav ? T("Убрать из избранного", "Unfavorite") : T("В избранное", "Favorite")}</button><button class="danger" data-act="del">${T("В корзину", "Move to trash")}</button></div>`;
+  h += `<div class="d-btns"><button class="ghost" data-act="share">${T("Поделиться", "Share")}</button><button class="ghost" data-act="fav">${x.fav ? (document.documentElement.classList.contains("is-ios") ? T("Убрать ★", "Unfavorite") : T("Убрать из избранного", "Unfavorite")) : T("В избранное", "Favorite")}</button><button class="danger" data-act="del">${T("В корзину", "Move to trash")}</button></div>`;
   }
   const cp = $("copied"); $("detail").appendChild(cp); cp.classList.add("hidden");
   box.innerHTML = h;
