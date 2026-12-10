@@ -50,7 +50,7 @@
     if (view === "notes" && v !== "notes" && typeof dropBlankNotes === "function") (async () => { try { saveNote.cancel(); await saveNoteCore(); } catch {} return dropBlankNotes(null, true); })().then(ok => { if (ok) renderNav(); }).catch(() => {});
     vv.classList.remove("nav-open", "show-detail");
     if (v === view && v !== "vault") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-    if (v === "vault") { view = "vault"; filter = "all"; selectedId = null; $("search").value = ""; setViewChrome("vault"); renderNav(); render(); }
+    if (v === "vault") { view = "vault"; filter = H.classList.contains("is-ios") ? "t:login" : "all"; selectedId = null; $("search").value = ""; setViewChrome("vault"); renderNav(); render(); }
     else setView(v);
     window.scrollTo(0, 0);
   };
@@ -508,7 +508,8 @@ if (document.documentElement.classList.contains("is-ios")) {
   const nb = document.getElementById("b-new-entry"); if (!nb) return;
   const menu = opts => {
     const ov = document.createElement("div"); ov.className = "cal-pop-ov";
-    ov.innerHTML = `<div class="cal-pop plan-new" role="dialog"><div class="pn-h">${T("Что добавить?", "Add what?")}</div>${opts.map(([k, b, i]) => `<button type="button" class="pn-b" data-pn="${k}"><b>${b}</b><i>${i}</i></button>`).join("")}</div>`;
+    const IC = { task: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>', event: '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>', entry: '<rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>', note: '<path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M8.5 13h7M8.5 17h5"/>' };
+    ov.innerHTML = `<div class="cal-pop plan-new${opts.length > 2 ? " four" : ""}" role="dialog"><div class="pn-h">${T("Создать", "Create")}</div><div class="pn-grid">${opts.map(([k, b, i]) => `<button type="button" class="pn-b" data-pn="${k}"><span class="pn-ic"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></span><b>${b}</b><i>${i}</i></button>`).join("")}</div></div>`;
     document.body.appendChild(ov);
     ov.addEventListener("click", ev => {
       const b = ev.target.closest("[data-pn]"); if (b || ev.target === ov) ov.remove(); if (!b) return;
@@ -520,10 +521,10 @@ if (document.documentElement.classList.contains("is-ios")) {
     });
   };
   const O = {
-    task: ["task", T("Задача", "Task"), T("дело с галочкой, можно без даты", "a to-do, date optional")],
-    event: ["event", T("Событие", "Event"), T("встреча или дело на время", "a meeting at a set time")],
-    entry: ["entry", T("Пароль или запись", "Password or item"), T("логин, карта, документ", "login, card, document")],
-    note: ["note", T("Заметка", "Note"), T("текст, списки, файлы", "text, lists, files")],
+    task: ["task", T("Задача", "Task"), T("дело с галочкой", "a to-do")],
+    event: ["event", T("Событие", "Event"), T("встреча на время", "at a set time")],
+    entry: ["entry", T("Запись", "Item"), T("пароль, карта, документ", "password, card, doc")],
+    note: ["note", T("Заметка", "Note"), T("текст и списки", "text and lists")],
   };
   const plus = () => {
     if (view === "calendar") return menu([O.task, O.event]);
@@ -562,3 +563,40 @@ if (document.documentElement.classList.contains("is-ios") && typeof renderTasks 
   const fix = () => { const bar = document.querySelector(".app-tabs"), p = bar && bar.querySelector(".app-plus"), c = bar && bar.querySelector('[data-tab="calendar"]'); if (p && c && p.nextElementSibling !== c) c.before(p); };
   fix(); setTimeout(fix, 600);
 })();
+/* v244 iPhone: Сейф разбит по типам — сначала «Пароли», дальше карты, скидочные и т.д. */
+function iosTypePills(pw, pill, cAtt) {
+  const TYPES = [["t:login", T("Пароли", "Passwords")], ["t:loyalty", T("Скидочные", "Loyalty")], ["t:card", T("Карты", "Cards")], ["t:doc", T("Документы", "Docs")], ["t:bank", T("Счета", "Accounts")], ["t:crypto", T("Крипто", "Crypto")], ["t:key", T("Ключи", "Keys")], ["t:contact", T("Контакты", "Contacts")], ["t:note", T("Заметки", "Notes")]];
+  const n = t => pw.filter(x => x.type === t.slice(2)).length;
+  return TYPES.filter(([k]) => k === "t:login" || n(k) || filter === k).map(([k, l]) => pill(k, l, n(k))).join("") + pill("fav", T("Избранное", "Favorites"), pw.filter(x => x.fav).length) + pill("attention", T("Внимание", "Attention"), cAtt) + pill("all", T("Все", "All"), pw.length);
+}
+if (document.documentElement.classList.contains("is-ios") && typeof filter !== "undefined" && filter === "all") filter = "t:login";
+/* v244 iPhone: карты как в «Кошельке» — стопка внизу, выбранная крупно сверху */
+let wlSel = null;
+function iosWallet(list, el) {
+  el.classList.remove("tiles-mode");
+  const loy = filter === "t:loyalty";
+  const items = list.slice().sort((a, b) => (b.used || 0) - (a.used || 0) || String(a.title).localeCompare(String(b.title)));
+  if (wlSel && !items.some(x => x.id === wlSel)) wlSel = null;
+  const num = x => String((x.f || {}).num || x.num || "");
+  const last4 = x => num(x).replace(/\s/g, "").slice(-4);
+  const sel = items.find(x => x.id === wlSel);
+  const rest = items.filter(x => x !== sel);
+  const big = x => {
+    const n = num(x), bc = loy && n && typeof barcodeSvg === "function" ? barcodeSvg(n, (x.f || {}).fmt) : "";
+    return `<div class="wl-sel">
+      <div class="wl-card big" data-brand="${esc(x.title)}" data-wl-close><span class="wl-n">${esc(x.title)}</span><span class="wl-num">${loy ? "" : "•••• "}${esc(loy ? n : last4(x))}</span></div>
+      ${bc ? `<div class="wl-code">${bc}<span class="mono">${esc(n)}</span></div>` : ""}
+      <div class="wl-acts">${n ? `<button type="button" class="wl-b" data-wl-copy="${esc(x.id)}">${T("Копировать номер", "Copy number")}</button>` : ""}<button type="button" class="wl-b" data-id="${esc(x.id)}">${T("Подробнее", "Details")}</button></div>
+    </div>`;
+  };
+  el.innerHTML = `<div class="wl${sel ? " has-sel" : ""}">${sel ? big(sel) : ""}
+    <div class="wl-stack">${rest.map(x => `<button type="button" class="wl-card" data-brand="${esc(x.title)}" data-wl="${esc(x.id)}"><span class="wl-n">${esc(x.title)}</span><span class="wl-num">${loy ? "" : "•••• "}${esc(last4(x))}</span></button>`).join("")}
+      <button type="button" class="wl-add" data-act-new>+ ${loy ? T("Добавить карту", "Add card") : T("Добавить банковскую карту", "Add bank card")}</button></div></div>`;
+  if (typeof paintBrands === "function") paintBrands(el);
+}
+document.addEventListener("click", e => {
+  if (!document.documentElement.classList.contains("is-ios")) return;
+  const c = e.target.closest("[data-wl]"); if (c) { e.stopPropagation(); wlSel = c.dataset.wl; try { navigator.vibrate && navigator.vibrate(6); } catch {} render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (e.target.closest("[data-wl-close]")) { e.stopPropagation(); wlSel = null; render(); return; }
+  const cp = e.target.closest("[data-wl-copy]"); if (cp) { e.stopPropagation(); const x = entries.find(y => y.id === cp.dataset.wlCopy); const n = String(((x || {}).f || {}).num || (x || {}).num || ""); navigator.clipboard && navigator.clipboard.writeText(n.replace(/\s/g, "")); toast(T("Номер скопирован", "Number copied")); }
+}, true);

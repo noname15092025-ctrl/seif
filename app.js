@@ -1068,19 +1068,20 @@ function render() {
     const cFav = pw.filter(x => x.fav).length, cAtt = att.size;
     const cRec = pw.filter(x => x.used || x.updated !== x.created).length;
     const pill = (k, label, n) => `<a class="g2-pill${filter === k ? " on" : ""}" data-filter="${k}">${label}${n ? ` <i>· ${n}</i>` : ""}</a>`;
-    const title = filter === "trash" ? T("Корзина", "Trash") : filter === "t:loyalty" ? T("Скидочные карты", "Loyalty cards") : T("Сейф", "Vault");
+    const title = filter === "trash" ? T("Корзина", "Trash") : filter === "t:loyalty" && !document.documentElement.classList.contains("is-ios") ? T("Скидочные карты", "Loyalty cards") : T("Сейф", "Vault");
     head.innerHTML = `<section class="g2-hero">
       <div class="g2-hero-top">
         <div class="g2-hero-l"><span class="g2-sub">${cAll} ${T(plural(cAll, "запись", "записи", "записей"), cAll === 1 ? "entry" : "entries")} · ${T("зашифровано", "encrypted")}</span><h1 class="g2-h1">${title}</h1></div>
         <div class="g2-seg"><button class="${listMode === "list" ? "on" : ""}" data-listmode="list">${T("Список", "List")}</button><button class="${listMode === "tiles" ? "on" : ""}" data-listmode="tiles">${T("Плитка", "Tiles")}</button></div>
       </div>
-      <div class="g2-pills">${pill("all", T("Все", "All"))}${pill("fav", T("Избранное", "Favorites"), cFav)}${pill("attention", T("Внимание", "Attention"), cAtt)}${pill("recent", T("Недавние", "Recent"))}</div>
+      <div class="g2-pills">${document.documentElement.classList.contains("is-ios") && typeof iosTypePills === "function" ? iosTypePills(pw, pill, cAtt) : pill("all", T("Все", "All")) + pill("fav", T("Избранное", "Favorites"), cFav) + pill("attention", T("Внимание", "Attention"), cAtt) + pill("recent", T("Недавние", "Recent"))}</div>
     </section>`;
   }  // ---- Строки / плитки ----
   const empty = `<div class="empty">${filter === "trash" ? T("Корзина пуста", "Trash is empty") : filter === "attention" ? T("Всё в порядке — проблемных паролей нет", "All good — no problem passwords") : live().length ? T("Ничего не найдено", "Nothing found") : T("Сейф пока пуст. Нажмите «+ Добавить».", "The safe is empty. Click “+ Add”.")}</div>`;
   const listEl = $("list");
   listEl.classList.toggle("tiles-mode", listMode === "tiles");
   if (!list.length && filter !== "t:loyalty") { listEl.innerHTML = empty; if ($("form-card").classList.contains("hidden")) renderDetail(); return; }
+  if ((filter === "t:loyalty" || filter === "t:card") && document.documentElement.classList.contains("is-ios") && typeof iosWallet === "function") { iosWallet(list, listEl); return; }
   if (filter === "t:loyalty") { // «Кошелёк»: карты магазинов плитками в фирменных цветах
     listEl.classList.remove("tiles-mode");
     listEl.innerHTML = `<div class="lc-grid">${list.slice().sort((a, b) => (b.used || 0) - (a.used || 0) || a.title.localeCompare(b.title)).map(x => `<a class="lc-tile${x.id === selectedId ? " active" : ""}" data-id="${esc(x.id)}" data-brand="${esc(x.title)}"><span class="lc-name">${esc(x.title)}</span><span class="lc-num">${esc(((x.f || {}).num || "").slice(-4))}</span></a>`).join("")}<button class="lc-tile lc-new" data-act-new><span class="lc-plus">+</span>${T("Добавить карту", "Add card")}</button></div>`;
@@ -1110,7 +1111,7 @@ function render() {
         <span class="g2-act">${x.login ? `<button type="button" class="ib" data-copy-login title="${T("Скопировать логин", "Copy login")}"><svg class="ic"><use href="#i-copy"/></svg></button>` : ""}</span>
       </a>`;
     }).join("");    const head = `<div class="rec-head"><span></span><span>${T("НАЗВАНИЕ", "NAME")}</span><span>${T("ТИП", "TYPE")}</span><span>${T("НАДЁЖНОСТЬ", "STRENGTH")}</span><span>${T("ИЗМЕНЕНО", "CHANGED")}</span><span></span></div>`;
-    const weakList = filter === "trash" ? [] : pwEntries().filter(x => x.pass && x.type !== "card" && strength(x.pass).score < 3);
+    const weakList = filter === "trash" || (filter.startsWith("t:") && filter !== "t:login" && document.documentElement.classList.contains("is-ios")) ? [] : pwEntries().filter(x => x.pass && x.type !== "card" && strength(x.pass).score < 3);
     const alert = weakList.length ? `<div class="rec-alert"><span class="rec-alert-glow"></span><span class="rec-alert-v">${weakList.length}</span><span class="rec-alert-t"><span class="rec-alert-h">${plural(weakList.length, "слабый пароль", "слабых пароля", "слабых паролей")}</span><span class="rec-alert-s">${esc(weakList.slice(0, 3).map(x => x.title).join(", "))}${weakList.length > 3 ? "…" : ""} — ${T("замените их сгенерированными", "replace them with generated ones")}</span></span><button class="rec-alert-btn" data-fix-weak>${T("Проверить", "Review")}</button></div>` : "";
     listEl.innerHTML = `<div class="g2-list">${rows}</div>${alert}`;
   }

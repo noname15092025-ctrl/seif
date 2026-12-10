@@ -1409,3 +1409,75 @@ html.is-ios:root body #v-vault.show-detail .app-ava{display:none}
 html.is-ios:root body #v-vault.prof-open .app-ava{font-size:0}html.is-ios:root body #v-vault.prof-open .app-ava::after{content:"✕";font-size:16px;font-weight:600}
 html.is-ios:root body #v-vault .app-vsearch{margin-right:50px!important}
 html.is-ios:root body #v-vault .app-ava{top:calc(env(safe-area-inset-top,0px) + 34px)}
+/* v244 iPhone: типы в Сейфе — лента чипов с прокруткой, переключатель не под аватаркой */
+html.is-ios:root body #v-vault .g2-pills{flex-wrap:nowrap!important;overflow-x:auto!important;margin:0 -16px!important;padding:0 16px 2px!important;scrollbar-width:none}
+html.is-ios:root body #v-vault .g2-pills::-webkit-scrollbar{display:none}
+html.is-ios:root body #v-vault .g2-pills .g2-pill{flex:none!important;white-space:nowrap}
+html.is-ios:root body #v-vault .g2-hero-top{padding-right:52px!important}
+html.is-ios:root body #v-vault .g2-hero-top .g2-sub{white-space:nowrap}
+/* v244 iPhone: «Кошелёк» */
+html.is-ios:root body #v-vault .wl{display:flex;flex-direction:column;gap:18px;padding:4px 0 30px}
+html.is-ios:root body #v-vault .wl-card{position:relative;display:flex;flex-direction:column;justify-content:space-between;width:100%;aspect-ratio:1.586;border-radius:18px;border:0;padding:18px 20px;text-align:left;color:#fff;overflow:hidden;box-shadow:0 -6px 18px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.18);background-image:linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,0) 45%,rgba(0,0,0,.18))!important;transition:transform .25s ease}
+html.is-ios:root body #v-vault .wl-card .wl-n{font-size:20px;font-weight:700;letter-spacing:.01em}
+html.is-ios:root body #v-vault .wl-card .wl-num{font-size:17px;font-weight:500;letter-spacing:.08em;font-variant-numeric:tabular-nums;opacity:.92}
+html.is-ios:root body #v-vault .wl-stack{display:flex;flex-direction:column}
+html.is-ios:root body #v-vault .wl-stack .wl-card{margin-top:-150px}
+html.is-ios:root body #v-vault .wl-stack .wl-card:first-child{margin-top:0}
+html.is-ios:root body #v-vault .wl.has-sel .wl-stack .wl-card{margin-top:-178px}
+html.is-ios:root body #v-vault .wl.has-sel .wl-stack .wl-card:first-child{margin-top:0}
+html.is-ios:root body #v-vault .wl-stack .wl-card:active{transform:translateY(-6px)}
+html.is-ios:root body #v-vault .wl-add{margin-top:14px;height:52px;border-radius:16px;border:1px dashed rgba(255,255,255,.2);background:rgba(255,255,255,.03);color:#fff;font-size:15px;font-weight:500}
+html.is-ios:root body #v-vault .wl-sel{display:flex;flex-direction:column;gap:14px;animation:wlIn .3s cubic-bezier(.2,.8,.2,1)}
+html.is-ios:root body #v-vault .wl-card.big{box-shadow:0 18px 50px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.2)}
+html.is-ios:root body #v-vault .wl-code{background:#fff;border-radius:16px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:8px;color:#000}
+html.is-ios:root body #v-vault .wl-code svg{width:100%;height:84px}
+html.is-ios:root body #v-vault .wl-code .mono{font-size:15px;letter-spacing:.12em}
+html.is-ios:root body #v-vault .wl-acts{display:flex;gap:10px}
+html.is-ios:root body #v-vault .wl-b{flex:1;height:46px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07);color:#fff;font-size:15px;font-weight:600}
+@keyframes wlIn{from{opacity:0;transform:translateY(60px) scale(.96)}to{opacity:1;transform:none}}
+html.is-ios:root body #v-vault #list .wl-card{height:224px!important;min-height:224px!important;max-height:none!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:space-between!important;text-align:left!important;padding:18px 20px!important;border-radius:18px!important;margin-left:0!important;margin-right:0!important}
+html.is-ios:root body #v-vault #list .wl-stack .wl-card:not(:first-child){margin-top:-150px!important}
+html.is-ios:root body #v-vault #list .wl.has-sel .wl-stack .wl-card:not(:first-child){margin-top:-170px!important}
+html.is-ios:root body #v-vault #list .wl-card.big{height:224px!important}
+/* v244 iPhone: в карточках-окнах нет отступа под «чёлку» сверху */
+html.is-ios:root body #v-vault.show-detail #detail#detail{padding-top:6px!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail > #detail-view,html.is-ios:root body #v-vault.show-detail #detail#detail > #note-editor,html.is-ios:root body #v-vault.show-detail #detail#detail > #form-card{padding-top:10px!important;margin-top:0!important;min-height:0!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail #form-card > *:first-child,html.is-ios:root body #v-vault.show-detail #detail#detail #detail-view > *:first-child{margin-top:0!important;padding-top:0!important}
+/* выбранная карта: шапка прячется, стопка уезжает вниз и выглядывает краями — как в Wallet */
+html.is-ios:root body #v-vault:has(#list .wl.has-sel) .g2-hero,html.is-ios:root body #v-vault:has(#list .wl.has-sel) .app-vsearch,html.is-ios:root body #v-vault:has(#list .wl.has-sel) .list-sub,html.is-ios:root body #v-vault:has(#list .wl.has-sel) .list-head{display:none!important}
+html.is-ios:root body #v-vault:has(#list .wl.has-sel) #list .wl{padding-top:calc(env(safe-area-inset-top,0px) + 50px)}
+html.is-ios:root body #v-vault #list .wl.has-sel .wl-stack{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom,0px) + 92px);z-index:5;height:96px;overflow:hidden;justify-content:flex-start}
+html.is-ios:root body #v-vault #list .wl.has-sel .wl-stack .wl-card:not(:first-child){margin-top:-206px!important}
+html.is-ios:root body #v-vault #list .wl.has-sel .wl-stack .wl-add{display:none}
+/* v244 iPhone: меню «+» — плитки с иконками */
+html.is-ios:root body .plan-new{padding:20px 16px 16px!important;gap:14px!important}
+html.is-ios:root body .plan-new .pn-h{font-size:20px!important;font-weight:700!important;margin:0 4px!important}
+html.is-ios:root body .plan-new .pn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html.is-ios:root body .plan-new .pn-b{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:4px!important;padding:16px 14px 14px!important;min-height:122px;border-radius:22px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important;text-align:left}
+html.is-ios:root body .plan-new .pn-b:active{background:rgba(255,255,255,.12)!important;transform:scale(.97)}
+html.is-ios:root body .plan-new .pn-ic{width:40px;height:40px;border-radius:13px;background:#fff;display:grid;place-items:center;margin-bottom:auto}
+html.is-ios:root body .plan-new .pn-ic svg{width:22px;height:22px;stroke:#000;stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+html.is-ios:root body .plan-new .pn-b b{font-size:16px!important;font-weight:600!important;margin-top:12px}
+html.is-ios:root body .plan-new .pn-b i{font-style:normal;font-size:12.5px!important;opacity:.55!important}
+/* v244b iPhone: меню «+» — компактный список над кнопкой «+», как системное меню iOS */
+html.is-ios:root body .cal-pop-ov:has(.plan-new){align-items:flex-end!important;justify-content:center!important;background:rgba(0,0,0,.45)!important}
+html.is-ios:root body .cal-pop-ov .cal-pop.plan-new.plan-new{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 96px)!important;left:50%!important;right:auto!important;width:250px!important;max-width:none!important;height:auto!important;margin:0!important;transform:translateX(-50%)!important;padding:6px!important;gap:0!important;border-radius:22px!important;animation:pnIn .22s cubic-bezier(.2,.8,.2,1)!important;transform-origin:50% 100%}
+@keyframes pnIn{from{opacity:0;transform:translateX(-50%) translateY(16px) scale(.9)}to{opacity:1;transform:translateX(-50%)}}
+html.is-ios:root body .plan-new .pn-h{display:none!important}
+html.is-ios:root body .plan-new .pn-grid{display:flex!important;flex-direction:column!important;gap:0!important}
+html.is-ios:root body .plan-new .pn-b{flex-direction:row!important;align-items:center!important;gap:12px!important;min-height:52px!important;padding:0 14px!important;border-radius:16px!important;background:none!important;border:0!important;border-top:1px solid rgba(255,255,255,.07)!important}
+html.is-ios:root body .plan-new .pn-b:first-child{border-top:0!important}
+html.is-ios:root body .plan-new .pn-b:active{background:rgba(255,255,255,.08)!important;transform:none!important}
+html.is-ios:root body .plan-new .pn-ic{width:30px!important;height:30px!important;border-radius:9px!important;background:rgba(255,255,255,.1)!important;margin:0!important;flex:none}
+html.is-ios:root body .plan-new .pn-ic svg{width:18px!important;height:18px!important;stroke:#fff!important}
+html.is-ios:root body .plan-new .pn-b b{margin:0!important;font-size:16px!important;font-weight:500!important;flex:1}
+html.is-ios:root body .plan-new .pn-b i{display:none!important}
+html.is-ios:root body:has(.plan-new) .app-tabs .app-plus svg{transform:rotate(45deg)}
+html.is-ios:root body .app-tabs .app-plus svg{transition:transform .2s ease}
+html.is-ios:root body:has(.plan-new) .app-tabs{z-index:200!important;position:fixed}
+html.is-ios:root body .cal-pop-ov:has(.plan-new){-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(0,0,0,.5)!important}
+html.is-ios:root body .cal-pop-ov .cal-pop.plan-new.plan-new{width:290px!important;padding:8px!important;border-radius:26px!important}
+html.is-ios:root body .plan-new .pn-b{min-height:62px!important;padding:0 16px!important;gap:14px!important}
+html.is-ios:root body .plan-new .pn-ic{width:36px!important;height:36px!important;border-radius:11px!important}
+html.is-ios:root body .plan-new .pn-ic svg{width:21px!important;height:21px!important}
+html.is-ios:root body .plan-new .pn-b b{font-size:18px!important}
