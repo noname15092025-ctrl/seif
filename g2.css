@@ -1359,3 +1359,53 @@ html.is-ios:root body #v-vault.show-detail #note-editor .note-bar .note-modes{or
 html.is-ios:root body #v-vault.show-detail #note-editor .note-ed > .note-att{display:inline-flex!important;width:auto!important;vertical-align:middle}
 html.is-ios:root body #v-vault.show-detail #note-editor .note-ed > .note-foot{display:inline-block!important;width:auto!important;float:right;margin-top:22px!important}
 html.is-ios:root body #v-vault.show-detail #note-editor .note-meta{justify-content:flex-start!important}
+/* v241: телефоны — без полосы прокрутки, плавная прокрутка */
+@media (max-width:760px),(pointer:coarse){
+  html,body,*{scrollbar-width:none!important;-ms-overflow-style:none!important}
+  html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+}
+html{scroll-behavior:smooth}
+html,body,#list,#detail,.list-pane,.app-prof,.side{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+/* v241 iPhone «План»: вид «Сегодня» */
+html.is-ios:root body #v-vault .plan{display:flex;flex-direction:column;gap:18px;padding:4px 0 24px}
+html.is-ios:root body #v-vault .pl-qa .field{width:100%;height:48px;border-radius:16px;font-size:16px!important;padding:0 16px}
+html.is-ios:root body #v-vault .pl-hint{font-size:12px;opacity:.55;padding:6px 6px 0;min-height:0}
+html.is-ios:root body #v-vault .pl-hint:empty{display:none}
+html.is-ios:root body #v-vault .pl-h{font-size:13px;font-weight:600;letter-spacing:.02em;opacity:.55;margin:0 6px 8px}
+html.is-ios:root body #v-vault .pl-card{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:20px;overflow:hidden}
+html.is-ios:root body #v-vault .pl-row{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 16px;background:none;border:0;border-top:1px solid rgba(255,255,255,.06);color:#F2F3F5;text-align:left;font-size:16px;cursor:pointer}
+html.is-ios:root body #v-vault .pl-card > .pl-row:first-child{border-top:0}
+html.is-ios:root body #v-vault .pl-t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+html.is-ios:root body #v-vault .pl-time{width:52px;flex:none;font-size:14px;opacity:.6;font-variant-numeric:tabular-nums}
+html.is-ios:root body #v-vault .pl-ev .cal-dot{flex:none}
+html.is-ios:root body #v-vault .pl-chk{flex:none;width:24px;height:24px;border-radius:8px;border:1.5px solid rgba(255,255,255,.35);background:none;color:#000;font-size:14px;line-height:1;display:grid;place-items:center;padding:0}
+html.is-ios:root body #v-vault .pl-task.done .pl-chk{background:#fff;border-color:#fff}
+html.is-ios:root body #v-vault .pl-task.done .pl-t{opacity:.45;text-decoration:line-through}
+html.is-ios:root body #v-vault .pl-b{flex:none;font-size:12px;padding:3px 8px;border-radius:999px;background:rgba(255,255,255,.07);opacity:.8}
+html.is-ios:root body #v-vault .pl-b.warn{color:#e8a0a0}
+html.is-ios:root body #v-vault .pl-p{flex:none;font-size:13px;font-weight:700;color:#e8c27a}
+html.is-ios:root body #v-vault .pl-empty{text-align:center;opacity:.5;padding:40px 20px;font-size:15px}
+html.is-ios:root body .plan-new{display:flex;flex-direction:column;gap:10px;padding:20px!important}
+html.is-ios:root body .plan-new .pn-h{font-size:17px;font-weight:600;margin:0 4px 4px}
+html.is-ios:root body .plan-new .pn-b{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#fff;text-align:left}
+html.is-ios:root body .plan-new .pn-b b{font-size:16px}html.is-ios:root body .plan-new .pn-b i{font-style:normal;font-size:13px;opacity:.6}
+html.is-ios:root body #v-vault .cal-today{display:none!important}
+html.is-ios:root body #v-vault .cal-segs{flex:1 1 100%!important}
+html.is-ios:root body #v-vault .cal-segs .cal-seg{flex:1 1 0!important}
+html.is-ios:root body #v-vault .cal.cal-v-today .cal-nav{display:none!important}
+html.is-ios:root body #v-vault .cal-side{display:none!important}
+/* v242 iPhone: «+» в центре нижней панели вместо плавающей кнопки */
+html.is-ios:root body #b-new-entry{display:none!important}
+html.is-ios:root body .app-tabs .app-plus{flex:0 0 auto;align-self:center;width:52px;height:52px;margin:0 4px;border-radius:50%;background:#fff;border:0;display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.4);padding:0}
+html.is-ios:root body .app-tabs .app-plus svg{width:26px;height:26px;stroke:#000;stroke-width:2.4;fill:none;stroke-linecap:round}
+html.is-ios:root body .app-tabs .app-plus:active{transform:scale(.92)}
+html.is-ios:root body .cal-pop .cp-grip{visibility:hidden!important}
+/* v243 iPhone: аватарка профиля вверху справа, «Профиль» убран из панели */
+html.is-ios:root body .app-tabs .app-tab[data-tab="me"]{display:none!important}
+html.is-ios:root body #v-vault .app-ava{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:16px;z-index:126;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.16);background:linear-gradient(160deg,rgba(80,82,90,.7),rgba(30,31,36,.8));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);color:#fff;font-size:17px;font-weight:600;display:grid;place-items:center;padding:0;box-shadow:0 6px 18px rgba(0,0,0,.35)}
+html.is-ios:root body #v-vault .app-ava:active{transform:scale(.92)}
+html.is-ios:root body #v-vault.prof-open .app-ava{background:#fff;color:#000}
+html.is-ios:root body #v-vault.show-detail .app-ava{display:none}
+html.is-ios:root body #v-vault.prof-open .app-ava{font-size:0}html.is-ios:root body #v-vault.prof-open .app-ava::after{content:"✕";font-size:16px;font-weight:600}
+html.is-ios:root body #v-vault .app-vsearch{margin-right:50px!important}
+html.is-ios:root body #v-vault .app-ava{top:calc(env(safe-area-inset-top,0px) + 34px)}

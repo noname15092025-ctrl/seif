@@ -100,7 +100,13 @@ function renderCalendar() {
   $("v-vault").classList.remove("show-detail");
   $("list-count").textContent = "";
   let range, title, grid;
-  if (calView === "agenda") {
+  if (planIos() && !["today", "agenda", "month"].includes(calView)) calView = "today";
+  if (!planIos() && calView === "today") calView = innerWidth <= 600 ? "agenda" : "week";
+  if (calView === "today") {
+    const a = cDayStart(new Date()); range = [a, cAddDays(a, 1)];
+    title = a.toLocaleDateString(cLoc(), { weekday: "long", day: "numeric", month: "long" }); title = title.charAt(0).toUpperCase() + title.slice(1);
+    grid = calPlanTodayHtml();
+  } else if (calView === "agenda") {
     const a = cDayStart(calDate); range = [a, cAddDays(a, 30)];
     { const z = cAddDays(a, 29), f = { day: "numeric", month: "short" }; title = a.toLocaleDateString(cLoc(), f) + " – " + z.toLocaleDateString(cLoc(), f); } grid = calAgendaHtml(a);
   } else if (calView === "month") {
@@ -117,13 +123,13 @@ function renderCalendar() {
   }
   const seg = (v, ru, en) => `<button type="button" class="cal-seg${calView === v ? " on" : ""}" data-cal-view="${v}">${T(ru, en)}</button>`;
   const ob = $("cg-body"), keepScroll = ob && calScrolled ? ob.scrollTop : null;
-  $("list").innerHTML = `<div class="cal">
+  $("list").innerHTML = `<div class="cal cal-v-${calView}">
     <div class="cal-bar">
       <button type="button" class="cal-today" data-cal-today>${T("Сегодня", "Today")}</button>
       <button type="button" class="cal-nav" data-cal-step="-1" aria-label="${T("Назад", "Previous")}"><svg class="cal-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
       <button type="button" class="cal-nav" data-cal-step="1" aria-label="${T("Вперёд", "Next")}"><svg class="cal-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
       <h1 class="cal-title">${esc(title)}</h1>
-      <div class="cal-segs">${seg("day", "День", "Day")}${seg("week", "Неделя", "Week")}${seg("month", "Месяц", "Month")}${seg("agenda", "Список", "List")}</div>
+      <div class="cal-segs">${planIos() ? seg("today", "Сегодня", "Today") + seg("agenda", "Список", "List") + seg("month", "Месяц", "Month") : seg("day", "День", "Day") + seg("week", "Неделя", "Week") + seg("month", "Месяц", "Month") + seg("agenda", "Список", "List")}</div>
     </div>
     <div class="cal-wrap"><aside class="cal-side">${calMiniHtml()}${calUpcomingHtml()}<div class="cal-io"><label class="cal-io-b">${ci("upload")}${T("Импорт .ics", "Import .ics")}<input type="file" accept=".ics,text/calendar" hidden data-cal-import></label><button type="button" class="cal-io-b" data-cal-export>${ci("download")}${T("Экспорт .ics", "Export .ics")}</button></div><p class="cal-io-hint">${T("Из Google Календаря: Настройки → Импорт и экспорт → Экспорт, распакуйте архив и выберите файл .ics.", "From Google Calendar: Settings → Import &amp; export → Export, unzip and pick the .ics file.")}</p></aside><div class="cal-main">${grid}</div></div>
   </div>`;
@@ -396,6 +402,7 @@ function calClick(ev) {
   const t = ev.target;
   const o = t.closest("[data-occ]"); if (o) { const f = calFindOcc(o.dataset.occ); if (f) calOpenPop(f.e, f); return true; }
   const v = t.closest("[data-cal-view]"); if (v) { calView = v.dataset.calView; try { localStorage.setItem("vault.calview", calView); } catch {} calMini = null; renderCalendar(); return true; }
+  const pt = t.closest("[data-plan-task]"); if (pt && !t.closest("[data-cal-task]")) { const x = entries.find(y => y.id === pt.dataset.planTask); if (x && window.taskSheet) window.taskSheet(x); return true; }
   const tk = t.closest("[data-cal-task]"); if (tk) { const x = entries.find(y => y.id === tk.dataset.calTask); if (x && !x.done && x.repeat && x.repeat !== "none" && typeof taskNextDue === "function") { x.due = taskNextDue(x); x.updated = Date.now(); persist(); renderNav(); renderCalendar(); toast(T("Выполнено. Следующий раз: ", "Done. Next: ") + x.due); }
     else if (x) { x.done = !x.done; x.updated = Date.now(); persist(); renderNav(); renderCalendar(); toast(x.done ? T("Задача выполнена", "Task done") : T("Задача снова активна", "Task reopened")); } return true; }
   if (t.closest("[data-cal-export]")) { calExportIcs(); return true; }
@@ -407,7 +414,7 @@ function calClick(ev) {
   }
   const mm = t.closest("[data-mm-step]"); if (mm) { const m = calMini || new Date(calDate.getFullYear(), calDate.getMonth(), 1); calMini = new Date(m.getFullYear(), m.getMonth() + +mm.dataset.mmStep, 1); renderCalendar(); return true; }
   const pk = t.closest("[data-cal-pick]"); if (pk) { calDate = cParse(pk.dataset.calPick); calMini = null; renderCalendar(); return true; }
-  const dd = t.closest("[data-cal-day]"); if (dd) { calDate = cParse(dd.dataset.calDay); calView = "day"; calMini = null; renderCalendar(); return true; }
+  const dd = t.closest("[data-cal-day]"); if (dd) { calDate = cParse(dd.dataset.calDay); calView = planIos() ? "agenda" : "day"; calMini = null; renderCalendar(); return true; }
   const ad = t.closest("[data-cal-allday]"); if (ad) { calNew(cParse(ad.dataset.calAllday), true); return true; }
   const cell = t.closest("[data-cal-cell]"); if (cell) { const d = cParse(cell.dataset.calCell); d.setHours(10, 0, 0, 0); calNew(d, false); return true; }
   const col = t.closest("[data-cal-col]"); if (col) {
@@ -742,3 +749,27 @@ function calNotifText(o, r) {
 // Настройки: «Скрывать названия событий в уведомлениях»
 (() => { const cb = document.getElementById("set-notif-hide"); if (!cb) return; cb.checked = calHideTitles();
   cb.onchange = () => { try { localStorage.setItem("vault.notif.hide", cb.checked ? "1" : "0"); } catch {} if (typeof calScheduleNative === "function") calScheduleNative(); }; })();
+
+/* ---------- iPhone: вкладка «План» — вид «Сегодня» (события + задачи вместе) ---------- */
+function planIos() { return document.documentElement.classList.contains("is-ios"); }
+function calPlanTodayHtml() {
+  const d = cDayStart(new Date()), ymd = cYmd(d);
+  const occ = occInRange(d, cAddDays(d, 1)).sort((a, b) => a.s - b.s);
+  const open = tasksList().filter(t => !t.done);
+  const over = open.filter(t => t.due && t.due < ymd), today = open.filter(t => t.due === ymd), none = open.filter(t => !t.due);
+  const done = tasksList().filter(t => t.done && t.due === ymd);
+  const pr = ["", "!", "!!", "!!!"];
+  const task = x => { const s = x.subs || [], k = s.filter(i => i.done).length;
+    return `<div class="pl-row pl-task${x.done ? " done" : ""}" data-plan-task="${esc(x.id)}"><button type="button" class="pl-chk" data-cal-task="${esc(x.id)}" aria-label="${T("Отметить", "Toggle")}">${x.done ? "✓" : ""}</button><span class="pl-t">${esc(x.title || T("Без названия", "Untitled"))}</span>${s.length ? `<span class="pl-b">${k}/${s.length}</span>` : ""}${x.priority ? `<span class="pl-p">${pr[x.priority]}</span>` : ""}${x.due && x.due < ymd ? `<span class="pl-b warn">${esc(cParse(x.due).toLocaleDateString(cLoc(), { day: "numeric", month: "short" }))}</span>` : ""}</div>`; };
+  const ev = o => `<button type="button" class="pl-row pl-ev" data-occ="${esc(occKey(o))}"><span class="pl-time">${o.e.allDay ? T("весь день", "all day") : esc(cTimeLabel(o.s))}</span><span class="cal-dot c-${o.e.color || 0}"></span><span class="pl-t">${esc(o.e.title || T("Без названия", "Untitled"))}</span></button>`;
+  const sec = (h, rows) => rows ? `<div class="pl-sec"><div class="pl-h">${h}</div><div class="pl-card">${rows}</div></div>` : "";
+  const body = sec(T("Просрочено", "Overdue"), over.map(task).join("")) + sec(T("Сегодня", "Today"), occ.map(ev).join("") + today.map(task).join("") + done.map(task).join("")) + sec(T("Без срока", "No date"), none.map(task).join(""));
+  return `<div class="plan"><div class="pl-qa"><input id="plan-qa" class="field" maxlength="200" autocomplete="off" placeholder="${T("Добавить… «встреча пт 15:00»", "Add… “lunch fri 1pm”")}"><div class="pl-hint"></div></div>${body || `<div class="pl-empty">${T("На сегодня пусто. Добавьте задачу или событие выше.", "Nothing today. Add a task or event above.")}</div>`}</div>`;
+}
+document.addEventListener("keydown", async e => {
+  const inp = e.target.closest && e.target.closest("#plan-qa"); if (!inp || e.key !== "Enter" || !inp.value.trim()) return;
+  const p = qaParse(inp.value); if (p.kind === "event" && !p.time) p.kind = "task";
+  const x = await qaCreate(p); if (!x) { toast(T("Добавьте название", "Add a title")); return; }
+  toast(qaDescribe(p).split(":")[0] + T(" — добавлено", " — added")); renderNav(); renderCalendar(); setTimeout(() => document.getElementById("plan-qa")?.focus(), 30);
+});
+document.addEventListener("input", e => { if (e.target.id !== "plan-qa") return; const v = e.target.value.trim(), h = e.target.parentNode.querySelector(".pl-hint"); if (!h) return; if (!v) { h.textContent = ""; return; } const p = qaParse(v); if (p.kind === "event" && !p.time) p.kind = "task"; h.textContent = "→ " + qaDescribe(p); });

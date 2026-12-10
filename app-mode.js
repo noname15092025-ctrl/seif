@@ -34,7 +34,9 @@
   ];
   const bar = document.createElement("nav");
   bar.className = "app-tabs"; bar.setAttribute("aria-label", T("Разделы", "Sections"));
-  bar.innerHTML = TABS.map(([v, l, i]) => `<button type="button" class="app-tab" data-tab="${v}">${i}<span>${l}</span></button>`).join("");
+  const IOS_PLAN = H.classList.contains("is-ios"); // iPhone: «Задачи» + «Календарь» = одна вкладка «План»
+  const TABS2 = IOS_PLAN ? TABS.filter(t => t[0] !== "tasks").map(t => t[0] === "calendar" ? ["calendar", T("План", "Plan"), t[2]] : t) : TABS;
+  bar.innerHTML = TABS2.map(([v, l, i]) => `<button type="button" class="app-tab" data-tab="${v}">${i}<span>${l}</span></button>`).join("");
   vv.appendChild(bar);
 
   const tap = () => { try { navigator.vibrate && navigator.vibrate(6); } catch {} };
@@ -69,7 +71,7 @@
     if (on) setTimeout(() => $("search").focus(), 30);
     else if ($("search").value) { $("search").value = ""; render(); }
   };
-  const NAMES = { home: "", vault: T("Сейф", "Vault"), tasks: T("Задачи", "Tasks"), calendar: T("Календарь", "Calendar"), notes: T("Заметки", "Notes") };
+  const NAMES = { home: "", vault: T("Сейф", "Vault"), tasks: T("Задачи", "Tasks"), calendar: H.classList.contains("is-ios") ? T("План", "Plan") : T("Календарь", "Calendar"), notes: T("Заметки", "Notes") };
   const setTitle = v => { title.textContent = NAMES[v] || ""; title.classList.toggle("hidden", !NAMES[v]); };
 
   // подсветка активной вкладки при любом переключении раздела (в том числе из меню и виджета)
@@ -499,3 +501,64 @@ if (document.documentElement.classList.contains("is-ios")) {
   const fixFolderPh = () => { const f = document.getElementById("note-folder"); const v = T("Папка", "Folder"); if (f && f.placeholder !== v) f.placeholder = v; };
   fixFolderPh(); new MutationObserver(fixFolderPh).observe(document.getElementById("note-editor") || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["placeholder"] });
 }
+
+/* v242 iPhone: «+» по центру нижней панели; спрашивает, что добавить */
+(() => {
+  if (!document.documentElement.classList.contains("is-ios")) return;
+  const nb = document.getElementById("b-new-entry"); if (!nb) return;
+  const menu = opts => {
+    const ov = document.createElement("div"); ov.className = "cal-pop-ov";
+    ov.innerHTML = `<div class="cal-pop plan-new" role="dialog"><div class="pn-h">${T("Что добавить?", "Add what?")}</div>${opts.map(([k, b, i]) => `<button type="button" class="pn-b" data-pn="${k}"><b>${b}</b><i>${i}</i></button>`).join("")}</div>`;
+    document.body.appendChild(ov);
+    ov.addEventListener("click", ev => {
+      const b = ev.target.closest("[data-pn]"); if (b || ev.target === ov) ov.remove(); if (!b) return;
+      const k = b.dataset.pn;
+      if (k === "task") { if (typeof taskNewPop === "function") taskNewPop(); }
+      else if (k === "event") calNew();
+      else if (k === "note") { setView("notes"); newNote(); }
+      else if (k === "entry") { view = "vault"; filter = "all"; setViewChrome("vault"); renderNav(); render(); clearForm(); showForm(); }
+    });
+  };
+  const O = {
+    task: ["task", T("Задача", "Task"), T("дело с галочкой, можно без даты", "a to-do, date optional")],
+    event: ["event", T("Событие", "Event"), T("встреча или дело на время", "a meeting at a set time")],
+    entry: ["entry", T("Пароль или запись", "Password or item"), T("логин, карта, документ", "login, card, document")],
+    note: ["note", T("Заметка", "Note"), T("текст, списки, файлы", "text, lists, files")],
+  };
+  const plus = () => {
+    if (view === "calendar") return menu([O.task, O.event]);
+    if (view === "home") return menu([O.task, O.event, O.entry, O.note]);
+    nb.click();
+  };
+  window.appPlus = plus;
+  nb.addEventListener("click", e => { if (view !== "calendar") return; e.stopImmediatePropagation(); e.preventDefault(); menu([O.task, O.event]); }, true);
+  const add = () => {
+    const bar = document.querySelector(".app-tabs"); if (!bar || bar.querySelector(".app-plus")) return;
+    const b = document.createElement("button"); b.type = "button"; b.className = "app-plus"; b.setAttribute("aria-label", T("Добавить", "Add"));
+    b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`;
+    b.onclick = e => { e.stopPropagation(); try { navigator.vibrate && navigator.vibrate(6); } catch {} plus(); };
+    const tabs = bar.querySelectorAll(".app-tab"); tabs[Math.floor(tabs.length / 2)].before(b);
+  };
+  add(); setTimeout(add, 500);
+})();
+/* v243 iPhone «План»: после создания/изменения задачи остаёмся в «Плане», а не в старом списке задач */
+if (document.documentElement.classList.contains("is-ios") && typeof renderTasks === "function") {
+  const rt = renderTasks;
+  renderTasks = function () { if (view === "calendar" && typeof renderCalendar === "function") return renderCalendar(); return rt.apply(this, arguments); };
+}
+/* v243 iPhone: Профиль — аватарка вверху справа; в панели 4 вкладки и «+» ровно по центру */
+(() => {
+  const H = document.documentElement; if (!H.classList.contains("is-ios")) return;
+  const vv = document.getElementById("v-vault"); if (!vv) return;
+  const a = document.createElement("button"); a.type = "button"; a.className = "app-ava"; a.setAttribute("aria-label", T("Профиль", "Profile"));
+  vv.appendChild(a);
+  const letter = () => { const n = ((document.getElementById("vault-name") || {}).textContent || "").trim(); a.textContent = (n[0] || "?").toUpperCase(); };
+  letter(); new MutationObserver(letter).observe(document.getElementById("vault-name") || document.body, { childList: true, characterData: true, subtree: true });
+  a.onclick = () => {
+    try { navigator.vibrate && navigator.vibrate(6); } catch {}
+    if (vv.classList.contains("prof-open")) { const cur = document.querySelector(`.app-tabs .app-tab[data-tab="${view}"]`) || document.querySelector('.app-tabs .app-tab[data-tab="home"]'); cur && cur.click(); return; }
+    document.querySelector('.app-tabs [data-tab="me"]')?.click();
+  };
+  const fix = () => { const bar = document.querySelector(".app-tabs"), p = bar && bar.querySelector(".app-plus"), c = bar && bar.querySelector('[data-tab="calendar"]'); if (p && c && p.nextElementSibling !== c) c.before(p); };
+  fix(); setTimeout(fix, 600);
+})();
