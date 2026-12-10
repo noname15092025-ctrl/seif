@@ -147,14 +147,7 @@ document.getElementById("list").addEventListener("click", async e => {
   list.addEventListener("contextmenu", e => { if (fired || (typeof view !== "undefined" && view === "vault" && e.target.closest("[data-id]") && e.pointerType !== "mouse")) e.preventDefault(); });
 })();
 
-/* ---------- 7. Поиск по всему — пункт в меню ---------- */
-(() => {
-  const nav = document.querySelector("#v-vault .side-tools"); if (!nav || document.getElementById("b-find-all")) return; // всегда в блоке инструментов, а не над «Главной»
-  const a = document.createElement("a"); a.className = "nav-item nav-find"; a.id = "b-find-all";
-  a.innerHTML = `<span>${T("Поиск по всему", "Search everything")}</span><kbd>Ctrl K</kbd>`;
-  a.onclick = () => { document.getElementById("v-vault").classList.remove("nav-open"); qaOpen(); };
-  nav.prepend(a);
-})();
+/* ---------- 7. (убрано: отдельный «Поиск по всему» дублировал верхний поиск; Ctrl+K работает) ---------- */
 
 /* ---------- 8. Таймер автоблокировки — прямо в меню ---------- */
 (() => {

@@ -1530,6 +1530,7 @@ function renderNoteEditor() {
   const ed = $("note-editor"); ed.classList.remove("hidden");
   $("detail-view").classList.add("hidden"); $("form-card").classList.add("hidden");
   const x = curNote();
+  if (!x && notesViewMode === "tiles") $("v-vault").classList.remove("show-detail"); // плитки: без выбранной заметки пустое окно не показываем
   if (!x) { ed.innerHTML = `<div class="d-empty"><svg class="ic accent"><use href="#i-logo"/></svg><div>${notesList().length ? T("Выберите заметку слева", "Select a note") : T("Создайте первую заметку — она будет зашифрована.", "Create your first note — it will be encrypted.")}</div>${notesList().length ? "" : `<button data-new-note>${T("+ Заметка", "+ Note")}</button>`}</div>`; return; }
   const edit = noteMode === "edit";
   ed.innerHTML = `<div class="note-ed">
