@@ -1310,3 +1310,52 @@ html.is-app:root body #v-vault.show-detail #detail #form-card,html.is-app:root b
 .sub-sheet .sub-acts .btn{background:rgba(255,255,255,.07)!important;color:#fff!important;border:1px solid rgba(255,255,255,.1)!important;border-radius:999px!important;height:44px;box-shadow:none!important}
 .sub-sheet .sub-acts .btn.danger{color:#e8a0a0!important}
 .sub-sheet .sub-acts .btn.primary{background:#fff!important;color:#000!important}
+/* v238 iOS: без внешней рамки у списка календаря */
+html.is-ios:root body #v-vault .cal-main,html.is-ios:root body #v-vault .cal-main .ag{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;padding-left:0!important;padding-right:0!important}
+html.is-ios:root body #v-vault .cal-main::before,html.is-ios:root body #v-vault .cal-main::after{display:none!important}
+/* v238 iOS: карточки — полупрозрачное стекло как у всплывающего окна задачи */
+html.is-ios:root body #v-vault.show-detail #detail{background:rgba(30,31,36,.62)!important;-webkit-backdrop-filter:blur(34px) saturate(160%)!important;backdrop-filter:blur(34px) saturate(160%)!important;border:1px solid rgba(255,255,255,.12)!important;left:12px!important;right:12px!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;max-height:calc(100% - env(safe-area-inset-top,0px) - 150px)!important;box-shadow:0 30px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)!important}
+html.is-ios:root body #v-vault.show-detail #detail::before{display:none!important}
+html.is-ios:root body #v-vault.show-detail #detail #note-editor,html.is-ios:root body #v-vault.show-detail #detail #form-card,html.is-ios:root body #v-vault.show-detail #detail #detail-view{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;min-height:0!important;height:auto!important;padding-top:4px!important}
+html.is-ios:root body #v-vault.show-detail #detail #note-editor textarea{min-height:180px!important}
+html.is-ios:root body .sheet-bd{background:rgba(0,0,0,.35)!important}
+html.is-ios:root body #v-vault.show-detail ~ * .sheet-bd,html.is-ios:root body #v-vault.show-detail .sheet-bd{display:block}
+html.is-ios:root body #v-vault.show-detail #detail#detail{background:rgba(30,31,36,.62)!important;border-radius:28px!important;overflow-y:auto!important}
+html.is-ios:root body #v-vault.show-detail #detail#detail > #detail-view{background:transparent!important}
+html.is-ios:root body #v-vault.show-detail .app-tabs.app-tabs{display:flex!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-bar{gap:6px!important;flex-wrap:nowrap!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-bar .seg-done{padding:0 16px!important;margin-left:auto!important;flex:none!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-bar .note-modes{flex:0 1 auto!important;min-width:0!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-bar .nb-more{margin-left:auto!important}
+html.is-ios:root body .cal-pop-ov .cal-pop.cal-pop{position:fixed!important;max-width:none!important;margin:0!important;transform:none!important;top:auto!important;left:12px!important;right:12px!important;width:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px))!important;border-radius:28px!important;background:rgba(30,31,36,.62)!important;-webkit-backdrop-filter:blur(34px) saturate(160%)!important;backdrop-filter:blur(34px) saturate(160%)!important;border:1px solid rgba(255,255,255,.12)!important}
+html.is-ios:root body .cal-pop-ov{background:rgba(0,0,0,.35)!important}
+/* v238 iOS: все карточки — по центру, по размеру содержимого, светлое стекло как у окна задачи */
+html.is-ios:root body #v-vault.show-detail #detail#detail,html.is-ios:root body .cal-pop-ov .cal-pop.cal-pop,html.is-ios:root body .sub-sheet.sub-sheet{position:fixed!important;left:16px!important;right:16px!important;top:0!important;bottom:0!important;margin:auto 0!important;width:auto!important;max-width:none!important;height:fit-content!important;min-height:0!important;max-height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 140px)!important;overflow-y:auto!important;transform:none!important;border-radius:28px!important;background:linear-gradient(165deg,rgba(78,80,88,.5),rgba(30,31,36,.58) 55%)!important;-webkit-backdrop-filter:blur(40px) saturate(170%)!important;backdrop-filter:blur(40px) saturate(170%)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)!important;animation:shPopIn .2s ease!important}
+html.is-ios:root body .cal-pop-ov .cal-pop.cal-pop::before{display:none!important}
+@keyframes shPopIn{from{opacity:0;scale:.96}to{opacity:1;scale:1}}
+html.is-ios:root body .sheet-bd,html.is-ios:root body .cal-pop-ov,html.is-ios:root body .sub-bd{background:rgba(0,0,0,.4)!important;-webkit-backdrop-filter:blur(6px)!important;backdrop-filter:blur(6px)!important}
+/* v238 iOS: компоновка карточки заметки */
+html.is-ios:root body #v-vault.show-detail #note-editor .note-ed{display:flex!important;flex-wrap:wrap!important;align-items:center!important;padding:6px 4px 4px!important;gap:0!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-ed > *{flex:1 1 100%!important;min-width:0!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-bar.note-bar{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:10px 8px!important;margin:0 0 14px!important;padding:0!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-bar .back{order:1;width:40px!important;height:40px!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-bar .nb-more{order:2;margin-left:auto!important;width:40px!important;height:40px!important;border-radius:50%!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-bar .seg-done{order:3;margin-left:0!important;height:40px!important;padding:0 18px!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-bar .note-modes{order:4;flex:1 1 100%!important;display:flex!important;width:100%!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-bar .note-modes > *{flex:1 1 0!important;text-align:center!important;justify-content:center!important;height:34px!important}
+html.is-ios:root body #v-vault.show-detail #note-editor #note-title{font-size:26px!important;font-weight:700!important;padding:0 2px!important;height:auto!important;line-height:1.2!important;margin:0 0 6px!important;border:0!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-meta{display:flex!important;align-items:center!important;gap:6px!important;padding:0 2px 12px!important;margin:0 0 12px!important;border-bottom:1px solid rgba(255,255,255,.08)!important;opacity:.75}
+html.is-ios:root body #v-vault.show-detail #note-editor #note-folder.note-folder{font-size:16px!important;padding:0!important;height:24px!important;background:transparent!important;border:0!important}
+html.is-ios:root body #v-vault.show-detail #note-editor #note-view,html.is-ios:root body #v-vault.show-detail #note-editor textarea{min-height:160px!important;padding:0 2px!important;font-size:16px!important;line-height:1.5!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-att{flex:0 0 auto!important;margin:14px 0 0!important;padding:0!important;border:0!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-att .att-add{height:34px!important;padding:0 14px!important;font-size:13px!important;border-radius:999px!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-foot{flex:1 1 0!important;margin:14px 0 0!important;padding:0 2px!important;text-align:right!important;border:0!important;font-size:12px!important;opacity:.55}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-ed.note-ed{display:block!important;text-align:left!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-ed > *{width:100%!important;max-width:none!important;margin-left:0!important;margin-right:0!important;text-align:left!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-bar .back{order:1!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-bar .nb-more{order:2!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-bar .seg-done{order:3!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-bar .note-modes{order:4!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-ed > .note-att{display:inline-flex!important;width:auto!important;vertical-align:middle}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-ed > .note-foot{display:inline-block!important;width:auto!important;float:right;margin-top:22px!important}
+html.is-ios:root body #v-vault.show-detail #note-editor .note-meta{justify-content:flex-start!important}

@@ -493,3 +493,9 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
   const bd = document.createElement("div"); bd.className = "sheet-bd"; vv.appendChild(bd);
   bd.addEventListener("click", () => { if (typeof window.appBackStep === "function") window.appBackStep(); else vv.classList.remove("show-detail"); });
 })();
+
+/* v238 iOS: короткая подпись папки в карточке заметки */
+if (document.documentElement.classList.contains("is-ios")) {
+  const fixFolderPh = () => { const f = document.getElementById("note-folder"); const v = T("Папка", "Folder"); if (f && f.placeholder !== v) f.placeholder = v; };
+  fixFolderPh(); new MutationObserver(fixFolderPh).observe(document.getElementById("note-editor") || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["placeholder"] });
+}
