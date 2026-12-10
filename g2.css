@@ -1503,3 +1503,22 @@ html:root body .inv-pop .muted{margin:0 0 18px!important;word-break:break-all}
 html:root body .inv-pop .inv-b{display:flex;flex-direction:column;gap:8px}
 html:root body .inv-pop .inv-b button{height:48px!important;width:100%!important;border-radius:16px!important;font-size:15px!important}
 html:root body .cal-task .cal-tchk{display:inline-grid;place-items:center;cursor:pointer;border-radius:6px;padding:2px;margin:-2px 2px -2px -2px}html:root body .cal-task .cal-tchk:hover{background:rgba(255,255,255,.14)}html:root body .cal-task{cursor:pointer}
+/* v249: приоритет виден везде. 1 — серо-голубой, 2 — жёлтый, 3 — красный */
+:root{--pri1:#8FA3B8;--pri2:#E8B64A;--pri3:#E5484D}
+/* карточка задачи: выбранная кнопка в цвет */
+html:root body .ts-pri .ts-p.p1.on{border-color:var(--pri1)!important;background:rgba(143,163,184,.16)!important;color:#fff!important}
+html:root body .ts-pri .ts-p.p2.on{border-color:var(--pri2)!important;background:rgba(232,182,74,.16)!important;color:#fff!important}
+html:root body .ts-pri .ts-p.p3.on{border-color:var(--pri3)!important;background:rgba(229,72,77,.16)!important;color:#fff!important}
+html:root body .ts-pri .ts-p.p1::before,html:root body .ts-pri .ts-p.p2::before,html:root body .ts-pri .ts-p.p3::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px;vertical-align:1px}
+html:root body .ts-pri .ts-p.p1::before{background:var(--pri1)}html:root body .ts-pri .ts-p.p2::before{background:var(--pri2)}html:root body .ts-pri .ts-p.p3::before{background:var(--pri3)}
+/* календарь, Главная, План: цветная полоска слева */
+html:root body .cal-task.pri-1,html:root body .g2-ag-task.pri-1,html:root body .pl-task.pri-1{box-shadow:inset 3px 0 0 var(--pri1)!important}
+html:root body .cal-task.pri-2,html:root body .g2-ag-task.pri-2,html:root body .pl-task.pri-2{box-shadow:inset 3px 0 0 var(--pri2)!important}
+html:root body .cal-task.pri-3,html:root body .g2-ag-task.pri-3,html:root body .pl-task.pri-3{box-shadow:inset 3px 0 0 var(--pri3)!important}
+/* список задач: флажок только если приоритет есть, и яркий */
+html:root body .task-row .task-pri:not(.low):not(.med):not(.high){opacity:.18}
+html:root body .task-row:hover .task-pri:not(.low):not(.med):not(.high){opacity:.5}
+html:root body .task-row .task-pri.low{color:var(--pri1)!important;opacity:1}
+html:root body .task-row .task-pri.med{color:var(--pri2)!important;opacity:1}
+html:root body .task-row .task-pri.high{color:var(--pri3)!important;opacity:1}
+html:root body #list .task-row .task-pri.high.high{color:var(--pri3)!important;opacity:1!important}html:root body #list .task-row .task-pri.med.med{color:var(--pri2)!important;opacity:1!important}html:root body #list .task-row .task-pri.low.low{color:var(--pri1)!important;opacity:1!important}html:root body #list .task-row .task-pri svg{stroke:currentColor!important}

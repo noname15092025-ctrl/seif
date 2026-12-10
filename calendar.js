@@ -635,7 +635,7 @@ document.addEventListener("change", e => { const f = e.target.closest && e.targe
 
 // Задачи со сроком — в календаре (в полосе «весь день» и в месяце)
 function calTasks() { const q = ($("search").value || "").trim().toLowerCase(); return tasksList().filter(t => t.due && (!q || (t.title || "").toLowerCase().includes(q))); }
-function calTaskChips(day, cls) { return calTasks().filter(t => t.due === day).map(t => `<div role="button" tabindex="0" class="${cls} cal-task${t.done ? " done" : ""}" data-plan-task="${esc(t.id)}" title="${T("Открыть задачу", "Open task")}"><span class="cal-tchk" data-cal-task="${esc(t.id)}" title="${T("Отметить выполненной", "Mark done")}">${ci("task")}</span><span>${esc(t.title || T("Задача", "Task"))}</span></div>`).join(""); }
+function calTaskChips(day, cls) { return calTasks().filter(t => t.due === day).map(t => `<div role="button" tabindex="0" class="${cls} cal-task pri-${t.priority || 0}${t.done ? " done" : ""}" data-plan-task="${esc(t.id)}" title="${T("Открыть задачу", "Open task")}"><span class="cal-tchk" data-cal-task="${esc(t.id)}" title="${T("Отметить выполненной", "Mark done")}">${ci("task")}</span><span>${esc(t.title || T("Задача", "Task"))}</span></div>`).join(""); }
 
 // Главная: ближайшие события на 7 дней
 function homeUpcomingHtml() {
@@ -761,7 +761,7 @@ function calPlanTodayHtml() {
   const done = tasksList().filter(t => t.done && t.due === ymd);
   const pr = ["", "!", "!!", "!!!"];
   const task = x => { const s = x.subs || [], k = s.filter(i => i.done).length;
-    return `<div class="pl-row pl-task${x.done ? " done" : ""}" data-plan-task="${esc(x.id)}"><button type="button" class="pl-chk" data-cal-task="${esc(x.id)}" aria-label="${T("Отметить", "Toggle")}">${x.done ? "✓" : ""}</button><span class="pl-t">${esc(x.title || T("Без названия", "Untitled"))}</span>${s.length ? `<span class="pl-b">${k}/${s.length}</span>` : ""}${x.priority ? `<span class="pl-p">${pr[x.priority]}</span>` : ""}${x.due && x.due < ymd ? `<span class="pl-b warn">${esc(cParse(x.due).toLocaleDateString(cLoc(), { day: "numeric", month: "short" }))}</span>` : ""}</div>`; };
+    return `<div class="pl-row pl-task pri-${x.priority || 0}${x.done ? " done" : ""}" data-plan-task="${esc(x.id)}"><button type="button" class="pl-chk" data-cal-task="${esc(x.id)}" aria-label="${T("Отметить", "Toggle")}">${x.done ? "✓" : ""}</button><span class="pl-t">${esc(x.title || T("Без названия", "Untitled"))}</span>${s.length ? `<span class="pl-b">${k}/${s.length}</span>` : ""}${x.priority ? `<span class="pl-p">${pr[x.priority]}</span>` : ""}${x.due && x.due < ymd ? `<span class="pl-b warn">${esc(cParse(x.due).toLocaleDateString(cLoc(), { day: "numeric", month: "short" }))}</span>` : ""}</div>`; };
   const ev = o => `<button type="button" class="pl-row pl-ev" data-occ="${esc(occKey(o))}"><span class="pl-time">${o.e.allDay ? T("весь день", "all day") : esc(cTimeLabel(o.s))}</span><span class="cal-dot c-${o.e.color || 0}"></span><span class="pl-t">${esc(o.e.title || T("Без названия", "Untitled"))}</span></button>`;
   const sec = (h, rows) => rows ? `<div class="pl-sec"><div class="pl-h">${h}</div><div class="pl-card">${rows}</div></div>` : "";
   const body = sec(T("Просрочено", "Overdue"), over.map(task).join("")) + sec(T("Сегодня", "Today"), occ.map(ev).join("") + today.map(task).join("") + done.map(task).join("")) + sec(T("Без срока", "No date"), none.map(task).join(""));
