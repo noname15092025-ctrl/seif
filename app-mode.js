@@ -15,7 +15,7 @@
   const native = (typeof NATIVE !== "undefined" && NATIVE) || forced;
   const mq = window.matchMedia ? matchMedia("(max-width: 760px)") : { matches: false };
   const H = document.documentElement;
-  const applyMode = () => H.classList.toggle("is-app", native || mq.matches);
+  const applyMode = () => H.classList.toggle("is-app", !!native); // вид приложения — только в нативной сборке (или ?app=1), в браузере телефона — обычный сайт
   H.classList.toggle("is-native", native);
   try { const plat = window.Capacitor && Capacitor.getPlatform ? Capacitor.getPlatform() : ""; H.classList.toggle("is-ios", plat === "ios" || /[?&]ios=1\b/.test(location.search)); } catch {}
   H.classList.add("is-glass"); // стеклянный стиль — и в приложении, и на сайте (на компьютере тоже)
