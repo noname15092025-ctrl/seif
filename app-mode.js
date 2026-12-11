@@ -766,7 +766,7 @@ document.addEventListener("click", e => {
       (typeof view !== "undefined" && view === "calendar" && t.closest("#list .cal-v-month, #list .cal-v-week")); // в Плане свайп по сетке месяца листает месяцы
   };
   const idx = () => ORDER.indexOf(typeof view !== "undefined" ? view : "home");
-  const go = (p, x, ms, op) => { p.style.transition = ms ? `transform ${ms}ms cubic-bezier(.25,.1,.25,1), opacity ${ms}ms ease` : "none"; p.style.transform = x ? `translate3d(${x}px,0,0)` : ""; p.style.opacity = op == null ? "" : String(op); };
+  const go = (p, x, ms, op) => { p.style.transition = ms ? `transform ${ms}ms cubic-bezier(.25,.1,.25,1), opacity ${ms}ms ease` : "none"; p.style.transform = x ? `translate3d(${x}px,0,0)` : ""; p.style.opacity = ""; }; // v278: без прозрачности при свайпе
   document.addEventListener("touchstart", e => {
     mode = null; if (e.touches.length !== 1 || blocked(e.target)) return;
     const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); dx = 0; mode = "?";
