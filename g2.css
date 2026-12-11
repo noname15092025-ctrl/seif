@@ -1831,3 +1831,17 @@ html.is-ios:root body #list.nstack > .tile-new.tile-new{width:100%!important;max
 html.is-ios:root body #list.nstack > .tile-new.tile-new svg{width:15px!important;height:15px!important}
 html.is-ios:root body #list.nstack > .tile-new.tile-new *{font-size:15px!important;font-weight:500!important}
 html.is-ios:root body #v-vault #list.nstack.nstack > .tile.tile-new.tile-new{border:1px dashed rgba(255,255,255,.2)!important;border-style:dashed!important}
+/* v279 телефон: один стиль «Отмена | Сохранить» во всех окнах — две равные кнопки внизу, отмена слева (тёмная), действие справа (белая); крестик всегда справа вверху */
+html.is-ios:root body .cal-pop .cp-actions,html.is-ios:root body #form-card .d-btns.d-btns{position:sticky;bottom:0;z-index:5;display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0 0!important;padding:12px 0 calc(4px + env(safe-area-inset-bottom,0px))!important;background:linear-gradient(to bottom,rgba(28,29,32,0),#1c1d20 30%)!important}
+html.is-ios:root body .cal-pop .cp-actions > span{display:none!important}
+html.is-ios:root body .cal-pop .cp-actions > button,html.is-ios:root body #form-card .d-btns.d-btns > button{width:100%!important;min-width:0!important;height:50px!important;margin:0!important;padding:0 12px!important;border-radius:25px!important;font-size:16px!important;font-weight:600!important;box-shadow:none!important;transform:none!important}
+html.is-ios:root body .cal-pop .cp-actions > .ghost,html.is-ios:root body #form-card .d-btns.d-btns > .ghost{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.12)!important;color:#F2F2F4!important;order:1}
+html.is-ios:root body .cal-pop .cp-actions > .cp-save,html.is-ios:root body #form-card .d-btns.d-btns > #b-add{background:#F2F2F4!important;border:1px solid #F2F2F4!important;color:#0b0b0d!important;order:2}
+html.is-ios:root body .cal-pop .cp-actions > .cp-save:only-of-type{grid-column:1 / -1}
+html.is-ios:root body .cal-pop .cp-actions > .cp-del{grid-column:1 / -1;order:0;height:44px!important;background:transparent!important;border:0!important;color:#FF6B6B!important;font-weight:500!important}
+/* крестик: всегда виден справа вверху */
+html.is-ios:root body .cal-pop .cp-top{position:sticky;top:0;z-index:6}
+html.is-ios:root body .cal-pop .cp-x{width:40px!important;height:40px!important;border-radius:50%!important;display:grid!important;place-items:center;background:rgba(255,255,255,.1)!important;border:1px solid rgba(255,255,255,.14)!important;color:#F2F2F4!important;font-size:17px!important;padding:0!important}
+html.is-ios:root body #form-card .d-head{position:sticky;top:0;z-index:6;display:flex!important;align-items:center;gap:10px}
+html.is-ios:root body .cal-pop-ov .cal-pop > .cp-top.cp-top{position:sticky!important;top:0!important;left:auto!important;right:auto!important;height:0!important;margin:0!important;padding:0!important;overflow:visible!important;display:flex!important;justify-content:flex-end;z-index:8}
+html.is-ios:root body .cal-pop-ov .cal-pop > .cp-top.cp-top .cp-x{position:relative!important;top:14px!important;right:2px!important;box-shadow:0 4px 14px rgba(0,0,0,.45)}
