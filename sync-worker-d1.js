@@ -138,12 +138,12 @@ async function tgWebhook(req, env) {
     if (old && old.vault !== chat) await env.DB.prepare("DELETE FROM vaults WHERE id=?").bind("c~" + old.vault).run();
     await env.DB.prepare("INSERT OR REPLACE INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)").bind("c~" + chat, "tgchat", Date.now(), JSON.stringify({ box, key }), "").run();
     await env.DB.prepare("INSERT OR REPLACE INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)").bind("k~" + box, "tgbox", Date.now(), chat, "").run();
-    await tgSend(env, chat, "✓ Подключено к SHUT.\n\nПересылайте сюда списки:\n• список придёт одной задачей в План, а строки станут её подзадачами;\n• первая строка с двоеточием («В аптеке:») — название задачи; «Купить» или /buy — задача «Покупки».\n\nПароли сюда не отправляйте: бот видит текст сообщения.");
+    await tgSend(env, chat, "✓ Подключено к SHUT.\n\nПересылайте сюда списки — каждый пункт с новой строки:\n• список придёт задачей в План, строки станут подзадачами;\n• строка с двоеточием («В аптеке:») или пустая строка начинает новую задачу.\n\nОтключить: /stop. Пароли сюда не отправляйте: бот видит текст сообщения.");
     return new Response("ok");
   }
   const row = await env.DB.prepare("SELECT vault FROM vaults WHERE id=? AND a='tgchat'").bind("c~" + chat).first();
   if (/^\/start\b/.test(text) || /^\/help\b/.test(text) || !row) {
-    await tgSend(env, chat, row ? "Пришлите список: он придёт одной задачей, строки — подзадачи. Первая строка с двоеточием станет названием." : "Этот бот добавляет списки дел и покупок в SHUT.\n\nЧтобы подключить: откройте SHUT → профиль (или Настройки) → «Telegram-бот» → «Подключить».");
+    await tgSend(env, chat, row ? "Пришлите список — каждый пункт с новой строки. Строка с двоеточием или пустая строка начинает новую задачу. Отключить: /stop." : "Этот бот добавляет списки дел и покупок в SHUT.\n\nЧтобы подключить: откройте SHUT → профиль (или Настройки) → «Telegram-бот» → «Подключить».");
     return new Response("ok");
   }
   if (/^\/stop\b/.test(text)) {

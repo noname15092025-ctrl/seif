@@ -12,28 +12,28 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#0A0A0A">
 <title>SHUT — хранилище</title>
-<link rel="icon" href="shield.svg?v=288" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=288">
+<link rel="icon" href="shield.svg?v=289" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=289">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=288">
-<link rel="stylesheet" href="g2.css?v=288">
+<link rel="stylesheet" href="style.css?v=289">
+<link rel="stylesheet" href="g2.css?v=289">
 <script src="wordlist.js" defer></script>
 <script src="argon2.js" defer></script>
-<script src="xchacha.js?v=288" defer></script>
-<script src="md.js?v=288" defer></script>
-<script src="merge.js?v=288" defer></script>
-<script src="qr.js?v=288" defer></script>
-<script src="loyalty.js?v=288" defer></script>
-<script src="calendar.js?v=288" defer></script>
-<script src="datepicker.js?v=288" defer></script>
-<script src="app.js?v=288" defer></script>
-<script src="passkey.js?v=288" defer></script>
-<script src="notes-plus.js?v=288" defer></script>
-<script src="tasks-plus.js?v=288" defer></script>
-<script src="ux-plus.js?v=288" defer></script>
-<script src="devlink.js?v=288" defer></script>
-<script src="app-mode.js?v=288" defer></script>
-<script src="tg-inbox.js?v=288" defer></script>
+<script src="xchacha.js?v=289" defer></script>
+<script src="md.js?v=289" defer></script>
+<script src="merge.js?v=289" defer></script>
+<script src="qr.js?v=289" defer></script>
+<script src="loyalty.js?v=289" defer></script>
+<script src="calendar.js?v=289" defer></script>
+<script src="datepicker.js?v=289" defer></script>
+<script src="app.js?v=289" defer></script>
+<script src="passkey.js?v=289" defer></script>
+<script src="notes-plus.js?v=289" defer></script>
+<script src="tasks-plus.js?v=289" defer></script>
+<script src="ux-plus.js?v=289" defer></script>
+<script src="devlink.js?v=289" defer></script>
+<script src="app-mode.js?v=289" defer></script>
+<script src="tg-inbox.js?v=289" defer></script>
 </head>
 <body>
 <svg width="0" height="0" class="sprite" aria-hidden="true">
@@ -593,6 +593,16 @@
         <li><b>Календарь</b> — события по дням, неделям и месяцам, с повторами.</li>
         <li><b>Заметки</b> — свободный текст списком или плиткой. Новая заметка сохраняется, когда вы нажмёте «Готово». Если закрыть её с несохранённым текстом, SHUT спросит, сбросить ли его.</li>
         <li>Дела на сегодня видны на главной. Задачи, события и заметки шифруются так же, как пароли.</li>
+      </ul>
+      <h3><i>L</i>Telegram-бот</h3>
+      <ul>
+        <li>Бот @shut_inbox_bot принимает списки дел и покупок и кладёт их в План — на всех устройствах и на сайте.</li>
+        <li><b>Подключение:</b> профиль (или «Настройки») → <b>«Telegram-бот»</b> → <b>«Подключить»</b> → откроется Telegram → нажмите <b>«Старт»</b>. Бот ответит «✓ Подключено к SHUT».</li>
+        <li>Подключится тот Telegram-аккаунт, где нажали «Старт». Ссылка одноразовая и действует 15 минут — никому её не пересылайте.</li>
+        <li><b>Как писать:</b> каждый пункт с новой строки. Строка с двоеточием («В аптеке:») или пустая строка начинает новую задачу, строки под ней — подзадачи. Нумерация и маркеры убираются сами.</li>
+        <li>Присланное появится в течение минуты, пока SHUT открыт, или при следующем входе.</li>
+        <li><b>Отключить:</b> «Telegram-бот» → «Отключить» или команда /stop в боте.</li>
+        <li>Бот видит текст сообщений, поэтому пароли ему не отправляйте. В сейф он попадает уже зашифрованным, сам сейф бот не видит.</li>
       </ul>
       <h3><i>L</i>Синхронизация</h3>
       <ul>

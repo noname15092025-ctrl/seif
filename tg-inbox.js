@@ -83,8 +83,9 @@
       <div class="cp-top"><span class="cp-grip"></span><button type="button" class="cp-x" data-tg-x aria-label="${T("Закрыть", "Close")}">✕</button></div>
       <h3 class="tg-h">${T("Telegram-бот", "Telegram bot")}</h3>
       <p class="tg-p">${T("Пересылайте боту списки — они появятся в SHUT на всех устройствах и на сайте.", "Forward lists to the bot — they appear in SHUT on all your devices and the website.")}</p>
-      <ul class="tg-ul"><li>${T("Список придёт одной задачей в План, строки станут подзадачами.", "A list arrives as one task in Plan, lines become subtasks.")}</li>
-        <li>${T("Первая строка с двоеточием («В аптеке:») станет названием задачи.", "A first line ending with a colon becomes the task title.")}</li></ul>
+      <ul class="tg-ul"><li>${T("Каждый пункт — с новой строки. Список придёт задачей в План, строки станут подзадачами.", "One item per line. A list arrives as a task in Plan, lines become subtasks.")}</li>
+        <li>${T("Разделы: строка с двоеточием («В аптеке:») или пустая строка начинает новую задачу.", "Sections: a line ending with a colon or a blank line starts a new task.")}</li>
+        <li>${T("Подключится тот Telegram, где вы нажмёте «Старт». Ссылка одноразовая, действует 15 минут.", "The Telegram account that presses Start gets linked. The link is single-use, valid 15 minutes.")}</li></ul>
       <p class="tg-warn">${T("Бот видит текст, который вы ему отправляете, поэтому пароли туда не пересылайте. Сейф и его ключ бот не видит.", "The bot sees the text you send it, so don't send passwords. The bot never sees your vault or its key.")}</p>
       <p class="tg-st" data-tg-st>${T("Проверяю…", "Checking…")}</p>
       <div class="cp-actions"><span></span><button type="button" class="ghost" data-tg-off hidden>${T("Отключить", "Disconnect")}</button><button type="button" class="cp-save" data-tg-on>${T("Подключить", "Connect")}</button></div></div>`;
