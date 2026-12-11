@@ -1856,3 +1856,5 @@ html.is-ios:root body .cal-pop-ov .cal-pop > .cp-top.cp-top .cp-x{position:relat
 html:root body .tg-pop .cp-actions > [hidden]{display:none!important}
 html:root body .tg-pop .cp-actions > [hidden] + .cp-save{grid-column:1 / -1}
 html:root body .tg-pop .cp-actions > a.tg-open{display:flex;align-items:center;justify-content:center;text-decoration:none;grid-column:1 / -1}
+/* v285 сайт на ПК: колесо мыши снова прокручивает страницу (overflow-x:clip у html+body блокировал прокрутку окна); боковой вылет режем у самих экранов */
+@media (min-width:900px) and (pointer:fine){html:not(.is-ios):not(.is-app),html:not(.is-ios):not(.is-app) body{overflow-x:visible!important}html:not(.is-ios):not(.is-app) body > section{overflow-x:clip}}

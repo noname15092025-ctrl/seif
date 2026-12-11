@@ -133,12 +133,12 @@ async function tgWebhook(req, env) {
     if (old && old.vault !== chat) await env.DB.prepare("DELETE FROM vaults WHERE id=?").bind("c~" + old.vault).run();
     await env.DB.prepare("INSERT OR REPLACE INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)").bind("c~" + chat, "tgchat", Date.now(), JSON.stringify({ box, key }), "").run();
     await env.DB.prepare("INSERT OR REPLACE INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)").bind("k~" + box, "tgbox", Date.now(), chat, "").run();
-    await tgSend(env, chat, "✓ Подключено к SHUT.\n\nПересылайте сюда списки:\n• каждая строка — отдельная задача в Плане;\n• если первая строка «Купить» или «Покупки» (или команда /buy) — получится список покупок в Заметках.\n\nПароли сюда не отправляйте: бот видит текст сообщения.");
+    await tgSend(env, chat, "✓ Подключено к SHUT.\n\nПересылайте сюда списки:\n• список придёт одной задачей в План, а строки станут её подзадачами;\n• первая строка с двоеточием («В аптеке:») — название задачи; «Купить» или /buy — задача «Покупки».\n\nПароли сюда не отправляйте: бот видит текст сообщения.");
     return new Response("ok");
   }
   const row = await env.DB.prepare("SELECT vault FROM vaults WHERE id=? AND a='tgchat'").bind("c~" + chat).first();
   if (/^\/start\b/.test(text) || /^\/help\b/.test(text) || !row) {
-    await tgSend(env, chat, row ? "Пришлите список: каждая строка — задача. Первая строка «Купить» или команда /buy — список покупок." : "Этот бот добавляет списки дел и покупок в SHUT.\n\nЧтобы подключить: откройте SHUT → профиль (или Настройки) → «Telegram-бот» → «Подключить».");
+    await tgSend(env, chat, row ? "Пришлите список: он придёт одной задачей, строки — подзадачи. Первая строка с двоеточием станет названием." : "Этот бот добавляет списки дел и покупок в SHUT.\n\nЧтобы подключить: откройте SHUT → профиль (или Настройки) → «Telegram-бот» → «Подключить».");
     return new Response("ok");
   }
   if (/^\/stop\b/.test(text)) {
@@ -155,7 +155,7 @@ async function tgWebhook(req, env) {
   const ts = Date.now(), sealed = await tgSeal(key, { mode: p.mode, items: p.items, ts });
   await env.DB.prepare("INSERT INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)").bind("i~" + box + "~" + ts + "~" + b64e(crypto.getRandomValues(new Uint8Array(6))).replace(/[^A-Za-z0-9]/g, ""), "inbox", ts, JSON.stringify(sealed), "").run();
   const k = p.items.length;
-  await tgSend(env, chat, p.mode === "shop" ? `✓ Список покупок: ${k} ${k % 10 === 1 && k % 100 !== 11 ? "пункт" : (k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 10 || k % 100 >= 20)) ? "пункта" : "пунктов"}. Появится в Заметках SHUT.` : `✓ Добавлено задач: ${k}. Появятся в Плане SHUT.`);
+  await tgSend(env, chat, p.mode === "shop" ? `✓ Список из ${k} ${k % 10 === 1 && k % 100 !== 11 ? "пункта" : "пунктов"} — появится в Плане SHUT одной задачей.` : (k === 1 ? "✓ Задача появится в Плане SHUT." : `✓ Список из ${k} ${k % 10 === 1 && k % 100 !== 11 ? "пункта" : "пунктов"} — появится в Плане SHUT одной задачей.`));
   return new Response("ok");
 }
 async function tgRoute(req, env, url) {

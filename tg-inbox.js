@@ -36,12 +36,15 @@
         try {
           const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: Uint8Array.from(atob(it.data.iv), c => c.charCodeAt(0)) }, key, Uint8Array.from(atob(it.data.ct), c => c.charCodeAt(0)));
           const m = JSON.parse(new TextDecoder().decode(pt)); const items = (m.items || []).map(s => String(s).slice(0, 200)).filter(Boolean);
-          if (m.mode === "shop") {
-            entries.push({ type: "page", id: b64(rand(9)), title: T("Покупки · ", "Shopping · ") + fmtDay(), body: items.map(s => "- [ ] " + s).join("\n"), created: now, updated: now, src: "tg" });
+          // v285: список приходит ОДНОЙ задачей с подзадачами. Заголовок — первая строка, если она «шапка» («В аптеке:», «Купить»),
+          // иначе «Покупки · дата» / «Дела · дата». Один пункт — просто задача.
+          let title = "", subs = items.slice();
+          if (subs.length > 1 && /[:：]\s*$/.test(subs[0])) title = subs.shift().replace(/[:：]\s*$/, "").trim();
+          if (subs.length === 1 && !title) { entries.push({ type: "task", id: b64(rand(9)), title: subs[0], done: false, priority: 0, due: "", created: now, updated: now, src: "tg" }); added += 1; }
+          else if (subs.length) {
+            if (!title) title = (m.mode === "shop" ? T("Покупки", "Shopping") : T("Дела", "To-do")) + " · " + fmtDay();
+            entries.push({ type: "task", id: b64(rand(9)), title, done: false, priority: 0, due: "", subs: subs.map(t => ({ t, done: false })), created: now, updated: now, src: "tg" });
             added += 1;
-          } else {
-            items.forEach((s, i) => entries.push({ type: "task", id: b64(rand(9)), title: s, done: false, priority: 0, due: "", created: now + i, updated: now + i, src: "tg" }));
-            added += items.length;
           }
           done.push(it.k);
         } catch { done.push(it.k); } // нечитаемое (старый ключ) — убираем, чтобы не застревало
@@ -69,8 +72,8 @@
       <div class="cp-top"><span class="cp-grip"></span><button type="button" class="cp-x" data-tg-x aria-label="${T("Закрыть", "Close")}">✕</button></div>
       <h3 class="tg-h">${T("Telegram-бот", "Telegram bot")}</h3>
       <p class="tg-p">${T("Пересылайте боту списки — они появятся в SHUT на всех устройствах и на сайте.", "Forward lists to the bot — they appear in SHUT on all your devices and the website.")}</p>
-      <ul class="tg-ul"><li>${T("Каждая строка — отдельная задача в Плане.", "Each line becomes a task in Plan.")}</li>
-        <li>${T("Первая строка «Купить» или «Покупки» (или /buy) — список покупок в Заметках.", "First line “Buy” or “Shopping” (or /buy) — a shopping list in Notes.")}</li></ul>
+      <ul class="tg-ul"><li>${T("Список придёт одной задачей в План, строки станут подзадачами.", "A list arrives as one task in Plan, lines become subtasks.")}</li>
+        <li>${T("Первая строка с двоеточием («В аптеке:») станет названием задачи.", "A first line ending with a colon becomes the task title.")}</li></ul>
       <p class="tg-warn">${T("Бот видит текст, который вы ему отправляете, поэтому пароли туда не пересылайте. Сейф и его ключ бот не видит.", "The bot sees the text you send it, so don't send passwords. The bot never sees your vault or its key.")}</p>
       <p class="tg-st" data-tg-st>${T("Проверяю…", "Checking…")}</p>
       <div class="cp-actions"><span></span><button type="button" class="ghost" data-tg-off hidden>${T("Отключить", "Disconnect")}</button><button type="button" class="cp-save" data-tg-on>${T("Подключить", "Connect")}</button></div></div>`;
