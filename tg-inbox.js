@@ -86,14 +86,27 @@
     on.onclick = async () => {
       if (on.dataset.linked) { window.open(`https://t.me/${info.bot}`, "_blank", "noopener"); return; }
       on.disabled = true;
+      // окно открываем сразу по нажатию — иначе браузер заблокирует его как всплывающее
+      const win = window.open("about:blank", "_blank");
+      let why = "";
       try {
         const code = b64(rand(18)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
         const { b64: key } = await inboxKey();
-        await api("/tg/link", "PUT", { code, key });
-        window.open(`https://t.me/${info.bot}?start=${code}`, "_blank", "noopener");
+        try { await api("/tg/link", "PUT", { code, key }); }
+        catch (e) {
+          why = e.message;
+          // сейфа ещё нет на этом сервере (или он старее) — отправляем и пробуем снова
+          if (/403|404/.test(why) && typeof syncPush === "function") { await syncPush(store.get()).catch(() => {}); await api("/tg/link", "PUT", { code, key }); why = ""; }
+          else throw e;
+        }
+        const url = `https://t.me/${info.bot}?start=${code}`;
+        if (win && !win.closed) win.location.href = url; else location.href = url;
         st.textContent = T("Нажмите «Старт» в Telegram — и можно присылать списки.", "Press “Start” in Telegram, then send lists.");
         setTimeout(refresh, 8000);
-      } catch { st.textContent = T("Не получилось. Попробуйте ещё раз.", "Failed. Try again."); }
+      } catch (e) {
+        try { win && win.close(); } catch {}
+        st.textContent = T("Не получилось подключить", "Couldn't connect") + " (" + (why || e.message || "?") + "). " + T("Попробуйте ещё раз.", "Try again.");
+      }
       on.disabled = false;
     };
     off.onclick = async () => { try { await api("/tg/link", "DELETE"); } catch {} refresh(); };
