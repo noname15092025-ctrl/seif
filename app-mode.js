@@ -93,7 +93,7 @@
     const s = $("search"), chips = $("vault-chips"), head = $("ws-head");
     const anchor = v === "vault" ? chips : (v === "tasks" || v === "notes") && head && !head.classList.contains("hidden") ? head : null;
     if (on() && (anchor || v === "calendar")) {
-      if (anchor && v === "vault" && H.classList.contains("is-ios")) { const ls = document.querySelector("#v-vault .list-sub"); if (ls && sHold.parentNode !== ls) ls.prepend(sHold); } // телефон: лупа в строке «N записей»
+      if (H.classList.contains("is-ios") && (v === "vault" || v === "notes" || v === "calendar")) { const ls = document.querySelector("#v-vault .list-sub"); if (ls && sHold.parentNode !== ls) ls.prepend(sHold); } // телефон: лупа в строке «N записей»
       else if (anchor && v === "vault") { if (sHold.nextElementSibling !== anchor) anchor.before(sHold); } // в сейфе — над фильтрами, как в макете
       else if (anchor) { if (sHold.previousElementSibling !== anchor) anchor.after(sHold); }
       else if (sHold.nextElementSibling !== $("list")) $("list").before(sHold);

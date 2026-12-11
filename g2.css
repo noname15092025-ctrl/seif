@@ -1776,3 +1776,24 @@ html.is-ios:root body .wl.wl-gen .wl-card{opacity:1!important;-webkit-backdrop-f
 html.is-ios:root body .wl.wl-gen .wl-card.wl-card,html.is-ios:root body .wl.wl-gen .wl-card.big.big{background:linear-gradient(rgba(255,255,255,.075),rgba(255,255,255,.035))!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.08)!important}
 /* v268 телефон: карточки сейфа и заметок — полностью непрозрачные, ровный графит */
 html.is-ios:root body .wl.wl-gen .wl-card.wl-card,html.is-ios:root body .wl.wl-gen .wl-card.big.big,html.is-ios:root body #list.nstack.nstack > .tile.tile{background:#1c1d20!important;background-image:none!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.08),0 -6px 14px rgba(0,0,0,.35)!important;opacity:1!important}
+/* v269 телефон: редактор заметки не должен проступать поверх записи сейфа / формы «Новая запись» */
+html.is-ios:root body #v-vault:not(.ws-notes) #note-editor{display:none!important}
+html.is-ios:root body #detail:has(#detail-view:not(.hidden)) #note-editor,html.is-ios:root body #detail:has(#form-card:not(.hidden)) #note-editor{display:none!important}
+html.is-ios:root body #v-vault#v-vault:not(.ws-notes) #note-editor#note-editor,html.is-ios:root body #note-editor#note-editor.hidden{display:none!important}
+/* План: лупа — кружком рядом с аватаром, по нажатию раскрывается полосой поиска под шапкой */
+html.is-ios:root body #v-vault.ws-cal .list-sub{display:flex!important;position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 34px);right:64px;left:16px;height:40px;z-index:60;justify-content:flex-end;pointer-events:none;margin:0!important;padding:0!important}
+html.is-ios:root body #v-vault.ws-cal .list-sub > *:not(.app-vsearch){display:none!important}
+html.is-ios:root body #v-vault.ws-cal .list-sub .app-vsearch{pointer-events:auto;margin-left:auto!important}
+html.is-ios:root body #v-vault.ws-cal .list-sub .app-vsearch.open{left:0!important;right:0!important}
+html.is-ios:root body #v-vault.ws-cal .list-sub.list-sub{left:16px!important;right:68px!important;justify-content:flex-start!important}
+html.is-ios:root body #v-vault.ws-cal .list-sub .app-vsearch{margin-left:0!important}
+html.is-ios:root body #v-vault.ws-cal #list{margin-top:58px!important}
+html.is-ios:root body #v-vault.ws-cal .list-sub .app-vsearch.open.open{position:relative!important;transform:none!important;top:auto!important;flex:0 0 auto!important;width:calc(100vw / .94 - 100px)!important}
+/* v270 телефон: все лупы — в одном месте, слева от аватара (как на Главной) */
+html.is-ios:root body #v-vault .list-sub .app-vsearch.app-vsearch{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 34px)!important;right:64px!important;left:auto!important;bottom:auto!important;width:40px!important;height:40px!important;margin:0!important;z-index:60;transform:none!important;background:linear-gradient(160deg,rgba(80,82,90,.7),rgba(30,31,36,.85))!important;border:1px solid rgba(255,255,255,.16)!important}
+html.is-ios:root body #v-vault .list-sub .app-vsearch.app-vsearch .app-vsearch-ic{stroke:#F2F2F4;left:10px!important;top:10px!important}
+html.is-ios:root body #v-vault .list-sub .app-vsearch.app-vsearch.open{left:16px!important;width:auto!important;border-radius:20px!important;background:#1c1d20!important}
+html.is-ios:root body #v-vault.ws-cal .list-sub.list-sub{position:static!important;height:0!important;overflow:visible}
+html.is-ios:root body #v-vault.ws-vault .ws-head .rec-toggle{margin-right:50px!important}
+html.is-ios:root body #v-vault.ws-vault .g2-hero-top .g2-seg{margin-right:44px!important}
+html.is-ios:root body #v-vault.ws-vault .g2-hero-top .g2-seg.g2-seg{position:relative!important;right:44px!important}
