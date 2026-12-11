@@ -36,10 +36,20 @@
         try {
           const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: Uint8Array.from(atob(it.data.iv), c => c.charCodeAt(0)) }, key, Uint8Array.from(atob(it.data.ct), c => c.charCodeAt(0)));
           const m = JSON.parse(new TextDecoder().decode(pt)); const items = (m.items || []).map(s => String(s).slice(0, 200)).filter(Boolean);
-          // v287: строка с двоеточием («В аптеке:») начинает отдельную задачу; всё до неё — «Дела/Покупки · дата».
-          const groups = []; let g = { title: "", subs: [] };
-          for (const s of items) { if (/[:：]\s*$/.test(s)) { if (g.title || g.subs.length) groups.push(g); g = { title: s.replace(/[:：]\s*$/, "").trim(), subs: [] }; } else g.subs.push(s); }
-          if (g.title || g.subs.length) groups.push(g);
+          // v288: разделы. Новый раздел начинается со строки с двоеточием («В санте:») или после пустой строки,
+          // если в разделе больше одной строки — тогда первая строка и есть название («В аптеке»).
+          const raw = (m.items || []).map(s => String(s).slice(0, 200));
+          const blocks = [[]]; for (const s of raw) { if (s === "") { if (blocks[blocks.length - 1].length) blocks.push([]); } else blocks[blocks.length - 1].push(s); }
+          const groups = [];
+          blocks.forEach((b, bi) => {
+            let g = null;
+            b.forEach((s, i) => {
+              const head = /[:：]\s*$/.test(s) || (i === 0 && bi > 0 && b.length > 1);
+              if (head) { if (g) groups.push(g); g = { title: s.replace(/[:：]\s*$/, "").trim(), subs: [] }; }
+              else { if (!g) g = { title: "", subs: [] }; g.subs.push(s); }
+            });
+            if (g) groups.push(g);
+          });
           for (const gr of groups) {
             if (!gr.subs.length) { if (gr.title) { entries.push({ type: "task", id: b64(rand(9)), title: gr.title, done: false, priority: 0, due: "", created: now, updated: now, src: "tg" }); added += 1; } continue; }
             if (gr.subs.length === 1 && !gr.title) { entries.push({ type: "task", id: b64(rand(9)), title: gr.subs[0], done: false, priority: 0, due: "", created: now, updated: now, src: "tg" }); added += 1; continue; }

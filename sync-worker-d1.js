@@ -102,15 +102,20 @@ async function tgSend(env, chat, text) {
   try { await fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }) }); } catch {}
 }
 function tgParse(text) {
-  let lines = String(text || "").replace(/\r/g, "").split("\n").map(s => s.trim()).filter(Boolean);
+  // пустые строки сохраняем как "" — по ним приложение делит список на разделы («В аптеке», «В миле»…)
+  let lines = String(text || "").replace(/\r/g, "").split("\n").map(s => s.trim());
+  while (lines.length && !lines[0]) lines.shift();
   let mode = "task";
+  const KW = /^(купить|покупки|список покупок|shopping|buy)\s*(?:[:\-—]\s*|$)/i; // ключевое слово целиком, а не начало фразы
   if (lines.length && /^\/(buy|shop)\b/i.test(lines[0])) { mode = "shop"; lines[0] = lines[0].replace(/^\/\w+(@\w+)?\s*/, ""); }
   else if (lines.length && /^\/(task|todo)\b/i.test(lines[0])) { lines[0] = lines[0].replace(/^\/\w+(@\w+)?\s*/, ""); }
-  else if (lines.length && /^(купить|покупки|список покупок|в магазин|магазин|shopping|buy)\s*[:\-—]?/i.test(lines[0])) { mode = "shop"; lines[0] = lines[0].replace(/^(купить|покупки|список покупок|в магазин|магазин|shopping|buy)\s*[:\-—]?\s*/i, ""); }
-  lines = lines.filter(Boolean);
-  if (lines.length === 1 && /[,;]/.test(lines[0])) lines = lines[0].split(/[,;]/);
-  const items = lines.map(s => s.replace(/^\s*(?:[-–—•*·▪✓✔☐☑]|\[[ xх]?\]|\d+[.)])\s*/i, "").replace(/^\[[ xх]?\]\s*/i, "").trim()).filter(Boolean).map(s => s.slice(0, 200)).slice(0, TG_ITEMS_MAX);
-  return { mode, items };
+  else if (lines.length && KW.test(lines[0])) { mode = "shop"; lines[0] = lines[0].replace(KW, ""); }
+  const nonEmpty = lines.filter(Boolean);
+  if (nonEmpty.length === 1 && /[,;]/.test(nonEmpty[0]) && !/[:：]\s*$/.test(nonEmpty[0])) lines = nonEmpty[0].split(/[,;]/);
+  const clean = s => s.replace(/^\s*(?:[-–—•*·▪✓✔☐☑]|\[[ xх]?\]|\d+[.)])\s*/i, "").replace(/^\[[ xх]?\]\s*/i, "").trim().slice(0, 200);
+  const items = []; for (const l of lines) { const c = l ? clean(l) : ""; if (c || (items.length && items[items.length - 1] !== "")) items.push(c); }
+  while (items.length && items[items.length - 1] === "") items.pop();
+  return { mode, items: items.slice(0, TG_ITEMS_MAX) };
 }
 async function tgSeal(keyB64, obj) {
   const key = await crypto.subtle.importKey("raw", b64d(keyB64), "AES-GCM", false, ["encrypt"]);
@@ -148,14 +153,15 @@ async function tgWebhook(req, env) {
     return new Response("ok");
   }
   const p = tgParse(text);
-  if (!p.items.length) { await tgSend(env, chat, "Не нашёл пунктов. Пришлите текст: каждая строка — отдельный пункт."); return new Response("ok"); }
+  const k = p.items.filter(Boolean).length;
+  if (!k) { await tgSend(env, chat, "Не нашёл пунктов. Пришлите текст: каждая строка — отдельный пункт."); return new Response("ok"); }
   const { box, key } = JSON.parse(row.vault);
   const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM vaults WHERE id LIKE ? AND a='inbox'").bind("i~" + box + "~%").first();
   if (n && n.n >= TG_INBOX_MAX) { await tgSend(env, chat, "Ящик переполнен — откройте SHUT, чтобы забрать присланное."); return new Response("ok"); }
   const ts = Date.now(), sealed = await tgSeal(key, { mode: p.mode, items: p.items, ts });
   await env.DB.prepare("INSERT INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)").bind("i~" + box + "~" + ts + "~" + b64e(crypto.getRandomValues(new Uint8Array(6))).replace(/[^A-Za-z0-9]/g, ""), "inbox", ts, JSON.stringify(sealed), "").run();
-  const k = p.items.length;
-  await tgSend(env, chat, p.mode === "shop" ? `✓ Список из ${k} ${k % 10 === 1 && k % 100 !== 11 ? "пункта" : "пунктов"} — появится в Плане SHUT одной задачей.` : (k === 1 ? "✓ Задача появится в Плане SHUT." : `✓ Список из ${k} ${k % 10 === 1 && k % 100 !== 11 ? "пункта" : "пунктов"} — появится в Плане SHUT одной задачей.`));
+
+  await tgSend(env, chat, `✓ Получено пунктов: ${k}. Появится в Плане SHUT.`);
   return new Response("ok");
 }
 async function tgRoute(req, env, url) {
