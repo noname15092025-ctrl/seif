@@ -3,7 +3,11 @@
    (ключ ящика выводится из ключа сейфа через HKDF — одинаковый на всех ваших устройствах, сам ключ сейфа никуда не уходит).
    Приложение при синхронизации забирает ящик, расшифровывает и добавляет задачи в План, а покупки — заметкой-чеклистом. */
 (() => {
-  const TGURL = () => { const u = typeof syncUrls === "function" ? syncUrls() : []; return u.find(x => /d1/.test(x)) || u[0] || ""; };
+  // бот живёт в D1-воркере; если в настройках указан только другой сервер — всё равно идём в D1
+  const TG_D1 = "https://vault-sync-d1.noname15092025.workers.dev";
+  const TGURL = () => { const u = typeof syncUrls === "function" ? syncUrls() : []; return u.find(x => /d1/.test(x)) || TG_D1; };
+  // положить копию сейфа (шифротекст) на D1, чтобы сервер бота узнал владельца
+  async function seedD1() { const s = store.get(); if (!s || !s.vault) return; const v = Math.max(Date.now(), (+s.syncV || 0) + 1); await fetch(TGURL() + "/v?id=" + s.syncId, { method: "PUT", headers: { Authorization: "Bearer " + s.syncAuth, "Content-Type": "application/json" }, body: JSON.stringify({ v, vault: s.vault, name: typeof syncNameEncode === "function" ? await syncNameEncode(s.name) : "" }), referrerPolicy: "no-referrer" }); }
   const creds = () => { try { const s = store.get(); return s && s.syncId && s.syncAuth ? { id: s.syncId, auth: s.syncAuth } : null; } catch { return null; } };
   async function inboxKey() {
     const l2 = typeof L2 !== "undefined" && L2.get(vaultKey); if (!l2) throw new Error("nokey"); // ключ второго слоя (тоже из ключа сейфа); сам ключ сейфа не экспортируется
@@ -96,7 +100,7 @@
         catch (e) {
           why = e.message;
           // сейфа ещё нет на этом сервере (или он старее) — отправляем и пробуем снова
-          if (/403|404/.test(why) && typeof syncPush === "function") { await syncPush(store.get()).catch(() => {}); await api("/tg/link", "PUT", { code, key }); why = ""; }
+          if (/403|404/.test(why)) { await seedD1().catch(() => {}); await api("/tg/link", "PUT", { code, key }); why = ""; }
           else throw e;
         }
         const url = `https://t.me/${info.bot}?start=${code}`;
