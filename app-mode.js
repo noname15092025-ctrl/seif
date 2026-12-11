@@ -792,14 +792,14 @@ document.addEventListener("click", e => {
     const dir = dx < 0 ? 1 : -1, j = i + dir;
     if (i < 0 || j < 0 || j >= ORDER.length || (Math.abs(dx) < W * 0.25 && v < 0.5)) { go(pane, 0, 380); return; }
     busy = true;
-    go(pane, -dir * W * 0.6, 340, 0); // плавно уходит
+    go(pane, -dir * W * 0.5, 200, 0); // уходит
     setTimeout(() => {
       try { navigator.vibrate && navigator.vibrate(6); } catch {}
       setView(ORDER[j]); scrollTo(0, 0);
       const p2 = document.querySelector("#v-vault .list-pane") || document.getElementById("v-vault");
-      go(p2, dir * W * 0.45, 0, 0);
-      requestAnimationFrame(() => requestAnimationFrame(() => { go(p2, 0, 460, 1); setTimeout(() => { go(p2, 0, 0); busy = false; }, 480); })); // плавно въезжает
-    }, 300);
+      go(p2, dir * W * 0.3, 0, 0);
+      requestAnimationFrame(() => requestAnimationFrame(() => { go(p2, 0, 300, 1); setTimeout(() => { go(p2, 0, 0); busy = false; }, 320); })); // плавно въезжает
+    }, 180);
   };
   document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
 })();
