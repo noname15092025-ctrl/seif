@@ -643,7 +643,8 @@ try { if (document.documentElement.classList.contains("is-ios") && !localStorage
     busy = true; ind.classList.add("spin"); set(GO, true);
     try { navigator.vibrate && navigator.vibrate(8); } catch {}
     const t0 = Date.now();
-    try { if (typeof syncUrl === "function" && syncUrl() && typeof store !== "undefined" && store.get()) { await syncPull(store.get()); const c = store.get(); if (c && c.dirty) await syncPush(c); } } catch {}
+    const lim = new Promise(r => setTimeout(r, 6000)); /* не крутиться вечно, если сеть зависла */
+    try { await Promise.race([lim, (async () => { if (typeof syncUrl === "function" && syncUrl() && typeof store !== "undefined" && store.get()) { await syncPull(store.get()); const c = store.get(); if (c && c.dirty) await syncPush(c); } })()]); } catch {}
     try { renderNav(); render(); } catch {}
     await new Promise(r => setTimeout(r, Math.max(0, 600 - (Date.now() - t0))));
     ind.classList.remove("spin", "ready"); set(0, true); busy = false;

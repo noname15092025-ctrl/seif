@@ -1797,3 +1797,11 @@ html.is-ios:root body #v-vault.ws-cal .list-sub.list-sub{position:static!importa
 html.is-ios:root body #v-vault.ws-vault .ws-head .rec-toggle{margin-right:50px!important}
 html.is-ios:root body #v-vault.ws-vault .g2-hero-top .g2-seg{margin-right:44px!important}
 html.is-ios:root body #v-vault.ws-vault .g2-hero-top .g2-seg.g2-seg{position:relative!important;right:44px!important}
+/* v272 телефон: «листающий» эффект в Сейфе — как у заметок (принудительно, перебивая прочие анимации карточек) */
+@supports (animation-timeline: view()){
+  html.is-ios:root body .wl .wl-stack .wl-card.wl-card{transform-origin:50% 0!important;animation:wlFlip linear both!important;animation-timeline:view()!important;animation-range:entry 0% cover 35%!important}
+}
+html.is-ios .ptr:not(.spin){opacity:0}
+@supports (animation-timeline: view()){
+  html.is-ios:root body .wl .wl-stack .wl-card.wl-card.wl-card{animation-range:entry 0% cover 50%!important}
+}
