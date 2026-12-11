@@ -1805,3 +1805,10 @@ html.is-ios .ptr:not(.spin){opacity:0}
 @supports (animation-timeline: view()){
   html.is-ios:root body .wl .wl-stack .wl-card.wl-card.wl-card{animation-range:entry 0% cover 50%!important}
 }
+/* v273 телефон: переключатель вида — кружок слева от лупы; сегмент «Список/Плитка» в шапке скрыт */
+html.is-ios .app-mode-btn{display:none}
+html.is-ios .app-mode-btn.on{display:grid;place-items:center;position:fixed;top:calc(env(safe-area-inset-top,0px) + 34px);right:112px;width:40px;height:40px;padding:0;border-radius:50%;z-index:60;background:linear-gradient(160deg,rgba(80,82,90,.7),rgba(30,31,36,.85));border:1px solid rgba(255,255,255,.16);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#F2F2F4}
+html.is-ios .app-mode-btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round}
+html.is-ios:root body #v-vault .g2-hero-top .g2-seg.g2-seg,html.is-ios:root body #v-vault .ws-head .rec-toggle,html.is-ios:root body #v-vault .g2-hero-top .rec-toggle{display:none!important}
+html.is-ios.tab-swiping .app-mode-btn,html.is-ios body:has(.cal-pop-ov, .sub-sheet, #v-vault.show-detail) .app-mode-btn{visibility:hidden}
+html.is-ios:root body .g2-ag-task .g2-ag-t i.late{color:#E8B64A!important}

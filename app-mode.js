@@ -734,3 +734,21 @@ document.addEventListener("click", e => {
     return r;
   };
 })();
+/* v273 телефон: «Список / Плитка» — круглой кнопкой рядом с лупой (один тап переключает) */
+(() => {
+  const H = document.documentElement; if (!H.classList.contains("is-ios")) return;
+  const b = document.createElement("button"); b.type = "button"; b.className = "app-mode-btn"; b.setAttribute("aria-label", T("Список или плитка", "List or tiles"));
+  const ICO = { tiles: '<rect x="4" y="5" width="16" height="6" rx="2"/><rect x="4" y="13" width="16" height="6" rx="2"/>', list: '<path d="M5 7h14M5 12h14M5 17h14"/>' };
+  document.body.appendChild(b);
+  const segs = () => [...document.querySelectorAll("#v-vault [data-listmode], #v-vault [data-notesmode]")].filter(x => x.offsetParent || x.closest(".g2-seg, .rec-toggle"));
+  const cur = () => { const on = segs().find(x => x.classList.contains("on")); return on ? (on.dataset.listmode || on.dataset.notesmode) : null; };
+  const sync = () => {
+    const v = typeof view !== "undefined" ? view : "", vv = document.getElementById("v-vault");
+    const show = (v === "vault" || v === "notes") && vv && !vv.classList.contains("hidden") && segs().length;
+    b.classList.toggle("on", !!show);
+    const m = cur(); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${m === "list" ? ICO.list : ICO.tiles}</svg>`; // показываем текущий вид
+  };
+  b.onclick = () => { const m = cur(); const t = segs().find(x => (x.dataset.listmode || x.dataset.notesmode) !== m); if (t) { try { navigator.vibrate && navigator.vibrate(6); } catch {} t.click(); } setTimeout(sync, 60); };
+  new MutationObserver(() => requestAnimationFrame(sync)).observe(document.getElementById("v-vault") || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
+  sync();
+})();
