@@ -36,14 +36,15 @@
         try {
           const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: Uint8Array.from(atob(it.data.iv), c => c.charCodeAt(0)) }, key, Uint8Array.from(atob(it.data.ct), c => c.charCodeAt(0)));
           const m = JSON.parse(new TextDecoder().decode(pt)); const items = (m.items || []).map(s => String(s).slice(0, 200)).filter(Boolean);
-          // v285: список приходит ОДНОЙ задачей с подзадачами. Заголовок — первая строка, если она «шапка» («В аптеке:», «Купить»),
-          // иначе «Покупки · дата» / «Дела · дата». Один пункт — просто задача.
-          let title = "", subs = items.slice();
-          if (subs.length > 1 && /[:：]\s*$/.test(subs[0])) title = subs.shift().replace(/[:：]\s*$/, "").trim();
-          if (subs.length === 1 && !title) { entries.push({ type: "task", id: b64(rand(9)), title: subs[0], done: false, priority: 0, due: "", created: now, updated: now, src: "tg" }); added += 1; }
-          else if (subs.length) {
-            if (!title) title = (m.mode === "shop" ? T("Покупки", "Shopping") : T("Дела", "To-do")) + " · " + fmtDay();
-            entries.push({ type: "task", id: b64(rand(9)), title, done: false, priority: 0, due: "", subs: subs.map(t => ({ t, done: false })), created: now, updated: now, src: "tg" });
+          // v287: строка с двоеточием («В аптеке:») начинает отдельную задачу; всё до неё — «Дела/Покупки · дата».
+          const groups = []; let g = { title: "", subs: [] };
+          for (const s of items) { if (/[:：]\s*$/.test(s)) { if (g.title || g.subs.length) groups.push(g); g = { title: s.replace(/[:：]\s*$/, "").trim(), subs: [] }; } else g.subs.push(s); }
+          if (g.title || g.subs.length) groups.push(g);
+          for (const gr of groups) {
+            if (!gr.subs.length) { if (gr.title) { entries.push({ type: "task", id: b64(rand(9)), title: gr.title, done: false, priority: 0, due: "", created: now, updated: now, src: "tg" }); added += 1; } continue; }
+            if (gr.subs.length === 1 && !gr.title) { entries.push({ type: "task", id: b64(rand(9)), title: gr.subs[0], done: false, priority: 0, due: "", created: now, updated: now, src: "tg" }); added += 1; continue; }
+            const title = gr.title || (m.mode === "shop" ? T("Покупки", "Shopping") : T("Дела", "To-do")) + " · " + fmtDay();
+            entries.push({ type: "task", id: b64(rand(9)), title, done: false, priority: 0, due: "", subs: gr.subs.map(t => ({ t, done: false })), created: now, updated: now, src: "tg" });
             added += 1;
           }
           done.push(it.k);

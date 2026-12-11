@@ -121,7 +121,7 @@ async function tgSeal(keyB64, obj) {
 async function tgWebhook(req, env) {
   if (!env.TG_SECRET || req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.TG_SECRET) return new Response("forbidden", { status: 403 });
   let up; try { up = await req.json(); } catch { return new Response("ok"); }
-  const m = up.message || up.edited_message; if (!m || !m.chat) return new Response("ok");
+  const m = up.message; if (!m || !m.chat) return new Response("ok"); // правку сообщения не добавляем второй раз
   const chat = String(m.chat.id), text = (m.text || m.caption || "").trim();
   if (rateHit("tg:" + chat, 30, 60000)) return new Response("ok");
   const st = text.match(/^\/start(?:@\w+)?\s+([A-Za-z0-9_-]{16,64})$/);
