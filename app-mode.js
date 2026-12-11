@@ -565,10 +565,10 @@ if (document.documentElement.classList.contains("is-ios") && typeof renderTasks 
   fix(); setTimeout(fix, 600);
 })();
 /* v244 iPhone: Сейф разбит по типам — сначала «Пароли», дальше карты, скидочные и т.д. */
-function iosTypePills(pw, pill, cAtt) {
+function iosTypePills(pw, pill, cAtt) { window.__cAtt = cAtt;
   const TYPES = [["t:login", T("Пароли", "Passwords")], ["t:wifi", "Wi-Fi"], ["t:loyalty", T("Скидочные", "Loyalty")], ["t:card", T("Карты", "Cards")], ["t:doc", T("Документы", "Docs")], ["t:bank", T("Счета", "Accounts")], ["t:crypto", T("Крипто", "Crypto")], ["t:key", T("Ключи", "Keys")], ["t:contact", T("Контакты", "Contacts")], ["t:note", T("Заметки", "Notes")], ["t:custom", T("Своё", "Custom")]];
   const n = t => pw.filter(x => x.type === t.slice(2)).length;
-  return TYPES.map(([k, l]) => pill(k, l, n(k))).join("") + pill("fav", T("Избранное", "Favorites"), pw.filter(x => x.fav).length) + pill("attention", T("Внимание", "Attention"), cAtt) + pill("all", T("Все", "All"), pw.length);
+  return TYPES.map(([k, l]) => pill(k, l, n(k))).join(""); // v277: Избранное/Внимание/Все — в выпадающем списке рядом с «А → Я»
 }
 if (document.documentElement.classList.contains("is-ios") && typeof filter !== "undefined" && filter === "all") filter = "t:login";
 /* v244 iPhone: карты как в «Кошельке» — стопка внизу, выбранная крупно сверху */
@@ -821,4 +821,23 @@ document.addEventListener("click", e => {
     if (e.target.closest(".wl-card, .wl-acts, button, a, input, .bnav, .tabbar, nav, .app-mode-btn, .app-vsearch")) return;
     close();
   });
+})();
+/* v277 телефон: «Избранное / Внимание / Все» — отдельный выпадающий список рядом с «А → Я» */
+(() => {
+  const H = document.documentElement; if (!H.classList.contains("is-ios")) return;
+  const sort = document.getElementById("sort"); if (!sort) return;
+  const s = document.createElement("select"); s.id = "vfilt"; s.className = "field slim";
+  sort.parentNode.insertBefore(s, sort);
+  const fill = () => {
+    const pw = (typeof entries !== "undefined" ? entries : []).filter(x => !["page", "task", "event", "note"].includes(x.type));
+    const att = window.__cAtt || 0;
+    const o = [["", T("Раздел", "Section")], ["fav", T("Избранное", "Favorites") + (pw.some(x => x.fav) ? " · " + pw.filter(x => x.fav).length : "")], ["attention", T("Внимание", "Attention") + (att ? " · " + att : "")], ["all", T("Все", "All") + " · " + pw.length]];
+    s.innerHTML = o.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join("");
+    s.value = ["fav", "attention", "all"].includes(filter) ? filter : "";
+    s.classList.toggle("hidden", sort.classList.contains("hidden") || (typeof view !== "undefined" && view !== "vault"));
+  };
+  s.onchange = () => { filter = s.value || "t:login"; if (typeof wlSel !== "undefined") wlSel = null; render(); };
+  const r0 = window.render; if (typeof r0 === "function") window.render = function () { const out = r0.apply(this, arguments); try { fill(); } catch {} return out; };
+  new MutationObserver(() => { try { fill(); } catch {} }).observe(sort, { attributes: true, attributeFilter: ["class"] });
+  fill();
 })();

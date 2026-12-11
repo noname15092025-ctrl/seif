@@ -1816,3 +1816,7 @@ html.is-ios:root body .g2-ag-task .g2-ag-t i.late{color:#E8B64A!important}
 html.is-ios:root body #v-vault #list .wl.wl-gen:not(.has-sel) .wl-stack .wl-card{height:170px!important;min-height:0!important;aspect-ratio:auto!important;padding:16px 20px!important;border-radius:20px!important}
 html.is-ios:root body #v-vault #list .wl.wl-gen:not(.has-sel) .wl-stack .wl-card:not(:first-child){margin-top:-100px!important}
 html.is-ios:root body #v-vault #list .wl.wl-gen .wl-stack .wl-card .wl-n{font-size:17px!important;font-weight:600!important}
+/* v277 телефон: второй выпадающий список рядом с «А → Я» */
+html.is-ios:root body #v-vault .list-sub #vfilt{margin-left:auto;margin-right:8px;max-width:150px}
+html.is-ios:root body #v-vault .list-sub #vfilt + #sort{margin-left:0}
+html.is-ios:root body #v-vault .list-sub #vfilt.hidden{display:none!important}
