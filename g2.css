@@ -1845,3 +1845,13 @@ html.is-ios:root body .cal-pop .cp-x{width:40px!important;height:40px!important;
 html.is-ios:root body #form-card .d-head{position:sticky;top:0;z-index:6;display:flex!important;align-items:center;gap:10px}
 html.is-ios:root body .cal-pop-ov .cal-pop > .cp-top.cp-top{position:sticky!important;top:0!important;left:auto!important;right:auto!important;height:0!important;margin:0!important;padding:0!important;overflow:visible!important;display:flex!important;justify-content:flex-end;z-index:8}
 html.is-ios:root body .cal-pop-ov .cal-pop > .cp-top.cp-top .cp-x{position:relative!important;top:14px!important;right:2px!important;box-shadow:0 4px 14px rgba(0,0,0,.45)}
+/* v281 Telegram-бот: окно подключения и всплывашка */
+.tg-pop .tg-h{margin:4px 48px 8px 0;font-size:20px;font-weight:700}
+.tg-pop .tg-p{margin:0 0 10px;color:#C9CCD2;line-height:1.45}
+.tg-pop .tg-ul{margin:0 0 12px;padding-left:18px;color:#C9CCD2;line-height:1.5}
+.tg-pop .tg-warn{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:rgba(232,182,74,.08);border:1px solid rgba(232,182,74,.25);color:#E8D3A0;font-size:13px;line-height:1.45}
+.tg-pop .tg-st{margin:0 0 4px;color:#8E939B;font-size:13px}
+.tg-toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;z-index:300;padding:10px 16px;border-radius:999px;background:#F2F2F4;color:#0b0b0d;font-size:14px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.4);transition:opacity .25s,transform .25s;pointer-events:none;white-space:nowrap}
+.tg-toast.on{opacity:1;transform:translate(-50%,0)}
+html:root body .tg-pop .cp-actions > [hidden]{display:none!important}
+html:root body .tg-pop .cp-actions > [hidden] + .cp-save{grid-column:1 / -1}

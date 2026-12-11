@@ -9,7 +9,7 @@
 */
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET,PUT,OPTIONS",
+  "Access-Control-Allow-Methods": "GET,PUT,DELETE,OPTIONS",
   "Access-Control-Allow-Headers": "Authorization,Content-Type",
   "Access-Control-Max-Age": "86400",
 };
@@ -88,10 +88,116 @@ async function shareTake(env, sid) {
   return r ? { exp: r.v, data: JSON.parse(r.vault) } : null;
 }
 
+
+// ---------- Telegram-бот «Входящие»: пересылаете боту список дел или покупок — он появляется в SHUT ----------
+// Переменные воркера (Settings → Variables): TG_TOKEN (секрет, токен от @BotFather), TG_SECRET (секрет, любая длинная строка),
+// TG_BOT_NAME (имя бота без @). Бот видит пересланный текст (иначе не разобрать), но кладёт его в «ящик» уже зашифрованным
+// ключом, который знает только этот сейф. Сам сейф и его ключ бот не видит никогда.
+const TG_INBOX_MAX = 300, TG_ITEMS_MAX = 60;
+const tgJson = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
+const b64e = u8 => btoa(String.fromCharCode(...new Uint8Array(u8)));
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function tgSend(env, chat, text) {
+  if (!env.TG_TOKEN) return;
+  try { await fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: chat, text, disable_web_page_preview: true }) }); } catch {}
+}
+function tgParse(text) {
+  let lines = String(text || "").replace(/\r/g, "").split("\n").map(s => s.trim()).filter(Boolean);
+  let mode = "task";
+  if (lines.length && /^\/(buy|shop)\b/i.test(lines[0])) { mode = "shop"; lines[0] = lines[0].replace(/^\/\w+(@\w+)?\s*/, ""); }
+  else if (lines.length && /^\/(task|todo)\b/i.test(lines[0])) { lines[0] = lines[0].replace(/^\/\w+(@\w+)?\s*/, ""); }
+  else if (lines.length && /^(купить|покупки|список покупок|в магазин|магазин|shopping|buy)\s*[:\-—]?/i.test(lines[0])) { mode = "shop"; lines[0] = lines[0].replace(/^(купить|покупки|список покупок|в магазин|магазин|shopping|buy)\s*[:\-—]?\s*/i, ""); }
+  lines = lines.filter(Boolean);
+  if (lines.length === 1 && /[,;]/.test(lines[0])) lines = lines[0].split(/[,;]/);
+  const items = lines.map(s => s.replace(/^\s*(?:[-–—•*·▪✓✔☐☑]|\[[ xх]?\]|\d+[.)])\s*/i, "").replace(/^\[[ xх]?\]\s*/i, "").trim()).filter(Boolean).map(s => s.slice(0, 200)).slice(0, TG_ITEMS_MAX);
+  return { mode, items };
+}
+async function tgSeal(keyB64, obj) {
+  const key = await crypto.subtle.importKey("raw", b64d(keyB64), "AES-GCM", false, ["encrypt"]);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(JSON.stringify(obj)));
+  return { iv: b64e(iv), ct: b64e(ct) };
+}
+async function tgWebhook(req, env) {
+  if (!env.TG_SECRET || req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== env.TG_SECRET) return new Response("forbidden", { status: 403 });
+  let up; try { up = await req.json(); } catch { return new Response("ok"); }
+  const m = up.message || up.edited_message; if (!m || !m.chat) return new Response("ok");
+  const chat = String(m.chat.id), text = (m.text || m.caption || "").trim();
+  if (rateHit("tg:" + chat, 30, 60000)) return new Response("ok");
+  const st = text.match(/^\/start(?:@\w+)?\s+([A-Za-z0-9_-]{16,64})$/);
+  if (st) {
+    const l = await env.DB.prepare("DELETE FROM vaults WHERE id=? AND a='tglink' RETURNING v, vault").bind("l~" + st[1]).first();
+    if (!l || l.v < Date.now()) { await tgSend(env, chat, "Ссылка устарела. Откройте в SHUT «Telegram-бот» и нажмите «Подключить» ещё раз."); return new Response("ok"); }
+    const { box, key } = JSON.parse(l.vault);
+    const old = await env.DB.prepare("SELECT vault FROM vaults WHERE id=?").bind("k~" + box).first();
+    if (old && old.vault !== chat) await env.DB.prepare("DELETE FROM vaults WHERE id=?").bind("c~" + old.vault).run();
+    await env.DB.prepare("INSERT OR REPLACE INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)").bind("c~" + chat, "tgchat", Date.now(), JSON.stringify({ box, key }), "").run();
+    await env.DB.prepare("INSERT OR REPLACE INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)").bind("k~" + box, "tgbox", Date.now(), chat, "").run();
+    await tgSend(env, chat, "✓ Подключено к SHUT.\n\nПересылайте сюда списки:\n• каждая строка — отдельная задача в Плане;\n• если первая строка «Купить» или «Покупки» (или команда /buy) — получится список покупок в Заметках.\n\nПароли сюда не отправляйте: бот видит текст сообщения.");
+    return new Response("ok");
+  }
+  const row = await env.DB.prepare("SELECT vault FROM vaults WHERE id=? AND a='tgchat'").bind("c~" + chat).first();
+  if (/^\/start\b/.test(text) || /^\/help\b/.test(text) || !row) {
+    await tgSend(env, chat, row ? "Пришлите список: каждая строка — задача. Первая строка «Купить» или команда /buy — список покупок." : "Этот бот добавляет списки дел и покупок в SHUT.\n\nЧтобы подключить: откройте SHUT → профиль (или Настройки) → «Telegram-бот» → «Подключить».");
+    return new Response("ok");
+  }
+  if (/^\/stop\b/.test(text)) {
+    const { box } = JSON.parse(row.vault);
+    await env.DB.prepare("DELETE FROM vaults WHERE id IN (?,?)").bind("c~" + chat, "k~" + box).run();
+    await tgSend(env, chat, "Отключено. Подключить снова можно в SHUT → «Telegram-бот».");
+    return new Response("ok");
+  }
+  const p = tgParse(text);
+  if (!p.items.length) { await tgSend(env, chat, "Не нашёл пунктов. Пришлите текст: каждая строка — отдельный пункт."); return new Response("ok"); }
+  const { box, key } = JSON.parse(row.vault);
+  const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM vaults WHERE id LIKE ? AND a='inbox'").bind("i~" + box + "~%").first();
+  if (n && n.n >= TG_INBOX_MAX) { await tgSend(env, chat, "Ящик переполнен — откройте SHUT, чтобы забрать присланное."); return new Response("ok"); }
+  const ts = Date.now(), sealed = await tgSeal(key, { mode: p.mode, items: p.items, ts });
+  await env.DB.prepare("INSERT INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)").bind("i~" + box + "~" + ts + "~" + b64e(crypto.getRandomValues(new Uint8Array(6))).replace(/[^A-Za-z0-9]/g, ""), "inbox", ts, JSON.stringify(sealed), "").run();
+  const k = p.items.length;
+  await tgSend(env, chat, p.mode === "shop" ? `✓ Список покупок: ${k} ${k % 10 === 1 && k % 100 !== 11 ? "пункт" : (k % 10 >= 2 && k % 10 <= 4 && (k % 100 < 10 || k % 100 >= 20)) ? "пункта" : "пунктов"}. Появится в Заметках SHUT.` : `✓ Добавлено задач: ${k}. Появятся в Плане SHUT.`);
+  return new Response("ok");
+}
+async function tgRoute(req, env, url) {
+  if (url.pathname === "/tg") return req.method === "POST" ? tgWebhook(req, env) : new Response("ok");
+  if (url.pathname === "/tg/info") return tgJson({ bot: env.TG_BOT_NAME || "", on: !!(env.TG_TOKEN && env.TG_SECRET) });
+  const id = (url.searchParams.get("id") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
+  const auth = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!validIds(id, auth) || !(await shareOwnerOk(env, id, await sha256hex(auth)))) return tgJson({ error: "forbidden" }, 403);
+  if (url.pathname === "/tg/link") {
+    if (req.method === "PUT") {
+      let b; try { b = await req.json(); } catch { return tgJson({ error: "bad body" }, 400); }
+      if (!b || !/^[A-Za-z0-9_-]{16,64}$/.test(b.code || "") || !/^[A-Za-z0-9+/]{43}=$/.test(b.key || "")) return tgJson({ error: "bad body" }, 400);
+      await env.DB.prepare("DELETE FROM vaults WHERE a='tglink' AND v < ?").bind(Date.now()).run();
+      await env.DB.prepare("INSERT OR REPLACE INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)").bind("l~" + b.code, "tglink", Date.now() + 15 * 60000, JSON.stringify({ box: id, key: b.key }), "").run();
+      return tgJson({ ok: true, bot: env.TG_BOT_NAME || "" });
+    }
+    if (req.method === "GET") { const r = await env.DB.prepare("SELECT vault FROM vaults WHERE id=? AND a='tgbox'").bind("k~" + id).first(); return tgJson({ linked: !!r }); }
+    if (req.method === "DELETE") {
+      const r = await env.DB.prepare("SELECT vault FROM vaults WHERE id=? AND a='tgbox'").bind("k~" + id).first();
+      if (r) { await env.DB.prepare("DELETE FROM vaults WHERE id IN (?,?)").bind("c~" + r.vault, "k~" + id).run(); await tgSend(env, r.vault, "Бот отключён в приложении SHUT."); }
+      return tgJson({ ok: true });
+    }
+  }
+  if (url.pathname === "/tg/inbox") {
+    if (req.method === "GET") {
+      const r = await env.DB.prepare("SELECT id, vault FROM vaults WHERE id LIKE ? AND a='inbox' ORDER BY v LIMIT 100").bind("i~" + id + "~%").all();
+      return tgJson({ items: (r.results || []).map(x => ({ k: x.id, data: JSON.parse(x.vault) })) });
+    }
+    if (req.method === "DELETE") {
+      let b; try { b = await req.json(); } catch { return tgJson({ error: "bad body" }, 400); }
+      const keys = (Array.isArray(b && b.keys) ? b.keys : []).filter(k => typeof k === "string" && k.startsWith("i~" + id + "~")).slice(0, 100);
+      for (const k of keys) await env.DB.prepare("DELETE FROM vaults WHERE id=? AND a='inbox'").bind(k).run();
+      return tgJson({ ok: true, n: keys.length });
+    }
+  }
+  return tgJson({ error: "method" }, 405);
+}
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     { const g = guard(req); if (g) return g; }
+    { const u0 = new URL(req.url); if (u0.pathname === "/tg" || u0.pathname.startsWith("/tg/")) { try { return await tgRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
     { const u0 = new URL(req.url); if (u0.pathname === "/s") { try { return await shareRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
     const url = new URL(req.url);
     const id = (url.searchParams.get("id") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);

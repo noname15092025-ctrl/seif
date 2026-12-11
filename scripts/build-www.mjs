@@ -26,6 +26,7 @@ const INCLUDE = [
   "ux-plus.js",
   "devlink.js",
   "app-mode.js",
+  "tg-inbox.js",
   "date-ico.svg",
   "check-ico.svg",
   "time-ico.svg",

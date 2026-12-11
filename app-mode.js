@@ -418,6 +418,7 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
         ${row("gen", "key", T("Генератор паролей", "Password generator"))}</div>
       <h2>${T("Данные", "Data")}</h2><div class="pr-grp">
         ${row("sync", "sync", T("Синхронизация", "Sync"), esc(sync.replace(/^Синхронизировано\s*·\s*/, "").replace(/^Synced\s*·\s*/, "")))}
+        ${row("tg", "sync", T("Telegram-бот", "Telegram bot"))}
         ${row("settings", "gear", T("Настройки и копии", "Settings & backups"))}
         ${row("trash", "trash", T("Корзина", "Trash"), trash ? String(trash) : "")}</div>
       <h2>${T("Ещё", "More")}</h2><div class="pr-grp">
@@ -440,6 +441,7 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
       case "audit": close(); go("#b-audit"); break;
       case "gen": close(); go("#b-generator"); break;
       case "settings": close(); go("#b-settings"); break;
+      case "tg": if (typeof tgSheet === "function") tgSheet(); break;
       case "guide": close(); go("aside.side [data-guide]"); break;
       case "find": close(); if (typeof qaOpen === "function") qaOpen(); break;
       case "trash": close(); go('#nav [data-filter="trash"]'); break;
