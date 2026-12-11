@@ -756,12 +756,13 @@ document.addEventListener("click", e => {
 (() => {
   const H = document.documentElement; if (!H.classList.contains("is-ios")) return;
   const ORDER = ["home", "vault", "calendar", "notes"];
+  const hScroll = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { if (e.scrollWidth > e.clientWidth + 2) { const o = getComputedStyle(e).overflowX; if (o === "auto" || o === "scroll") return true; } } return false; }; // полоски, которые сами листаются вбок
   let x0 = 0, y0 = 0, t0 = 0, mode = null, dx = 0, pane = null, busy = false;
   const blocked = t => {
     const v = document.getElementById("v-vault");
     return busy || !v || v.classList.contains("hidden") || v.classList.contains("show-detail") || v.classList.contains("prof-open") ||
       document.querySelector(".cal-pop-ov, .sub-sheet, .tour-ov, .plan-new, .qa-ov, .dp-pop") ||
-      t.closest("input, textarea, [contenteditable], .vault-chips, .notes-chips, .g2-chips, .ws-chips, [data-ntag], [data-nfolder], .wl-pw") ||
+      t.closest("input, textarea, [contenteditable], .vault-chips, .notes-chips, .g2-chips, .g2-pills, .ws-chips, [data-ntag], [data-nfolder], .wl-pw") || hScroll(t) ||
       (typeof view !== "undefined" && view === "calendar" && t.closest("#list .cal-v-month, #list .cal-v-week")); // в Плане свайп по сетке месяца листает месяцы
   };
   const idx = () => ORDER.indexOf(typeof view !== "undefined" ? view : "home");
@@ -801,4 +802,23 @@ document.addEventListener("click", e => {
     }, 300);
   };
   document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
+})();
+/* v276 телефон: открытая карточка в Сейфе — свайп вбок или тап по пустому месту закрывает её, а не листает разделы */
+(() => {
+  const H = document.documentElement; if (!H.classList.contains("is-ios")) return;
+  const open = () => typeof wlSel !== "undefined" && wlSel && document.querySelector("#v-vault .wl.has-sel");
+  const close = () => { wlSel = null; render(); };
+  let x0 = 0, y0 = 0, on = false;
+  document.addEventListener("touchstart", e => { on = !!open() && e.touches.length === 1; if (on) { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; e.stopImmediatePropagation(); } }, { capture: true, passive: true });
+  document.addEventListener("touchmove", e => { if (on) e.stopImmediatePropagation(); }, { capture: true, passive: true });
+  document.addEventListener("touchend", e => {
+    if (!on) return; on = false; e.stopImmediatePropagation();
+    const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.3) close();
+  }, { capture: true });
+  document.addEventListener("click", e => {
+    if (!open()) return;
+    if (e.target.closest(".wl-card, .wl-acts, button, a, input, .bnav, .tabbar, nav, .app-mode-btn, .app-vsearch")) return;
+    close();
+  });
 })();
