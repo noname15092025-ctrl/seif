@@ -119,7 +119,7 @@
 
   const isDate = el => el && el.tagName === "INPUT" && el.type === "date";
   const isTime = el => el && el.tagName === "INPUT" && el.type === "time";
-  const openAny = el => { const a = document.activeElement; if (a && a !== el && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); /* убрать клавиатуру, чтобы календарь не прятался под ней */ return isDate(el) ? open(el) : openTime(el); };
+  const openAny = el => { const a = document.activeElement; if (a && a !== el && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); /* убрать клавиатуру, чтобы календарь не прятался под ней */ const res = isDate(el) ? open(el) : openTime(el); if (document.documentElement.classList.contains("is-ios")) { const p = document.querySelector(".dp-pop"), r = el.getBoundingClientRect(); if (p) { const h = p.offsetHeight || 390, top = Math.max(60, Math.min(r.bottom + 22, innerHeight - h - 90)); p.style.setProperty("--dp-top", top + "px"); } } return res; };
   // Мышь: клик по полю открывает наше окно; дату/время по-прежнему можно напечатать
   document.addEventListener("click", e => { const el = e.target; if ((isDate(el) || isTime(el)) && fine()) { e.preventDefault(); openAny(el); } }, true);
   document.addEventListener("keydown", e => { const el = e.target; if ((isDate(el) || isTime(el)) && (e.key === "Enter" || (e.altKey && e.key === "ArrowDown"))) { e.preventDefault(); openAny(el); } }, true);

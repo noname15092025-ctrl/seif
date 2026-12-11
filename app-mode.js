@@ -194,7 +194,7 @@
         if (!changed) return;
         x.updated = Date.now();
       }
-      await persist(); renderNav(); renderTasks();
+      await persist(); renderNav(); if (view === "tasks") renderTasks(); else render(); // на Главной/в Плане — перерисовать текущий экран, а не список задач
     };
     ov.onclick = e => {
       if (e.target === ov || e.target.closest("[data-ts-x]")) return close(false);
@@ -721,4 +721,15 @@ document.addEventListener("click", e => {
   document.addEventListener("touchend", end); document.addEventListener("touchcancel", reset);
   // пока «держим» — не выделять текст и не показывать системное меню
   document.addEventListener("contextmenu", e => { if (H.classList.contains("tab-swiping")) e.preventDefault(); });
+})();
+/* v264 телефон: заметки плиткой — стопкой карточек, как в Сейфе */
+(() => {
+  if (!document.documentElement.classList.contains("is-ios") || typeof renderNotes !== "function") return;
+  const orig = renderNotes;
+  renderNotes = function (...a) {
+    const r = orig.apply(this, a);
+    const l = document.getElementById("list");
+    if (l) l.classList.toggle("nstack", typeof notesViewMode !== "undefined" && notesViewMode === "tiles" && view === "notes");
+    return r;
+  };
 })();

@@ -329,6 +329,7 @@ function qaOpen(prefill) {
     <div class="qa-foot">${T("<b>+</b>Стоматолог пт 15:00 на час напомнить за 30 мин · <b>+задача</b> купить молоко завтра · <b>+заметка</b> идеи · <b>&gt;</b> команды", "<b>+</b>Dentist fri 3pm for 1h remind 30 min · <b>+task</b> buy milk tomorrow · <b>+note</b> ideas · <b>&gt;</b> commands")}</div></div>`;
   document.body.appendChild(qaEl);
   const inp = qaEl.querySelector("#qa-input"), res = qaEl.querySelector("#qa-res");
+  if (document.documentElement.classList.contains("is-ios")) { inp.placeholder = T("Поиск", "Search"); const ic = qaEl.querySelector(".qa-ic"); if (ic) ic.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>`; }
   let items = [], sel = 0;
   const typeName = x => x.type === "page" ? T("Заметка", "Note") : x.type === "task" ? T("Задача", "Task") : TYPE_NAME(x.type);
   const sub = x => x.type === "page" ? ((x.folder ? x.folder + " · " : "") + (x.body || "").replace(/[#*`>\[\]|=]/g, "").replace(/\s+/g, " ").trim().slice(0, 60)) : x.type === "task" ? (x.done ? T("выполнена", "done") : x.due ? T("срок ", "due ") + x.due : "") : x.type === "event" ? evWhenText(x) : subline(x);

@@ -1780,7 +1780,7 @@ function buildXlsx(rows, widths) {
       widths.map((w, i) => `<col min="${i + 1}" max="${i + 1}" width="${w}" customWidth="1"/>`).join("") + '</cols><sheetData>' + sheetRows + '</sheetData></worksheet>']
   ]);
 }
-const TYPE_NAME = t => ({ login: T("Пароль", "Password"), note: T("Заметка", "Note"), card: T("Карта", "Card"), wifi: "Wi-Fi", doc: T("Документ", "Document"),
+const TYPE_NAME = t => ({ login: T("Пароль", "Password"), note: T("Заметка", "Note"), page: T("Заметка", "Note"), task: T("Задача", "Task"), card: T("Карта", "Card"), wifi: "Wi-Fi", doc: T("Документ", "Document"),
   crypto: T("Криптокошелёк", "Crypto wallet"), key: T("Ключ", "Key"), bank: T("Счёт", "Bank account"), contact: T("Контакт", "Contact"), custom: T("Своё", "Custom"),
   loyalty: T("Скидочная", "Loyalty"), event: T("Событие", "Event") }[t] || t);
 /* Выгрузка: выбор записей и колонок */

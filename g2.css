@@ -1739,3 +1739,40 @@ html.is-ios:root body #v-vault.ws-home .app-search-btn{display:grid!important;pl
 html.is-ios:root body #v-vault.ws-home .app-search-btn svg{width:19px;height:19px}
 html.is-ios:root body .wl.wl-gen .wl-card{opacity:1!important;filter:none!important;background:linear-gradient(160deg,#2a2b31 0%,#1d1e22 55%,#17181b 100%)!important}
 html.is-ios.tab-swiping, html.is-ios.tab-swiping *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+/* v263 телефон: кнопки записи — сколько их есть, столько равных колонок (в корзине — две) */
+html.is-ios:root body #detail#detail .d-btns.d-btns{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:1fr!important}
+html.is-ios:root body #detail#detail .d-btns.d-btns > button{height:46px!important;font-size:14px!important;display:flex!important;align-items:center;justify-content:center}
+/* v264 телефон: карточки сейфа — цвет как у плиток заметок (тёмный графит), плотные */
+html.is-ios:root body .wl.wl-gen .wl-card,html.is-ios:root body .wl.wl-gen .wl-card.big{background:linear-gradient(180deg,#151517 0%,#0c0c0d 100%)!important;border:1px solid rgba(255,255,255,.11)!important;box-shadow:0 -10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)!important}
+/* заметки плиткой — стопкой карточек */
+html.is-ios:root body #list.tiles-mode.nstack{display:block!important;grid-template-columns:none!important;padding-bottom:20px}
+html.is-ios:root body #list.nstack > .tile{display:flex!important;flex-direction:column;position:relative;width:auto!important;height:170px!important;min-height:0!important;margin:0 0 -100px!important;padding:18px 20px!important;border-radius:20px!important;background:linear-gradient(180deg,#151517 0%,#0c0c0d 100%)!important;border:1px solid rgba(255,255,255,.11)!important;box-shadow:0 -10px 26px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.06)!important;transform-origin:50% 0}
+html.is-ios:root body #list.nstack > .tile:last-child{margin-bottom:0!important;height:auto!important;min-height:90px!important}
+html.is-ios:root body #list.nstack > .tile::before,html.is-ios:root body #list.nstack > .tile .tile-glow{display:none!important}
+html.is-ios:root body #list.nstack > .tile:active{transform:translateY(-6px)}
+@supports (animation-timeline: view()){html.is-ios:root body #list.nstack > .tile{animation:wlFlip linear both;animation-timeline:view();animation-range:entry 0% cover 35%}}
+/* v264 телефон: подсказка «Выберите заметку слева» — только для широкого экрана */
+html.is-ios:root body .d-empty{display:none!important}
+/* заметки стопкой: «Новая заметка» — отдельной кнопкой под стопкой */
+html.is-ios:root body #list.nstack > .tile:nth-last-child(2){margin-bottom:0!important}
+html.is-ios:root body #list.nstack > .tile.tile-new{height:64px!important;min-height:0!important;margin:14px 0 0!important;flex-direction:row!important;align-items:center;justify-content:center;gap:10px;animation:none!important;box-shadow:none!important}
+/* v264 телефон: поиск — аккуратная капсула и спокойный список */
+html.is-ios:root body .qa-ov .qa{left:16px!important;right:16px!important;width:auto!important;top:calc(env(safe-area-inset-top,0px) + 60px)!important;border-radius:22px!important;background:rgba(22,23,26,.96)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:0 24px 60px rgba(0,0,0,.6)!important;padding:8px!important;overflow:hidden}
+html.is-ios:root body .qa-ov .qa-in{height:48px!important;margin:0 0 6px!important;padding:0 14px!important;gap:10px!important;border-radius:15px!important;background:rgba(255,255,255,.06)!important;border:0!important;display:flex;align-items:center}
+html.is-ios:root body .qa-ov .qa-in kbd{display:none!important}
+html.is-ios:root body .qa-ov .qa-ic{display:grid;place-items:center;width:18px;height:18px;font-size:0;opacity:.55}
+html.is-ios:root body .qa-ov .qa-ic svg{width:18px;height:18px;fill:none;stroke:#F2F2F4;stroke-width:2;stroke-linecap:round}
+html.is-ios:root body .qa-ov #qa-input{font-size:16px!important;background:none!important;border:0!important;padding:0!important;height:100%!important;color:#F2F2F4}
+html.is-ios:root body .qa-ov #qa-res{max-height:min(420px,60vh);overflow:auto}
+html.is-ios:root body .qa-ov #qa-res > *{border-radius:14px!important}
+html.is-ios:root body .qa-ov [class*="qa-h"],html.is-ios:root body .qa-ov .qa-sec{font-size:11px!important;letter-spacing:.08em;opacity:.45;padding:10px 12px 4px!important}
+/* календарь выбора даты — выше, плавающей карточкой под шапкой */
+html.is-ios:root body .dp-pop{position:fixed!important;left:16px!important;right:16px!important;bottom:auto!important;top:var(--dp-top,calc(env(safe-area-inset-top,0px) + 70px))!important;width:auto!important;max-width:none!important;border-radius:24px!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 24px 60px rgba(0,0,0,.65)!important;transform:none!important}
+html.is-ios:root body .qa-ov .qa.qa{position:fixed!important;margin:0!important;max-width:none!important;inset:calc(env(safe-area-inset-top,0px) + 60px) 16px auto 16px!important;transform:none!important}
+html.is-ios:root body .qa-ov #qa-input#qa-input{outline:none!important;box-shadow:none!important;border:0!important}
+/* v266 телефон: карточки сейфа — точно как заметки стопкой: без бликов-накладок */
+html.is-ios:root body .wl.wl-gen .wl-card::before,html.is-ios:root body .wl.wl-gen .wl-card::after{display:none!important;content:none!important}
+html.is-ios:root body .wl.wl-gen .wl-card{opacity:1!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;mix-blend-mode:normal!important}
+html.is-ios:root body .wl.wl-gen .wl-card.wl-card,html.is-ios:root body .wl.wl-gen .wl-card.big.big{background:linear-gradient(rgba(255,255,255,.075),rgba(255,255,255,.035))!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.08)!important}
+/* v268 телефон: карточки сейфа и заметок — полностью непрозрачные, ровный графит */
+html.is-ios:root body .wl.wl-gen .wl-card.wl-card,html.is-ios:root body .wl.wl-gen .wl-card.big.big,html.is-ios:root body #list.nstack.nstack > .tile.tile{background:#1c1d20!important;background-image:none!important;border:0!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.08),0 -6px 14px rgba(0,0,0,.35)!important;opacity:1!important}
