@@ -765,7 +765,7 @@ document.addEventListener("click", e => {
       (typeof view !== "undefined" && view === "calendar" && t.closest("#list .cal-v-month, #list .cal-v-week")); // в Плане свайп по сетке месяца листает месяцы
   };
   const idx = () => ORDER.indexOf(typeof view !== "undefined" ? view : "home");
-  const go = (p, x, ms, op) => { p.style.transition = ms ? `transform ${ms}ms cubic-bezier(.22,.8,.24,1), opacity ${ms}ms` : "none"; p.style.transform = x ? `translate3d(${x}px,0,0)` : ""; p.style.opacity = op == null ? "" : String(op); };
+  const go = (p, x, ms, op) => { p.style.transition = ms ? `transform ${ms}ms cubic-bezier(.25,.1,.25,1), opacity ${ms}ms ease` : "none"; p.style.transform = x ? `translate3d(${x}px,0,0)` : ""; p.style.opacity = op == null ? "" : String(op); };
   document.addEventListener("touchstart", e => {
     mode = null; if (e.touches.length !== 1 || blocked(e.target)) return;
     const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); dx = 0; mode = "?";
@@ -789,16 +789,16 @@ document.addEventListener("click", e => {
     mode = null;
     const i = idx(), W = innerWidth, v = Math.abs(dx) / Math.max(1, Date.now() - t0); // скорость: быстрый флик тоже листает
     const dir = dx < 0 ? 1 : -1, j = i + dir;
-    if (i < 0 || j < 0 || j >= ORDER.length || (Math.abs(dx) < W * 0.25 && v < 0.5)) { go(pane, 0, 260); return; }
+    if (i < 0 || j < 0 || j >= ORDER.length || (Math.abs(dx) < W * 0.25 && v < 0.5)) { go(pane, 0, 380); return; }
     busy = true;
-    go(pane, -dir * W, 180, .2);
+    go(pane, -dir * W * 0.6, 340, 0); // плавно уходит
     setTimeout(() => {
       try { navigator.vibrate && navigator.vibrate(6); } catch {}
       setView(ORDER[j]); scrollTo(0, 0);
       const p2 = document.querySelector("#v-vault .list-pane") || document.getElementById("v-vault");
-      go(p2, dir * W * 0.35, 0, 0);
-      requestAnimationFrame(() => requestAnimationFrame(() => { go(p2, 0, 240); setTimeout(() => { go(p2, 0, 0); busy = false; }, 260); }));
-    }, 170);
+      go(p2, dir * W * 0.45, 0, 0);
+      requestAnimationFrame(() => requestAnimationFrame(() => { go(p2, 0, 460, 1); setTimeout(() => { go(p2, 0, 0); busy = false; }, 480); })); // плавно въезжает
+    }, 300);
   };
   document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
 })();

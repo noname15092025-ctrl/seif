@@ -1812,3 +1812,7 @@ html.is-ios .app-mode-btn svg{width:18px;height:18px;fill:none;stroke:currentCol
 html.is-ios:root body #v-vault .g2-hero-top .g2-seg.g2-seg,html.is-ios:root body #v-vault .ws-head .rec-toggle,html.is-ios:root body #v-vault .g2-hero-top .rec-toggle{display:none!important}
 html.is-ios.tab-swiping .app-mode-btn,html.is-ios body:has(.cal-pop-ov, .sub-sheet, #v-vault.show-detail) .app-mode-btn{visibility:hidden}
 html.is-ios:root body .g2-ag-task .g2-ag-t i.late{color:#E8B64A!important}
+/* v275 телефон: карточки паролей/Wi-Fi — размер как у заметок стопкой */
+html.is-ios:root body #v-vault #list .wl.wl-gen:not(.has-sel) .wl-stack .wl-card{height:170px!important;min-height:0!important;aspect-ratio:auto!important;padding:16px 20px!important;border-radius:20px!important}
+html.is-ios:root body #v-vault #list .wl.wl-gen:not(.has-sel) .wl-stack .wl-card:not(:first-child){margin-top:-100px!important}
+html.is-ios:root body #v-vault #list .wl.wl-gen .wl-stack .wl-card .wl-n{font-size:17px!important;font-weight:600!important}
