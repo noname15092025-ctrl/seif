@@ -677,3 +677,48 @@ document.addEventListener("click", e => {
   const x = entries.find(y => y.id === b.dataset.wlPw), v = b.querySelector(".wl-pw-v"); if (!x || !v) return;
   const on = b.classList.toggle("on"); v.textContent = on ? x.pass : "••••••••••";
 }, true);
+/* v262 телефон: задержать палец и вести вбок — листать разделы Главная ↔ Сейф ↔ План ↔ Заметки */
+(() => {
+  const H = document.documentElement;
+  if (!H.classList.contains("is-ios")) return;
+  const ORDER = ["home", "vault", "calendar", "notes"];
+  const HOLD = 280, GO = 70;
+  let t0 = null, x0 = 0, y0 = 0, timer = 0, armed = false, dx = 0, pane = null;
+  const blocked = () => {
+    const v = document.getElementById("v-vault");
+    return !v || v.classList.contains("hidden") || v.classList.contains("show-detail") || v.classList.contains("prof-open") ||
+      document.querySelector(".cal-pop-ov, .sub-sheet, .tour-ov, .plan-new, .qa-ov, .cmdk-ov");
+  };
+  const reset = () => { clearTimeout(timer); t0 = null; if (pane) { pane.style.transition = "transform .25s cubic-bezier(.2,.8,.2,1), opacity .25s"; pane.style.transform = ""; pane.style.opacity = ""; } H.classList.remove("tab-swiping"); armed = false; dx = 0; };
+  document.addEventListener("touchstart", e => {
+    if (e.touches.length !== 1 || blocked() || e.target.closest("input, textarea, [contenteditable], .vault-chips, .wl-pw")) return;
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); armed = false; dx = 0;
+    pane = document.querySelector("#v-vault .list-pane") || document.getElementById("v-vault");
+    clearTimeout(timer);
+    timer = setTimeout(() => { if (t0 === null) return; armed = true; H.classList.add("tab-swiping"); try { navigator.vibrate && navigator.vibrate(10); } catch {} }, HOLD);
+  }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    if (t0 === null) return;
+    const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
+    if (!armed) { if (Math.abs(mx) > 10 || Math.abs(my) > 10) { clearTimeout(timer); t0 = null; } return; } // двинул раньше — обычная прокрутка
+    e.preventDefault();
+    dx = mx;
+    const i = ORDER.indexOf(typeof view !== "undefined" ? view : "home");
+    const edge = (dx > 0 && i <= 0) || (dx < 0 && i >= ORDER.length - 1);
+    const k = edge ? 0.15 : 0.45;
+    pane.style.transition = "none"; pane.style.transform = `translateX(${dx * k}px)`; pane.style.opacity = String(1 - Math.min(.35, Math.abs(dx) / 600));
+  }, { passive: false });
+  const end = () => {
+    if (t0 === null) return;
+    const was = armed, d = dx; reset();
+    if (!was || Math.abs(d) < GO) return;
+    const i = ORDER.indexOf(typeof view !== "undefined" ? view : "home"); if (i < 0) return;
+    const j = i + (d < 0 ? 1 : -1); if (j < 0 || j >= ORDER.length) return;
+    const btn = document.querySelector(`.app-tabbar [data-view="${ORDER[j]}"], .tabbar [data-view="${ORDER[j]}"], [data-tab="${ORDER[j]}"]`);
+    if (btn) btn.click(); else setView(ORDER[j]);
+    scrollTo(0, 0);
+  };
+  document.addEventListener("touchend", end); document.addEventListener("touchcancel", reset);
+  // пока «держим» — не выделять текст и не показывать системное меню
+  document.addEventListener("contextmenu", e => { if (H.classList.contains("tab-swiping")) e.preventDefault(); });
+})();
