@@ -149,7 +149,7 @@
   let sx = 0, sy = 0;
   $("list").addEventListener("touchstart", e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
   $("list").addEventListener("touchend", e => {
-    if (!on() || view !== "calendar" || document.querySelector(".cal-pop-ov")) return;
+    if (!on() || view !== "calendar" || document.querySelector(".cal-pop-ov") || !e.target.closest(".cal-v-month, .cal-v-week")) return;
     const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) { const b = document.querySelector(`[data-cal-step="${dx < 0 ? 1 : -1}"]`); if (b) b.click(); }
   }, { passive: true });
@@ -683,7 +683,7 @@ document.addEventListener("click", e => {
   const H = document.documentElement;
   if (!H.classList.contains("is-ios")) return;
   const ORDER = ["home", "vault", "calendar", "notes"];
-  const HOLD = 280, GO = 70;
+  const HOLD = 1e9, GO = 70; // v274: заменено плавным свайпом без удержания (ниже)
   let t0 = null, x0 = 0, y0 = 0, timer = 0, armed = false, dx = 0, pane = null;
   const blocked = () => {
     const v = document.getElementById("v-vault");
@@ -751,4 +751,54 @@ document.addEventListener("click", e => {
   b.onclick = () => { const m = cur(); const t = segs().find(x => (x.dataset.listmode || x.dataset.notesmode) !== m); if (t) { try { navigator.vibrate && navigator.vibrate(6); } catch {} t.click(); } setTimeout(sync, 60); };
   new MutationObserver(() => requestAnimationFrame(sync)).observe(document.getElementById("v-vault") || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
   sync();
+})();
+/* v274 телефон: листать разделы свайпом вбок, как в Telegram — без удержания, экран едет за пальцем */
+(() => {
+  const H = document.documentElement; if (!H.classList.contains("is-ios")) return;
+  const ORDER = ["home", "vault", "calendar", "notes"];
+  let x0 = 0, y0 = 0, t0 = 0, mode = null, dx = 0, pane = null, busy = false;
+  const blocked = t => {
+    const v = document.getElementById("v-vault");
+    return busy || !v || v.classList.contains("hidden") || v.classList.contains("show-detail") || v.classList.contains("prof-open") ||
+      document.querySelector(".cal-pop-ov, .sub-sheet, .tour-ov, .plan-new, .qa-ov, .dp-pop") ||
+      t.closest("input, textarea, [contenteditable], .vault-chips, .notes-chips, .g2-chips, .ws-chips, [data-ntag], [data-nfolder], .wl-pw") ||
+      (typeof view !== "undefined" && view === "calendar" && t.closest("#list .cal-v-month, #list .cal-v-week")); // в Плане свайп по сетке месяца листает месяцы
+  };
+  const idx = () => ORDER.indexOf(typeof view !== "undefined" ? view : "home");
+  const go = (p, x, ms, op) => { p.style.transition = ms ? `transform ${ms}ms cubic-bezier(.22,.8,.24,1), opacity ${ms}ms` : "none"; p.style.transform = x ? `translate3d(${x}px,0,0)` : ""; p.style.opacity = op == null ? "" : String(op); };
+  document.addEventListener("touchstart", e => {
+    mode = null; if (e.touches.length !== 1 || blocked(e.target)) return;
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); dx = 0; mode = "?";
+    pane = document.querySelector("#v-vault .list-pane") || document.getElementById("v-vault");
+  }, { passive: true });
+  document.addEventListener("touchmove", e => {
+    if (!mode) return;
+    const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
+    if (mode === "?") {
+      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
+      mode = Math.abs(mx) > Math.abs(my) * 1.3 ? "x" : null; // вертикально — обычная прокрутка
+      if (!mode) return;
+    }
+    e.preventDefault();
+    const i = idx(), edge = (mx > 0 && i <= 0) || (mx < 0 && i >= ORDER.length - 1);
+    dx = edge ? mx * 0.25 : mx; // у края — «резинка»
+    go(pane, dx, 0, 1 - Math.min(.3, Math.abs(dx) / 900));
+  }, { passive: false });
+  const end = () => {
+    if (mode !== "x") { mode = null; return; }
+    mode = null;
+    const i = idx(), W = innerWidth, v = Math.abs(dx) / Math.max(1, Date.now() - t0); // скорость: быстрый флик тоже листает
+    const dir = dx < 0 ? 1 : -1, j = i + dir;
+    if (i < 0 || j < 0 || j >= ORDER.length || (Math.abs(dx) < W * 0.25 && v < 0.5)) { go(pane, 0, 260); return; }
+    busy = true;
+    go(pane, -dir * W, 180, .2);
+    setTimeout(() => {
+      try { navigator.vibrate && navigator.vibrate(6); } catch {}
+      setView(ORDER[j]); scrollTo(0, 0);
+      const p2 = document.querySelector("#v-vault .list-pane") || document.getElementById("v-vault");
+      go(p2, dir * W * 0.35, 0, 0);
+      requestAnimationFrame(() => requestAnimationFrame(() => { go(p2, 0, 240); setTimeout(() => { go(p2, 0, 0); busy = false; }, 260); }));
+    }, 170);
+  };
+  document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
 })();
