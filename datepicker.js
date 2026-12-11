@@ -119,7 +119,7 @@
 
   const isDate = el => el && el.tagName === "INPUT" && el.type === "date";
   const isTime = el => el && el.tagName === "INPUT" && el.type === "time";
-  const openAny = el => isDate(el) ? open(el) : openTime(el);
+  const openAny = el => { const a = document.activeElement; if (a && a !== el && /^(INPUT|TEXTAREA)$/.test(a.tagName)) a.blur(); /* убрать клавиатуру, чтобы календарь не прятался под ней */ return isDate(el) ? open(el) : openTime(el); };
   // Мышь: клик по полю открывает наше окно; дату/время по-прежнему можно напечатать
   document.addEventListener("click", e => { const el = e.target; if ((isDate(el) || isTime(el)) && fine()) { e.preventDefault(); openAny(el); } }, true);
   document.addEventListener("keydown", e => { const el = e.target; if ((isDate(el) || isTime(el)) && (e.key === "Enter" || (e.altKey && e.key === "ArrowDown"))) { e.preventDefault(); openAny(el); } }, true);

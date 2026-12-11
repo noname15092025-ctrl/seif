@@ -586,19 +586,20 @@ function iosWallet(list, el, subline) {
   const big = x => {
     const n = num(x), bc = loy && n && typeof barcodeSvg === "function" ? barcodeSvg(n, (x.f || {}).fmt) : "";
     return `<div class="wl-sel">
-      <div class="wl-card big" data-brand="${esc(x.title)}" data-wl-close><span class="wl-n">${esc(x.title)}</span><span class="wl-num">${esc(loy ? n : low(x))}</span></div>
+      <div class="wl-card big" data-brand="${esc(x.title)}" data-wl-close><span class="wl-n">${esc(x.title)}</span><span class="wl-num">${esc(loy ? n : low(x))}</span>${gen && x.pass ? `<button type="button" class="wl-pw" data-wl-pw="${esc(x.id)}" aria-label="${T("Показать пароль", "Show password")}"><span class="wl-pw-v">••••••••••</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>` : ""}</div>
       ${bc ? `<div class="wl-code">${bc}<span class="mono">${esc(n)}</span></div>` : ""}
       <div class="wl-acts">${gen ? (x.login ? `<button type="button" class="wl-b" data-wl-cp="login" data-wl-id="${esc(x.id)}">${T("Копировать логин", "Copy login")}</button>` : "") + (x.pass ? `<button type="button" class="wl-b" data-wl-cp="pass" data-wl-id="${esc(x.id)}">${T("Копировать пароль", "Copy password")}</button>` : "") : n ? `<button type="button" class="wl-b" data-wl-copy="${esc(x.id)}">${T("Копировать номер", "Copy number")}</button>` : ""}<button type="button" class="wl-b" data-id="${esc(x.id)}">${T("Подробнее", "Details")}</button></div>
     </div>`;
   };
-  el.innerHTML = `<div class="wl${sel ? " has-sel" : ""}">${sel ? big(sel) : ""}
+  el.innerHTML = `<div class="wl${gen ? " wl-gen" : ""}${sel ? " has-sel" : ""}">${sel ? big(sel) : ""}
     <div class="wl-stack">${rest.map(x => `<button type="button" class="wl-card" data-brand="${esc(x.title)}" data-wl="${esc(x.id)}"><span class="wl-n">${esc(x.title)}</span><span class="wl-num">${esc(low(x))}</span></button>`).join("")}
       <button type="button" class="wl-add" data-act-new>+ ${loy ? T("Добавить карту", "Add card") : bank ? T("Добавить банковскую карту", "Add bank card") : T("Добавить", "Add")}</button></div></div>`;
-  if (typeof paintBrands === "function") paintBrands(el);
+  if (!gen && typeof paintBrands === "function") paintBrands(el);
 }
 document.addEventListener("click", e => {
   if (!document.documentElement.classList.contains("is-ios")) return;
   const c = e.target.closest("[data-wl]"); if (c) { e.stopPropagation(); wlSel = c.dataset.wl; try { navigator.vibrate && navigator.vibrate(6); } catch {} render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  if (e.target.closest("[data-wl-pw]")) return;
   if (e.target.closest("[data-wl-close]")) { e.stopPropagation(); wlSel = null; render(); return; }
   const cp = e.target.closest("[data-wl-copy]"); if (cp) { e.stopPropagation(); const x = entries.find(y => y.id === cp.dataset.wlCopy); const n = String(((x || {}).f || {}).num || (x || {}).num || ""); navigator.clipboard && navigator.clipboard.writeText(n.replace(/\s/g, "")); toast(T("Номер скопирован", "Number copied")); }
 }, true);
@@ -660,3 +661,19 @@ document.addEventListener("click", e => {
   const upd = () => { const h = s.closest(".app-vsearch"); if (h) h.classList.toggle("open", document.activeElement === s || !!s.value); };
   s.addEventListener("focus", upd); s.addEventListener("blur", () => setTimeout(upd, 80)); s.addEventListener("input", upd);
 })();
+/* v258 телефон: старый экран «Задачи» не показываем — задачи живут на Главной и в Плане */
+(() => {
+  if (!document.documentElement.classList.contains("is-ios") || typeof setView !== "function") return;
+  const orig = setView;
+  setView = function (v, ...a) {
+    if (v === "tasks") { const cur = typeof view !== "undefined" && view !== "tasks" ? view : "home"; return orig.call(this, cur, ...a); }
+    return orig.call(this, v, ...a);
+  };
+})();
+/* v258: пароль на раскрытой карточке — скрыт, по нажатию показать/скрыть */
+document.addEventListener("click", e => {
+  const b = e.target.closest("html.is-ios [data-wl-pw]"); if (!b) return;
+  e.stopPropagation(); e.preventDefault();
+  const x = entries.find(y => y.id === b.dataset.wlPw), v = b.querySelector(".wl-pw-v"); if (!x || !v) return;
+  const on = b.classList.toggle("on"); v.textContent = on ? x.pass : "••••••••••";
+}, true);

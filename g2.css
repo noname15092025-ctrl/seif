@@ -1708,3 +1708,33 @@ html.is-ios:root body #v-vault .list-sub .app-vsearch.open #search{opacity:1;cur
 html.is-ios:root body #v-vault .list-sub #list-count{margin-right:auto}
 /* v256 телефон: всё чуть компактнее — шрифт и отступы на 6% меньше */
 html.is-ios:root body{zoom:.94}
+/* v258 телефон: кнопка входа — тёмное стекло с тонким шевроном, в стиле круглых ✕ */
+html.is-ios:root body #v-unlock #b-unlock#b-unlock{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+html.is-ios:root body #v-unlock #b-unlock#b-unlock::before{display:none!important}
+html.is-ios:root body #v-unlock #b-unlock#b-unlock::after{display:block!important;width:9px!important;height:9px!important;margin:-5.5px 0 0 -7px!important;border-top:1.8px solid rgba(255,255,255,.9)!important;border-right:1.8px solid rgba(255,255,255,.9)!important;border-radius:1px;transform:rotate(45deg)!important;background:none!important;animation:none!important}
+html.is-ios:root body #v-unlock .ios-pwrow:has(#unlock-pw:not(:placeholder-shown)) #b-unlock#b-unlock{background:#F2F2F4!important;border-color:transparent!important}
+html.is-ios:root body #v-unlock .ios-pwrow:has(#unlock-pw:not(:placeholder-shown)) #b-unlock#b-unlock::after{border-color:#0B0C0E!important}
+html.is-ios:root body #v-unlock #b-unlock#b-unlock:disabled::after{display:none!important}
+html.is-ios:root body #v-unlock #b-unlock#b-unlock:disabled::before{display:block!important;content:""!important;width:18px!important;height:18px!important;margin:-9px 0 0 -9px!important;border-radius:50%!important;background:none!important;border:2px solid rgba(255,255,255,.2)!important;border-top-color:#fff!important;animation:ulSpin .7s linear infinite!important}
+/* v258 телефон: меню «+» — без полос между пунктами */
+html.is-ios:root body .plan-new.plan-new *{border-top:0!important;border-bottom:0!important;box-shadow:none}
+html.is-ios:root body .plan-new.plan-new hr,html.is-ios:root body .plan-new.plan-new .pn-sep{display:none!important}
+html.is-ios:root body .wl-card.big .wl-pw{display:flex;align-items:center;gap:10px;margin-top:6px;padding:0;background:none;border:0;color:rgba(255,255,255,.92);font:600 15px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.06em;text-align:left;max-width:100%;cursor:pointer;position:relative;z-index:2}
+html.is-ios:root body .wl-card.big .wl-pw .wl-pw-v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.is-ios:root body .wl-card.big .wl-pw svg{flex:0 0 18px;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;opacity:.75}
+html.is-ios:root body .wl-card.big .wl-pw.on svg{opacity:1}
+html.is-ios:root body #v-vault.ws-home .list-sub{display:none!important}
+/* v259 телефон: карточки паролей/Wi-Fi/своих — чёрное стекло вместо цвета + листающий эффект */
+html.is-ios:root body .wl.wl-gen .wl-card{background:linear-gradient(160deg,#26272c 0%,#18191d 55%,#121316 100%)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 -8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.08)!important;color:#F2F2F4!important}
+html.is-ios:root body .wl.wl-gen .wl-card .wl-n{color:#F2F2F4!important}
+html.is-ios:root body .wl.wl-gen .wl-card .wl-num{color:rgba(242,242,244,.6)!important}
+html.is-ios:root body .wl.wl-gen .wl-card.big{background:linear-gradient(160deg,#2c2d33 0%,#1b1c20 60%,#141518 100%)!important}
+@supports (animation-timeline: view()){
+  html.is-ios:root body .wl .wl-stack .wl-card{transform-origin:50% 0;animation:wlFlip linear both;animation-timeline:view();animation-range:entry 0% cover 35%}
+  @keyframes wlFlip{from{transform:perspective(900px) rotateX(-28deg) translateY(30px) scale(.94)}to{transform:none}}
+}
+html.is-ios:root body .wl.wl-gen .wl-stack .wl-card .wl-num{display:none!important}
+/* v260 телефон: лупа поиска на Главной — рядом с аватаром */
+html.is-ios:root body #v-vault.ws-home .app-search-btn{display:grid!important;place-items:center;position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 34px);right:64px;width:40px!important;height:40px!important;border-radius:50%!important;z-index:60;background:linear-gradient(160deg,rgba(80,82,90,.7),rgba(30,31,36,.85))!important;border:1px solid rgba(255,255,255,.16)!important;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);color:#F2F2F4!important;padding:0!important;margin:0!important}
+html.is-ios:root body #v-vault.ws-home .app-search-btn svg{width:19px;height:19px}
+html.is-ios:root body .wl.wl-gen .wl-card{opacity:1!important;filter:none!important;background:linear-gradient(160deg,#2a2b31 0%,#1d1e22 55%,#17181b 100%)!important}
