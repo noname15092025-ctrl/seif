@@ -60,12 +60,14 @@ function barcodeSvg(num,fmt){ const d=String(num||"").replace(/\s/g,""); let b="
   const q=10,W=b.length+q*2; let r="",i=0; while(i<b.length){ if(b[i]==="1"){ let j=i; while(b[j]==="1")j++; r+='<rect x="'+(i+q)+'" y="0" width="'+(j-i)+'" height="60"/>'; i=j; } else i++; }
   return '<svg viewBox="0 0 '+W+' 60" preserveAspectRatio="none" class="bc-svg">'+r+'</svg>'; }
 function msg(t){ root.innerHTML = '<div class="msg">'+esc(t)+'</div>'; }
+// Ссылку делаем кликабельной только для http/https. Иначе (javascript:, data: и пр.) — показываем как обычный текст, без <a>.
+function safeU(u){ u=String(u||"").trim(); try{ const x=new URL(u); return (x.protocol==="https:"||x.protocol==="http:")?x.href:""; }catch(_){ return ""; } }
 function row(k,v,opts){ opts=opts||{};
   const vid='v'+Math.random().toString(36).slice(2);
   const masked = opts.secret;
   const shown = masked ? "••••••••••••" : v;
   return '<div class="field"><div><div class="k">'+esc(k)+'</div><div class="v'+(opts.mono?' mono':'')+'" id="'+vid+'" data-real="'+esc(v)+'" data-masked="'+(masked?1:0)+'">'+
-    (opts.link? '<a href="'+esc(v)+'" target="_blank" rel="noopener noreferrer">'+esc(v.replace(/^https?:\/\//,''))+'</a>' : esc(shown))+'</div></div>'+
+    (opts.link && safeU(v) ? '<a href="'+esc(safeU(v))+'" target="_blank" rel="noopener noreferrer">'+esc(v.replace(/^https?:\/\//,''))+'</a>' : esc(shown))+'</div></div>'+
     '<div style="display:flex;gap:6px">'+(masked?'<button data-show="'+vid+'">Показать</button>':'')+'<button data-copy="'+vid+'">Копировать</button></div></div>';
 }
 async function main(){
@@ -108,7 +110,7 @@ async function main(){
       if(S) h += row("Когда", e.allDay ? fd(S)+(E&&+E!==+S?" – "+fd(E):"")+", весь день" : fd(S)+", "+ft(S)+(E?" – "+(E.toDateString()===S.toDateString()?"":fd(E)+", ")+ft(E):""));
       if(e.repeat && e.repeat!=="none") h += row("Повтор", (REP[e.repeat]||e.repeat)+(e.until?" до "+e.until:""));
       if(e.location) h += row("Место", e.location);
-      if(e.meet) h += '<a class="join" href="'+esc(e.meet)+'" target="_blank" rel="noopener noreferrer">Подключиться к встрече</a>' + row("Ссылка на встречу", e.meet, {link:true});
+      if(e.meet){ const mu=safeU(e.meet); if(mu) h += '<a class="join" href="'+esc(mu)+'" target="_blank" rel="noopener noreferrer">Подключиться к встрече</a>'; h += row("Ссылка на встречу", e.meet, {link:true}); }
     }
     if(p.custom) p.custom.forEach(c => { if(c.k||c.v) h += row(c.k||"Поле", c.v, {secret:!!c.s}); });
     if(p.note) h += row("Заметки", p.note);
