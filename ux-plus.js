@@ -67,41 +67,63 @@ function undoShow(ids) {
   };
 }
 
-/* v291 голосовой ввод: одно распознавание на всё приложение. iPhone не даёт два сразу: если прошлое не закрыто,
-   новое включает микрофон, но текста не присылает. Поэтому прошлое всегда закрываем, ждём и только потом начинаем. */
+/* v295 голосовой ввод. В приложении iPhone — системное распознавание (плагин ShutSpeech): распознавание внутри WebView
+   после первой записи включает микрофон, но текста не присылает. В браузере — распознавание браузера; новую запись
+   начинаем только после того, как прошлая действительно закрылась. */
 const voice = (() => {
   const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
-  let cur = null, on = false, txt = "", base = "", endAt = 0, quiet = 0, dead = 0, wait = 0, tries = 0;
+  const NS = typeof NATIVE !== "undefined" && NATIVE ? capPlugin("ShutSpeech") : null;
+  let cur = null, on = false, txt = "", base = "", quiet = 0, dead = 0, wait = 0, tries = 0, seq = 0, closed = Promise.resolve();
   const field = () => document.getElementById("home-qa");
   const paint = () => document.querySelectorAll(".qa-mic").forEach(b => b.classList.toggle("on", on));
   const timers = () => { clearTimeout(quiet); clearTimeout(dead); clearTimeout(wait); };
-  const kill = () => { const r = cur; cur = null; if (!r) return; r.onstart = r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch {} endAt = Date.now(); };
+  const kill = () => { const c = cur; cur = null; if (c) closed = c.close(); };
   const finish = () => { timers(); kill(); if (!on) return; on = false; paint(); const i = field(); if (i && i.value.trim()) setTimeout(() => { if (!on && field() === i && i.value.trim()) i.focus(); }, 250); };
   const fail = () => { finish(); const i = field(); if (i) i.focus(); toast(T("Не расслышал. Нажмите ещё раз или 🎤 на клавиатуре", "Didn't catch that. Tap again or use 🎤 on the keyboard")); };
-  const again = () => { if (tries++ < 1) { kill(); wait = setTimeout(run, 500); } else fail(); }; // микрофон горит, а текста нет — перезапускаем один раз сами
-  const run = () => {
-    if (!on) return;
-    const r = cur = new (SR())(); let got = false;
-    r.lang = typeof lang !== "undefined" && lang === "en" ? "en-US" : "ru-RU"; r.interimResults = true; r.continuous = false;
-    r.onresult = ev => {
-      let s = "", fin = true; for (const x of ev.results) { s += x[0].transcript; if (!x.isFinal) fin = false; }
-      if (!s.trim()) return;
-      got = true; clearTimeout(dead); txt = base + s.trim();
-      const i = field(); if (i) { i.value = txt; i.oninput && i.oninput(); }
-      clearTimeout(quiet); quiet = setTimeout(finish, fin ? 300 : 2200); // договорили — закрываем сами, не ждём систему
+  const again = () => { if (tries++ < 1) { timers(); kill(); wait = setTimeout(run, 300); } else fail(); }; // микрофон горит, а текста нет — перезапускаем один раз сами
+  const denied = () => { finish(); toast(T("Разрешите доступ к микрофону", "Allow microphone access")); };
+  // движки: begin(h, lang) возвращает { close() → Promise, когда запись действительно закрыта }
+  const native = (h, id, lng) => {
+    NS.start({ id, lang: lng }).then(h.live, e => e && e.code === "denied" ? h.denied() : h.end());
+    return { close: () => NS.stop({ id }).catch(() => {}) };
+  };
+  const web = (h, id, lng) => {
+    const r = new (SR())(); let over; const ended = new Promise(res => { over = res; });
+    r.lang = lng; r.interimResults = true; r.continuous = false;
+    r.onresult = ev => { let s = "", fin = true; for (const x of ev.results) { s += x[0].transcript; if (!x.isFinal) fin = false; } h.text(s, fin); };
+    r.onerror = ev => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") h.denied(); else if (ev.error === "no-speech") h.silent(); };
+    r.onend = () => { over(); h.end(); };
+    try { r.start(); h.live(); } catch { over(); setTimeout(h.end, 0); }
+    return { close: () => { try { r.abort(); } catch { over(); } return Promise.race([ended, new Promise(res => setTimeout(res, 1500))]); } };
+  };
+  const handlers = {}; // ответы текущей записи по её номеру
+  if (NS) {
+    NS.addListener("partial", e => { const h = handlers[e.id]; if (h) h.text(e.text, e.final); });
+    NS.addListener("end", e => { const h = handlers[e.id]; if (h) h.end(); });
+  }
+  const run = async () => {
+    const id = ++seq; await closed;
+    if (!on || id !== seq) return; // пока ждали, запись отменили или начали новую
+    let got = false; const mine = f => (...a) => { if (on && id === seq) f(...a); };
+    const h = {
+      live: mine(() => { clearTimeout(dead); if (!got) dead = setTimeout(() => { if (on && id === seq && !got) again(); }, 8000); }), // ждём речь с момента, когда микрофон включился
+      text: mine((s, fin) => {
+        s = (s || "").trim(); if (!s) return;
+        got = true; clearTimeout(dead); txt = base + s;
+        const i = field(); if (i) { i.value = txt; i.oninput && i.oninput(); }
+        clearTimeout(quiet); quiet = setTimeout(finish, fin ? 300 : 2200); // договорили — закрываем сами, не ждём систему
+      }),
+      end: mine(() => { if (got) finish(); else again(); }),
+      silent: mine(() => { if (!got) fail(); }),
+      denied: mine(() => { if (tries) fail(); else denied(); })
     };
-    r.onerror = ev => {
-      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") { if (tries) return fail(); finish(); toast(T("Разрешите доступ к микрофону", "Allow microphone access")); return; }
-      if (got) finish(); else if (ev.error === "no-speech") fail(); else again();
-    };
-    r.onend = () => { if (got) finish(); else again(); };
-    dead = setTimeout(() => { if (!got) again(); }, 7000);
-    try { r.start(); } catch { again(); }
+    for (const k in handlers) delete handlers[k]; handlers[id] = h;
+    cur = (NS ? native : web)(h, id, typeof lang !== "undefined" && lang === "en" ? "en-US" : "ru-RU");
   };
   document.addEventListener("visibilitychange", () => { if (document.hidden && on) finish(); });
   return {
-    ok: () => !!SR(), on: () => on, text: () => txt,
-    start(v) { timers(); kill(); on = true; tries = 0; txt = ""; base = (v || "").trim() ? v.trim() + " " : ""; paint(); const left = 400 - (Date.now() - endAt); if (left > 0) wait = setTimeout(run, left); else run(); },
+    ok: () => !!(NS || SR()), on: () => on, text: () => txt,
+    start(v) { timers(); kill(); on = true; tries = 0; txt = ""; base = (v || "").trim() ? v.trim() + " " : ""; paint(); run(); },
     stop() { finish(); }
   };
 })();

@@ -9,6 +9,6 @@ Pod::Spec.new do |s|
   s.source_files = 'ios/Sources/**/*.{swift,h,m}'
   s.ios.deployment_target = '13.0'
   s.dependency 'Capacitor'
-  s.frameworks = 'LocalAuthentication', 'Security'
+  s.frameworks = 'LocalAuthentication', 'Security', 'Speech', 'AVFoundation'
   s.swift_version = '5.1'
 end

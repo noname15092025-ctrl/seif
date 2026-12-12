@@ -13,6 +13,7 @@ const out = join(root, "www");
 const INCLUDE = [
   "index.html",
   "s.html",
+  "s.js",
   "app.js",
   "md.js",
   "merge.js",
