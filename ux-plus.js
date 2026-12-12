@@ -67,6 +67,45 @@ function undoShow(ids) {
   };
 }
 
+/* v291 голосовой ввод: одно распознавание на всё приложение. iPhone не даёт два сразу: если прошлое не закрыто,
+   новое включает микрофон, но текста не присылает. Поэтому прошлое всегда закрываем, ждём и только потом начинаем. */
+const voice = (() => {
+  const SR = () => window.SpeechRecognition || window.webkitSpeechRecognition;
+  let cur = null, on = false, txt = "", base = "", endAt = 0, quiet = 0, dead = 0, wait = 0, tries = 0;
+  const field = () => document.getElementById("home-qa");
+  const paint = () => document.querySelectorAll(".qa-mic").forEach(b => b.classList.toggle("on", on));
+  const timers = () => { clearTimeout(quiet); clearTimeout(dead); clearTimeout(wait); };
+  const kill = () => { const r = cur; cur = null; if (!r) return; r.onstart = r.onresult = r.onerror = r.onend = null; try { r.abort(); } catch {} endAt = Date.now(); };
+  const finish = () => { timers(); kill(); if (!on) return; on = false; paint(); const i = field(); if (i && i.value.trim()) setTimeout(() => { if (!on && field() === i && i.value.trim()) i.focus(); }, 250); };
+  const fail = () => { finish(); const i = field(); if (i) i.focus(); toast(T("Не расслышал. Нажмите ещё раз или 🎤 на клавиатуре", "Didn't catch that. Tap again or use 🎤 on the keyboard")); };
+  const again = () => { if (tries++ < 1) { kill(); wait = setTimeout(run, 500); } else fail(); }; // микрофон горит, а текста нет — перезапускаем один раз сами
+  const run = () => {
+    if (!on) return;
+    const r = cur = new (SR())(); let got = false;
+    r.lang = typeof lang !== "undefined" && lang === "en" ? "en-US" : "ru-RU"; r.interimResults = true; r.continuous = false;
+    r.onresult = ev => {
+      let s = "", fin = true; for (const x of ev.results) { s += x[0].transcript; if (!x.isFinal) fin = false; }
+      if (!s.trim()) return;
+      got = true; clearTimeout(dead); txt = base + s.trim();
+      const i = field(); if (i) { i.value = txt; i.oninput && i.oninput(); }
+      clearTimeout(quiet); quiet = setTimeout(finish, fin ? 300 : 2200); // договорили — закрываем сами, не ждём систему
+    };
+    r.onerror = ev => {
+      if (ev.error === "not-allowed" || ev.error === "service-not-allowed") { if (tries) return fail(); finish(); toast(T("Разрешите доступ к микрофону", "Allow microphone access")); return; }
+      if (got) finish(); else if (ev.error === "no-speech") fail(); else again();
+    };
+    r.onend = () => { if (got) finish(); else again(); };
+    dead = setTimeout(() => { if (!got) again(); }, 7000);
+    try { r.start(); } catch { again(); }
+  };
+  document.addEventListener("visibilitychange", () => { if (document.hidden && on) finish(); });
+  return {
+    ok: () => !!SR(), on: () => on, text: () => txt,
+    start(v) { timers(); kill(); on = true; tries = 0; txt = ""; base = (v || "").trim() ? v.trim() + " " : ""; paint(); const left = 400 - (Date.now() - endAt); if (left > 0) wait = setTimeout(run, left); else run(); },
+    stop() { finish(); }
+  };
+})();
+
 /* ---------- 3–4. Главная: строка «Добавить что угодно» и задачи с отметкой ---------- */
 {
   const orig = renderHome;
@@ -84,6 +123,7 @@ function undoShow(ids) {
     inp.oninput = () => { const v = inp.value.trim(); hint.textContent = v ? "→ " + qaDescribe(parse(v)) : ""; };
     inp.onkeydown = async e => {
       if (e.key !== "Enter" || !inp.value.trim()) return;
+      voice.stop(); // добавляем — запись закончена
       const p = parse(inp.value); const x = await qaCreate(p);
       if (!x) { toast(T("Добавьте название — например, «встреча с Олей пт 15:00»", "Add a title — e.g. “lunch with Ann fri 1pm”")); return; }
       toast(qaDescribe(p).split(":")[0] + T(" — добавлено", " — added"));
@@ -93,19 +133,14 @@ function undoShow(ids) {
     const mic = document.createElement("button"); mic.type = "button"; mic.className = "qa-mic"; mic.setAttribute("aria-label", T("Надиктовать", "Dictate"));
     mic.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>';
     box.classList.add("has-mic"); inp.after(mic);
-    let rec = null;
+    const paintMic = () => mic.classList.toggle("on", voice.on());
     mic.onclick = () => {
-      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (rec) { rec.stop(); return; }
-      if (!SR) { inp.focus(); toast(T("Нажмите 🎤 на клавиатуре телефона и говорите", "Tap 🎤 on your keyboard and speak")); return; }
+      if (voice.on()) { voice.stop(); return; }
+      if (!voice.ok()) { inp.focus(); toast(T("Нажмите 🎤 на клавиатуре телефона и говорите", "Tap 🎤 on your keyboard and speak")); return; }
       try { navigator.vibrate && navigator.vibrate(8); } catch {}
-      rec = new SR(); rec.lang = typeof lang !== "undefined" && lang === "en" ? "en-US" : "ru-RU"; rec.interimResults = true; rec.continuous = false;
-      const base = inp.value ? inp.value.trim() + " " : "";
-      rec.onresult = ev => { let s = ""; for (const r of ev.results) s += r[0].transcript; inp.value = base + s.trim(); inp.oninput(); };
-      rec.onerror = ev => { if (ev.error === "not-allowed" || ev.error === "service-not-allowed") toast(T("Разрешите доступ к микрофону", "Allow microphone access")); else if (ev.error !== "no-speech" && ev.error !== "aborted") { inp.focus(); toast(T("Не получилось — нажмите 🎤 на клавиатуре", "Didn't work — use 🎤 on the keyboard")); } };
-      rec.onend = () => { rec = null; mic.classList.remove("on"); if (inp.value.trim()) inp.focus(); };
-      mic.classList.add("on"); try { rec.start(); } catch { rec = null; mic.classList.remove("on"); }
+      voice.start(inp.value);
     };
+    if (voice.on()) { if (voice.text()) { inp.value = voice.text(); inp.oninput(); } paintMic(); } // Главная перерисовалась во время записи — продолжаем в новом поле
   };
   renderHome = function () { orig.apply(this, arguments); ensureQa(); fixPh(); };
   { const l = document.getElementById("list"); if (l) new MutationObserver(ensureQa).observe(l, { childList: true, subtree: true }); }

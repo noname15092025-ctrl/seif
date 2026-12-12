@@ -178,6 +178,7 @@
       <div class="ts-foot"><button type="button" class="ghost ts-del" data-ts-del>${T("Удалить", "Delete")}</button><button type="button" class="cp-save" data-ts-x>${T("Готово", "Done")}</button></div>
     </div>`;
     document.body.appendChild(ov);
+    { const p = ov.querySelector(".ts-pop"); p.addEventListener("scroll", () => p.classList.toggle("scrolled", p.scrollTop > 4), { passive: true }); } // подложка под шапкой — только когда список прокручен
     let pri = x.priority || 0, done = !!x.done, due = x.due || "", changed = false;
     const title = ov.querySelector(".ts-title"), dueI = ov.querySelector(".ts-due");
     dueI.onchange = () => { due = dueI.value; changed = true; ov.querySelector("[data-ts-nodue]").classList.toggle("on", !due); };
