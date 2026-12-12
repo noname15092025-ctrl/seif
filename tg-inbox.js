@@ -103,10 +103,8 @@
       on.textContent = linked ? T("Открыть бота", "Open bot") : T("Подключить", "Connect"); on.dataset.linked = linked ? "1" : ""; off.hidden = !linked;
     };
     on.onclick = async () => {
-      if (on.dataset.linked) { window.open(`https://t.me/${info.bot}`, "_blank", "noopener"); return; }
+      if (on.dataset.linked) { openExternal(`https://t.me/${info.bot}`); return; } // не window.open: его перекрывает функция расшифровки open()
       on.disabled = true;
-      // окно открываем сразу по нажатию — иначе браузер заблокирует его как всплывающее
-      let win = null; try { win = window.open("about:blank", "_blank"); } catch {}
       let why = "";
       try {
         const code = b64(rand(18)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -119,12 +117,11 @@
           else throw e;
         }
         const url = `https://t.me/${info.bot}?start=${code}`;
-        let opened = false; try { if (win && !win.closed && win.location) { win.location.href = url; opened = true; } } catch {}
-        if (!opened) { try { win && win.close && win.close(); } catch {} const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.className = "cp-save tg-open"; a.textContent = T("Открыть Telegram", "Open Telegram"); on.replaceWith(a); }
-        st.textContent = T("Нажмите «Старт» в Telegram — и можно присылать списки.", "Press “Start” in Telegram, then send lists.");
+        // сама ссылка — по нажатию пользователя, её не заблокируют
+        const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.className = "cp-save tg-open"; a.textContent = T("Открыть Telegram", "Open Telegram"); on.replaceWith(a);
+        st.textContent = T("Нажмите «Открыть Telegram», затем «Старт» — и можно присылать списки.", "Tap “Open Telegram”, then “Start” — and send lists.");
         setTimeout(refresh, 8000);
       } catch (e) {
-        try { win && win.close(); } catch {}
         st.textContent = T("Не получилось подключить", "Couldn't connect") + " (" + (why || e.message || "?") + "). " + T("Попробуйте ещё раз.", "Try again.");
       }
       on.disabled = false;

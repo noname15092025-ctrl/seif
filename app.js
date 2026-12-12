@@ -1552,6 +1552,7 @@ function renderNoteEditor() {
     </div>
     ${noteBacklinksHtml(x)}
     <div class="note-foot"><span class="muted small" id="note-saved">${T("Изменено ", "Edited ") + new Date(x.updated).toLocaleString()}</span></div>
+    <div class="note-acts"><button type="button" class="ghost" data-note-cancel>${T("Отмена", "Cancel")}</button><button type="button" class="cp-save" data-note-done>${T("Сохранить", "Save")}</button></div>
   </div>`;
   $("note-title").value = x.title; $("note-title").oninput = saveNote;
   if (edit) { $("note-body").value = x.body || ""; $("note-body").oninput = saveNote; noteEditorBind($("note-body")); }
@@ -1570,6 +1571,7 @@ $("note-editor").addEventListener("click", async e => {
   const av = e.target.closest("[data-note-att-view]"); if (av) { const x = curNote(); if (x && x.att) attView(x.att[+av.dataset.noteAttView]); return; }
   const adl = e.target.closest("[data-note-att-dl]"); if (adl) { const x = curNote(); if (x && x.att) attDownload(x.att[+adl.dataset.noteAttDl]); return; }
   const adel = e.target.closest("[data-note-att-del]"); if (adel) { const x = curNote(); if (x && x.att) { x.att.splice(+adel.dataset.noteAttDel, 1); x.updated = Date.now(); await persist(); renderNoteEditor(); } return; }
+  if (e.target.closest("[data-note-cancel]")) return noteDismiss();
   if (e.target.closest("[data-note-back],[data-note-done]")) { await saveNoteCore(); const x = curNote(); if (x && x.draft && !isBlankDraft(x)) { delete x.draft; x.updated = Date.now(); await persist(); } noteSnap = null; $("v-vault").classList.remove("show-detail"); await dropBlankNotes(); renderNav(); renderNotes(); return; }
   const mb = e.target.closest("[data-note-mode]"); if (mb) { noteMode = mb.dataset.noteMode; renderNoteEditor(); return; }
   const box = e.target.closest(".md-box"); // клик по чекбоксу в режиме просмотра — переключает в тексте

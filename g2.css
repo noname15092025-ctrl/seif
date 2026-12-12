@@ -1858,3 +1858,32 @@ html:root body .tg-pop .cp-actions > [hidden] + .cp-save{grid-column:1 / -1}
 html:root body .tg-pop .cp-actions > a.tg-open{display:flex;align-items:center;justify-content:center;text-decoration:none;grid-column:1 / -1}
 /* v285 сайт на ПК: колесо мыши снова прокручивает страницу (overflow-x:clip у html+body блокировал прокрутку окна); боковой вылет режем у самих экранов */
 @media (min-width:900px) and (pointer:fine){html:not(.is-ios):not(.is-app),html:not(.is-ios):not(.is-app) body{overflow-x:visible!important}html:not(.is-ios):not(.is-app) body > section{overflow-x:clip}}
+
+/* v290 свайп разделов: снимок едет рядом с настоящим экраном; появления элементов в это время не проигрываем */
+.note-acts{display:none}
+html.is-ios .swp-ghost *{animation:none!important;transition:none!important}
+html.is-ios #v-vault.swp-on .list-pane,html.is-ios .swp-ghost .list-pane{will-change:transform}
+/* v290 окна задачи и события: ничего не вылезает вбок, «Отметить выполненной» — обычной строкой, текст не заходит под крестик */
+html.is-ios:root body .cal-pop-ov .cal-pop.ts-pop,html.is-ios:root body .cal-pop-ov .cal-pop.es-pop{overflow-x:hidden!important}
+html.is-ios:root body .ts-pop .ts-subs,html.is-ios:root body .ts-pop .ts-sub.ts-sub{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+html.is-ios:root body .ts-pop .ts-sub.ts-sub{white-space:normal!important;height:auto!important;justify-content:flex-start!important}
+html.is-ios:root body .ts-pop .ts-sub.ts-sub span{flex:1 1 auto;min-width:0;white-space:normal!important;overflow-wrap:anywhere;line-height:1.35;text-align:left}
+html.is-ios:root body .cal-pop-ov .cal-pop.ts-pop > .cp-top.cp-top{height:40px!important;margin:0 0 14px!important;justify-content:space-between!important;align-items:center!important;flex:none}
+html.is-ios:root body .cal-pop-ov .cal-pop.ts-pop > .cp-top.cp-top .cp-x{top:0!important;right:0!important}
+html.is-ios:root body .cal-pop.ts-pop .ts-done.ts-done{height:40px!important;border-radius:20px!important;background:#2a2b30!important}
+html.is-ios:root body .cal-pop.ts-pop .ts-done.ts-done.on{background:#F2F2F4!important;border-color:#F2F2F4!important;color:#0b0b0d!important}
+html.is-ios:root body .cal-pop.es-pop .es-head{padding-right:56px!important}
+/* v290 заметка: те же «Отмена / Сохранить», что и в остальных окнах */
+html.is-ios:root body #v-vault.show-detail #detail#detail #note-editor .note-ed > .note-acts{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0!important;padding:0!important}
+html.is-ios:root body #v-vault#v-vault #detail#detail #note-editor#note-editor .note-acts.note-acts > button{width:100%!important;min-width:0!important;height:50px!important;margin:0!important;padding:0 12px!important;border-radius:25px!important;font-size:16px!important;font-weight:600!important;box-shadow:none!important}
+html.is-ios:root body #v-vault#v-vault #detail#detail #note-editor#note-editor .note-acts.note-acts > .ghost{background:rgba(255,255,255,.07)!important;border:1px solid rgba(255,255,255,.12)!important;color:#F2F2F4!important}
+html.is-ios:root body #v-vault#v-vault #detail#detail #note-editor#note-editor .note-acts.note-acts > .cp-save{background:#F2F2F4!important;border:1px solid #F2F2F4!important;color:#0b0b0d!important}
+/* v290 кружок задачи на Главной: крупная зона нажатия и галочка */
+html.is-ios:root body .g2-ag-task .g2-ag-chk{position:relative;display:grid;place-items:center}
+html.is-ios:root body .g2-ag-task .g2-ag-chk::before{content:"";position:absolute;inset:-15px -16px -15px -18px}
+html.is-ios:root body .g2-ag-task.ticked .g2-ag-chk.g2-ag-chk{background:#F2F2F4!important;box-shadow:none!important}
+html.is-ios:root body .g2-ag-task.ticked .g2-ag-chk::after{content:"";width:9px;height:5px;border:solid #0b0b0d;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+html.is-ios:root body .g2-ag-task.ticked .g2-ag-t{opacity:.45;text-decoration:line-through;transition:opacity .2s}
+/* v290 карточки Сейфа и заметок: текст чуть дальше от левого края */
+html.is-ios:root body #v-vault #list .wl.wl-gen:not(.has-sel) .wl-stack .wl-card{padding-left:28px!important}
+html.is-ios:root body #list.nstack > .tile:not(.tile-new){padding-left:28px!important}

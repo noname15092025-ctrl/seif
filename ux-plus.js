@@ -118,6 +118,8 @@ document.getElementById("list").addEventListener("click", async e => {
   e.stopPropagation();
   const x = tasksList().find(t => t.id === row.dataset.homeTask); if (!x) return;
   if (e.target.closest("[data-home-done]")) {
+    if (row.classList.contains("ticked")) return;
+    if (document.documentElement.classList.contains("is-ios")) { row.classList.add("ticked"); await new Promise(r => setTimeout(r, 320)); } // видно, что задача отмечена
     if (x.repeat && x.repeat !== "none") { x.due = taskNextDue(x); toast(T("Выполнено. Следующий раз: ", "Done. Next: ") + x.due); }
     else { x.done = true; toast(T("Задача выполнена", "Task done")); }
     x.updated = Date.now(); await persist(); renderNav(); renderHome();

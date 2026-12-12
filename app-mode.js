@@ -754,56 +754,78 @@ document.addEventListener("click", e => {
   new MutationObserver(() => requestAnimationFrame(sync)).observe(document.getElementById("v-vault") || document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] });
   sync();
 })();
-/* v274 телефон: листать разделы свайпом вбок, как в Telegram — без удержания, экран едет за пальцем */
+/* v290 телефон: листать разделы свайпом вбок, как в Telegram — соседний экран едет рядом с пальцем, без пустого места и паузы.
+   Как только палец пошёл вбок: снимок текущего экрана (копия) едет с пальцем, а настоящий уже показывает соседний раздел. */
 (() => {
   const H = document.documentElement; if (!H.classList.contains("is-ios")) return;
   const ORDER = ["home", "vault", "calendar", "notes"];
   const hScroll = el => { for (let e = el; e && e !== document.body; e = e.parentElement) { if (e.scrollWidth > e.clientWidth + 2) { const o = getComputedStyle(e).overflowX; if (o === "auto" || o === "scroll") return true; } } return false; }; // полоски, которые сами листаются вбок
-  let x0 = 0, y0 = 0, t0 = 0, mode = null, dx = 0, pane = null, busy = false;
+  const V = () => document.getElementById("v-vault");
   const blocked = t => {
-    const v = document.getElementById("v-vault");
-    return busy || !v || v.classList.contains("hidden") || v.classList.contains("show-detail") || v.classList.contains("prof-open") ||
+    const v = V();
+    return !v || v.classList.contains("hidden") || v.classList.contains("show-detail") || v.classList.contains("prof-open") ||
       document.querySelector(".cal-pop-ov, .sub-sheet, .tour-ov, .plan-new, .qa-ov, .dp-pop") ||
       t.closest("input, textarea, [contenteditable], .vault-chips, .notes-chips, .g2-chips, .g2-pills, .ws-chips, [data-ntag], [data-nfolder], .wl-pw") || hScroll(t) ||
       (typeof view !== "undefined" && view === "calendar" && t.closest("#list .cal-v-month, #list .cal-v-week")); // в Плане свайп по сетке месяца листает месяцы
   };
-  const idx = () => ORDER.indexOf(typeof view !== "undefined" ? view : "home");
-  const go = (p, x, ms, op) => { p.style.transition = ms ? `transform ${ms}ms cubic-bezier(.25,.1,.25,1), opacity ${ms}ms ease` : "none"; p.style.transform = x ? `translate3d(${x}px,0,0)` : ""; p.style.opacity = ""; }; // v278: без прозрачности при свайпе
-  document.addEventListener("touchstart", e => {
-    mode = null; if (e.touches.length !== 1 || blocked(e.target)) return;
-    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); dx = 0; mode = "?";
-    pane = document.querySelector("#v-vault .list-pane") || document.getElementById("v-vault");
-  }, { passive: true });
-  document.addEventListener("touchmove", e => {
-    if (!mode) return;
+  const put = (p, x, ms) => { if (!p) return; p.style.transition = ms ? `transform ${ms}ms cubic-bezier(.22,.8,.3,1)` : "none"; p.style.transform = x ? `translate3d(${x}px,0,0)` : ""; };
+  let x0 = 0, y0 = 0, dx = 0, dir = 0, mode = null, pane = null, ghost = null, gp = null, from = "", sy = 0, tgt = null, trail = [], settle = null, timer = 0;
+  const W = () => innerWidth;
+  // снимок экрана: копия оболочки с теми же классами, чтобы стили раздела не изменились, когда настоящий переключится
+  const snapshot = () => {
+    const v = V(), r = v.getBoundingClientRect(), g = v.cloneNode(false), p = pane.cloneNode(true);
+    g.classList.add("swp-ghost"); g.setAttribute("aria-hidden", "true"); g.inert = true;
+    g.style.cssText = `position:fixed!important;left:${r.left}px!important;top:${r.top}px!important;width:${r.width}px!important;height:${r.height}px!important;margin:0!important;pointer-events:none!important;background:transparent!important;`;
+    const pr = pane.getBoundingClientRect();
+    p.style.cssText += `;position:absolute!important;left:${pr.left - r.left}px!important;top:${pr.top - r.top}px!important;width:${pr.width}px!important;height:${pr.height}px!important;margin:0!important`;
+    g.appendChild(p); v.after(g); ghost = g; gp = p;
+  };
+  const start = () => { // сосед появляется сразу, в начале движения
+    const i = ORDER.indexOf(typeof view !== "undefined" ? view : "home"), j = i + dir;
+    if (i < 0 || j < 0 || j >= ORDER.length) { mode = "edge"; return; }
+    from = ORDER[i]; sy = scrollY; snapshot();
+    V().classList.add("swp-on"); setView(ORDER[j]); scrollTo(0, 0);
+  };
+  const done = () => { clearTimeout(timer); const f = settle; settle = null; if (f) f(); };
+  const onMove = e => {
+    if (!mode || mode === "no") return;
     const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
     if (mode === "?") {
-      if (Math.abs(mx) < 10 && Math.abs(my) < 10) return;
-      mode = Math.abs(mx) > Math.abs(my) * 1.3 ? "x" : null; // вертикально — обычная прокрутка
-      if (!mode) return;
+      if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+      if (Math.abs(mx) <= Math.abs(my) * 1.3) { mode = "no"; return; } // вертикально — обычная прокрутка
+      mode = "x"; dir = mx < 0 ? 1 : -1; x0 = t.clientX; start(); // отсчёт от точки, где движение признано свайпом, — без скачка
     }
     e.preventDefault();
-    const i = idx(), edge = (mx > 0 && i <= 0) || (mx < 0 && i >= ORDER.length - 1);
-    dx = edge ? mx * 0.25 : mx; // у края — «резинка»
-    go(pane, dx, 0, 1 - Math.min(.3, Math.abs(dx) / 900));
-  }, { passive: false });
-  const end = () => {
-    if (mode !== "x") { mode = null; return; }
-    mode = null;
-    const i = idx(), W = innerWidth, v = Math.abs(dx) / Math.max(1, Date.now() - t0); // скорость: быстрый флик тоже листает
-    const dir = dx < 0 ? 1 : -1, j = i + dir;
-    if (i < 0 || j < 0 || j >= ORDER.length || (Math.abs(dx) < W * 0.25 && v < 0.5)) { go(pane, 0, 380); return; }
-    busy = true;
-    go(pane, -dir * W * 0.5, 200, 0); // уходит
-    setTimeout(() => {
-      try { navigator.vibrate && navigator.vibrate(6); } catch {}
-      setView(ORDER[j]); scrollTo(0, 0);
-      const p2 = document.querySelector("#v-vault .list-pane") || document.getElementById("v-vault");
-      go(p2, dir * W * 0.3, 0, 0);
-      requestAnimationFrame(() => requestAnimationFrame(() => { go(p2, 0, 300, 1); setTimeout(() => { go(p2, 0, 0); busy = false; }, 320); })); // плавно въезжает
-    }, 180);
+    const m = t.clientX - x0; trail.push([e.timeStamp, t.clientX]); if (trail.length > 5) trail.shift();
+    if (mode === "edge") { put(pane, m * 0.25, 0); return; } // у края — «резинка»
+    dx = dir > 0 ? Math.max(-W(), Math.min(0, m)) : Math.min(W(), Math.max(0, m));
+    put(gp, dx, 0); put(pane, dx + dir * W(), 0);
   };
-  document.addEventListener("touchend", end); document.addEventListener("touchcancel", end);
+  const onEnd = e => {
+    off(); const md = mode; mode = null;
+    if (md === "edge") { put(pane, 0, 220); return; }
+    if (md !== "x") return;
+    const a = trail[0], b = trail[trail.length - 1], v = a && b && b[0] > a[0] && e.timeStamp - b[0] < 80 ? (b[1] - a[1]) / (b[0] - a[0]) : 0; // скорость в конце движения, px/мс
+    const go = e.type !== "touchcancel" && (v * -dir > 0.3 || (Math.abs(dx) > W() * 0.3 && v * -dir > -0.3));
+    const ms = Math.round(140 + 110 * (go ? 1 - Math.abs(dx) / W() : Math.abs(dx) / W()));
+    if (go) { try { navigator.vibrate && navigator.vibrate(6); } catch {} }
+    put(gp, go ? -dir * W() : 0, ms); put(pane, go ? 0.01 : dir * W(), ms);
+    settle = () => {
+      if (!go) { setView(from); scrollTo(0, sy); }
+      put(pane, 0, 0); if (ghost) ghost.remove(); ghost = gp = null; V().classList.remove("swp-on");
+    };
+    timer = setTimeout(done, ms + 20);
+  };
+  // слушаем саму точку касания: список под пальцем перерисовывается, и до document события уже не дойдут
+  const off = () => { if (!tgt) return; tgt.removeEventListener("touchmove", onMove); tgt.removeEventListener("touchend", onEnd); tgt.removeEventListener("touchcancel", onEnd); tgt = null; };
+  document.addEventListener("touchstart", e => {
+    if (mode === "x" || mode === "edge") return; // второй палец во время свайпа
+    off(); mode = null; done(); // новый свайп сразу завершает прошлую анимацию
+    if (e.touches.length !== 1 || blocked(e.target)) return;
+    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; dx = 0; trail = []; mode = "?";
+    pane = document.querySelector("#v-vault .list-pane") || V();
+    tgt = e.target; tgt.addEventListener("touchmove", onMove, { passive: false }); tgt.addEventListener("touchend", onEnd); tgt.addEventListener("touchcancel", onEnd);
+  }, { passive: true });
 })();
 /* v276 телефон: открытая карточка в Сейфе — свайп вбок или тап по пустому месту закрывает её, а не листает разделы */
 (() => {
