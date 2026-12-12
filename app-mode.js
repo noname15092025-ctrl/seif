@@ -65,7 +65,7 @@
   top.appendChild(sBtn);
   sBtn.onclick = () => {
     tap();
-    if (view === "home") { qaOpen(); return; } // на главной — поиск по всему сейфу
+    if (H.classList.contains("is-ios") || view === "home") { qaOpen(); return; } // телефон и главная — единый «Поиск по всему»
     const on = !vv.classList.contains("app-search-on");
     vv.classList.toggle("app-search-on", on);
     if (on) setTimeout(() => $("search").focus(), 30);
@@ -91,6 +91,10 @@
   sHold.innerHTML = `<svg class="app-vsearch-ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg>`;
   function placeSearch(v) {
     const s = $("search"), chips = $("vault-chips"), head = $("ws-head");
+    if (H.classList.contains("is-ios")) { // телефон: единый «Поиск по всему» по кнопке-лупе, встроенной строки-фильтра нет
+      if (s.parentNode !== top) { const nb = $("b-new-entry"); top.insertBefore(s, nb && nb.parentNode === top ? nb : sBtn); }
+      sHold.remove(); vv.classList.remove("app-vsearch-on"); return;
+    }
     const anchor = v === "vault" ? chips : (v === "tasks" || v === "notes") && head && !head.classList.contains("hidden") ? head : null;
     if (on() && (anchor || v === "calendar")) {
       if (H.classList.contains("is-ios") && (v === "vault" || v === "notes" || v === "calendar")) { const ls = document.querySelector("#v-vault .list-sub"); if (ls && sHold.parentNode !== ls) ls.prepend(sHold); } // телефон: лупа в строке «N записей»
