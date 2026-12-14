@@ -599,7 +599,7 @@ function iosWallet(list, el, subline) {
     </div>`;
   };
   el.innerHTML = `<div class="wl${gen ? " wl-gen" : ""}${sel ? " has-sel" : ""}">${sel ? big(sel) : ""}
-    <div class="wl-stack">${rest.map(x => `<button type="button" class="wl-card" data-brand="${esc(x.title)}" data-wl="${esc(x.id)}"><span class="wl-n">${esc(x.title)}</span><span class="wl-num">${esc(low(x))}</span></button>`).join("")}
+    <div class="wl-stack">${rest.map(x => `<button type="button" class="wl-card" data-brand="${esc(x.title)}" data-wl="${esc(x.id)}"><span class="wl-n">${esc(x.title)}</span>${gen && x.login ? `<span class="wl-u">${esc(x.login)}</span>` : ""}<span class="wl-num">${esc(low(x))}</span></button>`).join("")}
       <button type="button" class="wl-add" data-act-new>+ ${loy ? T("Добавить карту", "Add card") : bank ? T("Добавить банковскую карту", "Add bank card") : T("Добавить", "Add")}</button></div></div>`;
   if (!gen && typeof paintBrands === "function") paintBrands(el);
 }

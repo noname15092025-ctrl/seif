@@ -863,6 +863,9 @@ function attView(a) {
 // Шаринг одной записи самодостаточной ссылкой: шифротекст и ключ живут в #-фрагменте,
 // сервер их никогда не видит и ничего не хранит (zero-knowledge, без бэкенда). Вложения не включаются.
 // once = одноразовая: шифротекст кладётся на сервер синхронизации и удаляется при первом открытии; ключ остаётся только в ссылке.
+// В приложениях (iPhone, Android, ПК) адрес страницы внутренний — capacitor://localhost, app:// и т. п., получатель его не откроет. Там ссылка ведёт на сайт.
+const SITE_URL = "https://noname15092025-ctrl.github.io/seif/";
+const shareBase = () => location.protocol === "https:" && location.hostname !== "localhost" ? new URL("s.html", location.href.split("#")[0]).href.split("?")[0] : SITE_URL + "s.html";
 async function makeShareLink(x, expMs, once) {
   const kb = rand(32);
   const sk = await C.importKey("raw", kb, { name: "AES-GCM" }, false, ["encrypt", "decrypt"]);
@@ -881,7 +884,16 @@ async function makeShareLink(x, expMs, once) {
     obj = { o: 1, k: obj.k, w, s: sid };
   }
   const data = btoa(JSON.stringify(obj)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  return new URL("s.html", location.href).href + "#" + data;
+  return shareBase() + "#" + data;
+}
+// iPhone может не дать скопировать после долгого ожидания сервера — тогда просим нажать кнопку ещё раз, а не пишем, что всё скопировано
+async function copyShareLink(link) {
+  try { await navigator.clipboard.writeText(link); }
+  catch {
+    if (!await modal(T("Ссылка готова. Нажмите, чтобы скопировать.", "The link is ready. Tap to copy it."), [[T("Скопировать", "Copy"), true]])) return;
+    try { await navigator.clipboard.writeText(link); } catch { return; }
+  }
+  toast(T("Ссылка скопирована", "Link copied"));
 }
 async function shareFlow(x) {
   const exp = await modal(T("Срок действия ссылки:", "Link expires in:"), [["1 " + T("час", "hour"), 36e5], [T("1 день", "1 day"), 864e5], [T("7 дней", "7 days"), 7 * 864e5, "ghost"], [T("Отмена", "Cancel"), null, "ghost"]]);
@@ -891,8 +903,8 @@ async function shareFlow(x) {
   let link;
   try { link = await makeShareLink(x, exp, once === "once"); }
   catch (e) { alertBox(e && e.message === "nosync" ? T("Для одноразовой ссылки нужна синхронизация: включите её в Настройках.", "One-time links need sync: turn it on in Settings.") : T("Не удалось сохранить ссылку на сервере. Возможно, воркер синхронизации нужно обновить (см. SYNC-SETUP.md).", "Could not store the link on the server. The sync worker may need updating (see SYNC-SETUP.md).")); return; }
-  if (once === "once") { try { await navigator.clipboard.writeText(link); toast(T("Ссылка скопирована", "Link copied")); } catch {} await alertBox(T("Одноразовая ссылка скопирована. Её можно открыть только один раз, потом она сгорит.", "One-time link copied. It can be opened only once, then it burns.") + "\n\n" + link); return; }
-  try { await navigator.clipboard.writeText(link); toast(T("Ссылка скопирована", "Link copied")); } catch {}
+  if (once === "once") { await copyShareLink(link); await alertBox(T("Одноразовая ссылка скопирована. Её можно открыть только один раз, потом она сгорит.", "One-time link copied. It can be opened only once, then it burns.") + "\n\n" + link); return; }
+  await copyShareLink(link);
   await alertBox(T("Ссылка скопирована. Любой, у кого есть ссылка, увидит эту запись до истечения срока. Отправьте её по защищённому каналу.", "Link copied. Anyone with the link can view this entry until it expires. Send it over a secure channel.") + "\n\n" + link);
 }
 // Открыть внешнюю ссылку в новой вкладке. Не через window.open: глобальная функция расшифровки
@@ -1456,6 +1468,8 @@ function renderHome() {
 /* Markdown для заметок — в md.js (mdToHtml, mdInline, mdTasks, mdToggleTask, mdTags, mdLinks) */
 /* Заметки — тип "page": заголовок + текст (Markdown), автосохранение, режимы правки/просмотра */
 let noteMode = "preview";
+// Текст заметки без разметки — для строки под названием: галочки знаком, дефисы внутри слов на месте
+const notePlain = b => String(b || "").split("\n").map(l => l.replace(/^\s*(?:[-*+]|\d+[.)])\s+\[[xXхХ]\]\s*/, "✓ ").replace(/^\s*(?:[-*+]|\d+[.)])\s+\[ ?\]\s*/, "○ ").replace(/^\s*(?:#{1,6}|>|[-*+])\s+/, "").replace(/[*`\[\]]/g, "")).join(" ").replace(/\s+/g, " ").trim();
 function renderNotes() {
   const all = notesList(), q = $("search").value.toLowerCase();
   const list = notesFilter(all.filter(x => (x.title + " " + (x.body || "") + " " + (x.folder || "")).toLowerCase().includes(q))).sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updated - a.updated);
@@ -1466,7 +1480,7 @@ function renderNotes() {
   const toggle = `<div class="rec-toggle sm"><button class="rec-seg${notesViewMode === "list" ? " on" : ""}" data-notesmode="list">${T("Список", "List")}</button><button class="rec-seg${notesViewMode === "tiles" ? " on" : ""}" data-notesmode="tiles">${T("Плитка", "Tiles")}</button></div>`;
   wsHero(T("Заметки", "Notes"), all.length ? cnt : T("Зашифрованы на устройстве", "Encrypted on device"), toggle);
   notesChipsRender(all);
-  const preview = x => esc((x.body || "").replace(/[#*`>\-\[\]]/g, "").replace(/\s+/g, " ").trim().slice(0, 70)) || T("Пустая заметка", "Empty note");
+  const preview = x => esc(notePlain(x.body).slice(0, 70)) || T("Пустая заметка", "Empty note");
   $("list").classList.toggle("tiles-mode", notesViewMode === "tiles");
   if (!list.length) { $("list").innerHTML = `<div class="empty">${all.length ? T("Ничего не найдено", "Nothing found") : T("Заметок пока нет. Нажмите «+ Заметка».", "No notes yet. Click “+ Note”.")}</div>`; renderNoteEditor(); return; }
   if (notesViewMode === "tiles") {

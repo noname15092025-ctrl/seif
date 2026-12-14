@@ -1909,3 +1909,20 @@ html.is-ios body:has(#v-vault.prof-open) .app-search-btn{display:none!important}
 
 /* v297 телефон: напоминание о копии стоит под сводкой — вверху на него наезжали кнопки поиска и профиля */
 html.is-ios:root body .app #list > .bk-banner.bk-banner{order:9;margin:14px 8px 14px!important}
+
+/* v298 телефон: логин под названием на карточках Сейфа — иначе два аккаунта одного сайта не различить */
+html.is-ios:root body #v-vault #list .wl.wl-gen .wl-stack .wl-card .wl-u{display:block;max-width:100%;margin-top:3px;font-size:13px;font-weight:400;line-height:1.3;color:#A4ABB5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.is-ios:root body #v-vault #list .wl.wl-gen:not(.has-sel) .wl-stack .wl-card{justify-content:flex-start!important;gap:1px!important}
+
+/* v298 телефон: подписи в Плане и Заметках светлее и не мельче 12px */
+html.is-ios:root body #v-vault .ag-h.ag-h span small{font-size:12px!important;color:#A4ABB5!important;opacity:1!important}
+html.is-ios:root body #v-vault .ag-ev .ag-t.ag-t{color:#B8BEC6!important;opacity:1!important}
+html.is-ios:root body #v-vault .pl-h.pl-h{opacity:.75}
+html.is-ios:root body #v-vault .pl-time.pl-time{opacity:.78}
+html.is-ios:root body #v-vault .cm-wd.cm-wd{font-size:12px!important;color:#A4ABB5!important}
+html.is-ios:root body #v-vault .cm-cell.out .cm-dn.cm-dn{color:#8B929C!important;opacity:1!important}
+html.is-ios:root body #v-vault #list.nstack > .tile .tile-d.tile-d{font-size:12px!important;color:#A4ABB5!important}
+html.is-ios:root body #v-vault #list .note-row > small{color:#B0B6BF!important;opacity:1!important}
+html.is-ios:root body #v-vault:is(.ws-notes,.ws-cal) .g2-hero-l .g2-sub.g2-sub{color:#A4ABB5!important}
+/* число заметок уже стоит над заголовком */
+html.is-ios:root body #v-vault.ws-notes .list-sub.list-sub{display:none!important}
