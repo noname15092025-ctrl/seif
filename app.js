@@ -980,7 +980,7 @@ function renderNav() {
     .filter(([v, , c, always]) => always || c > 0 || filter === v);
   const checks = [["attention", T("Требуют внимания", "Need attention"), att.size, "warn"], ["expiring", T("Скоро истекают", "Expiring soon"), n(expiringSoon), "warn"],
     ["nocat", T("Без категории", "Uncategorized"), n(x => !x.category)]].filter(([v, , c]) => c > 0 || filter === v || v === "attention");
-  const trash = entries.length - L.length;
+  const trash = entries.filter(x => x.deletedAt).length;
   const VT = ["login", "card", "loyalty", "note", "wifi", "doc", "crypto", "key", "bank", "contact", "custom"];
   const valid = new Set([...top, ...types, ...checks].map(i => i[0]).concat(VT.map(t => "t:" + t)).concat(cats.map(c => "c:" + c), ["trash"]));
   if (!valid.has(filter)) filter = "all";

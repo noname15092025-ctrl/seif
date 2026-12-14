@@ -1906,3 +1906,6 @@ html.is-ios body:has(#v-vault.prof-open) .app-search-btn{display:none!important}
 .dl-code{font-size:clamp(22px,7vw,30px)!important;letter-spacing:2px!important;white-space:nowrap}
 .dl-in{letter-spacing:2px!important;text-transform:uppercase}
 .dl-in::placeholder{opacity:.35}
+
+/* v297 телефон: напоминание о копии стоит под сводкой — вверху на него наезжали кнопки поиска и профиля */
+html.is-ios:root body .app #list > .bk-banner.bk-banner{order:9;margin:14px 8px 14px!important}
