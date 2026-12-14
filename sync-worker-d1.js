@@ -94,6 +94,9 @@ async function shareTake(env, sid) {
 // TG_BOT_NAME (имя бота без @). Бот видит пересланный текст (иначе не разобрать), но кладёт его в «ящик» уже зашифрованным
 // ключом, который знает только этот сейф. Сам сейф и его ключ бот не видит никогда.
 const TG_INBOX_MAX = 300, TG_ITEMS_MAX = 60;
+// Строки ящика «i~<сейф>~…» берём точным диапазоном, а не LIKE: в LIKE знак «_» значит «любой символ»,
+// и сейф с id из одних «_» получал чужие строки. "\x7f" — следующий символ после "~".
+const inboxRange = box => ["i~" + box + "~", "i~" + box + "\x7f"];
 const tgJson = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 const b64e = u8 => btoa(String.fromCharCode(...new Uint8Array(u8)));
 const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
@@ -156,7 +159,7 @@ async function tgWebhook(req, env) {
   const k = p.items.filter(Boolean).length;
   if (!k) { await tgSend(env, chat, "Не нашёл пунктов. Пришлите текст: каждая строка — отдельный пункт."); return new Response("ok"); }
   const { box, key } = JSON.parse(row.vault);
-  const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM vaults WHERE id LIKE ? AND a='inbox'").bind("i~" + box + "~%").first();
+  const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM vaults WHERE id >= ? AND id < ? AND a='inbox'").bind(...inboxRange(box)).first();
   if (n && n.n >= TG_INBOX_MAX) { await tgSend(env, chat, "Ящик переполнен — откройте SHUT, чтобы забрать присланное."); return new Response("ok"); }
   const ts = Date.now(), sealed = await tgSeal(key, { mode: p.mode, items: p.items, ts });
   await env.DB.prepare("INSERT INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)").bind("i~" + box + "~" + ts + "~" + b64e(crypto.getRandomValues(new Uint8Array(6))).replace(/[^A-Za-z0-9]/g, ""), "inbox", ts, JSON.stringify(sealed), "").run();
@@ -187,7 +190,7 @@ async function tgRoute(req, env, url) {
   }
   if (url.pathname === "/tg/inbox") {
     if (req.method === "GET") {
-      const r = await env.DB.prepare("SELECT id, vault FROM vaults WHERE id LIKE ? AND a='inbox' ORDER BY v LIMIT 100").bind("i~" + id + "~%").all();
+      const r = await env.DB.prepare("SELECT id, vault FROM vaults WHERE id >= ? AND id < ? AND a='inbox' ORDER BY v LIMIT 100").bind(...inboxRange(id)).all();
       return tgJson({ items: (r.results || []).map(x => ({ k: x.id, data: JSON.parse(x.vault) })) });
     }
     if (req.method === "DELETE") {

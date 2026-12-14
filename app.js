@@ -15,7 +15,7 @@ const STORE = "seif.v2";
 const KDF = { alg: "argon2id", m: 47104, t: 2, p: 1 }; // 46 МиБ: дороже для подбора мастер-пароля; каждый профиль хранит свои параметры, старые открываются как прежде
 let LOCK_IDLE_MS = 5 * 60 * 1000; const LOCK_HIDDEN_MS = 60 * 1000;
 try { const _al = localStorage.getItem("vault.autolock"); if (_al != null) LOCK_IDLE_MS = +_al; } catch {}
-const stayOn = () => { try { return (localStorage.getItem("vault.stay") ?? "1") === "1"; } catch { return true; } };
+const stayOn = () => { try { return (localStorage.getItem("vault.stay") ?? "1") === "1"; } catch { return true; } }; // по умолчанию обновление страницы не выкидывает из сейфа; просроченную вкладку закрывает tryResume
 const enc = new TextEncoder(), dec = new TextDecoder();
 const C = crypto.subtle;
 let WORDS = null;
@@ -66,13 +66,15 @@ const toggleTheme = () => { theme = theme === "dark" ? "light" : "dark"; try { l
 document.querySelectorAll("[data-theme-toggle]").forEach(b => b.onclick = toggleTheme);
 
 /* ---------------- Модальные окна и уведомления ---------------- */
+let modalDismiss = null; // закрыть открытый вопрос без ответа (блокировка сейфа)
 function modal(text, buttons) {
   return new Promise(res => {
+    modalDismiss = () => { modalDismiss = null; $("modal").classList.add("hidden"); $("modal-text").textContent = ""; res(null); };
     $("modal-text").textContent = text;
     $("modal-btns").innerHTML = "";
     buttons.forEach(([label, value, cls]) => {
       const b = document.createElement("button"); b.textContent = label; if (cls) b.className = cls;
-      b.onclick = () => { $("modal").classList.add("hidden"); res(value); };
+      b.onclick = () => { modalDismiss = null; $("modal").classList.add("hidden"); res(value); };
       $("modal-btns").appendChild(b);
     });
     $("modal").classList.remove("hidden");
@@ -680,6 +682,7 @@ async function syncPull(s) {
   if (!best) { if (s.dirty) schedulePush(); return { ok: true, empty: true }; }
   // Раньше при «той же» версии в облаке слияние пропускалось — и записи, которых нет в облаке, могли так и не уйти. Теперь сливаем всегда (сейф небольшой).
   const fresh = JSON.parse(dec.decode(await open(vaultKey, best.vault))).map(migrateEntry);
+  if (!vaultKey) return { ok: false }; // пока расшифровывали, сейф заблокировали
   // Слияние по записям (merge.js): локальные правки, сделанные без сети, больше не теряются
   const lastSync = s.syncAt || s.syncV || 0;
   const m = mergeEntries(entries, fresh, lastSync);
@@ -1331,7 +1334,7 @@ function openVaultView() {
   if (typeof calScheduleNative === "function") calScheduleNative();
   clearForm(); $("form-card").classList.add("hidden"); $("detail-view").classList.remove("hidden"); $("note-editor").classList.add("hidden"); $("v-vault").classList.remove("show-detail");
   if (purgeTrash()) persist();
-  renderNav(); render(); show("vault"); resetIdle();
+  renderNav(); render(); show("vault"); lastAct = Date.now(); hiddenAt = 0; resetIdle();
   if (pendingDeepView) { const v = pendingDeepView; pendingDeepView = null; setView(v); } // открыли из виджета
 }
 
@@ -1945,8 +1948,22 @@ $("b-import-go").onclick = async () => {
 };
 
 /* ---------------- Выход, удаление, автоблокировка ---------------- */
+// Блокировка убирает всё, что открыто поверх страницы: иначе поиск, карточки и QR остаются видны на экране входа
+function closeOverlays() {
+  document.querySelectorAll(".scan-ov .scan-close").forEach(b => b.click()); // сканер сам выключает камеру
+  if (typeof voice !== "undefined") voice.stop();
+  if (typeof qaEl !== "undefined") qaEl = null;
+  [...document.body.children].forEach(el => { if (/(^|\s)(cal-pop-ov|qa-ov|scan-ov|wiki-pop|sub-bd|sub-sheet|dp-pop|tp-pop|lc-full|tour-ov)(\s|$)/.test(el.className || "")) el.remove(); });
+  if (typeof hsPop !== "undefined") { hsPop.innerHTML = ""; hsPop.classList.add("hidden"); }
+  const ub = $("undo-bar"); if (ub) ub.remove();
+  if (modalDismiss) modalDismiss();
+  $("print-kit").innerHTML = ""; $("toast").classList.add("hidden");
+  ["cp-old", "cp-new1", "cp-new2", "dl-pw", "pk-pw"].forEach(id => { if ($(id)) $(id).value = ""; });
+  $("note-editor").innerHTML = ""; noteSnap = null; $("ex-list").innerHTML = "";
+  gpHist = []; gpValue = ""; $("gp-out").textContent = ""; gpRenderHist();
+}
 function lock() {
-  clearSession();
+  clearSession(); closeOverlays();
   vaultKey = null; entries = []; selectedId = null; view = "vault"; breached = new Map(); totpKeys.clear();
   $("list").innerHTML = ""; $("detail-view").innerHTML = ""; $("search").value = ""; $("audit-body").innerHTML = ""; $("import-body").innerHTML = ""; importRows = [];
   clearForm();
@@ -1957,13 +1974,28 @@ $("b-logout").onclick = lock;
 $("b-wipe").onclick = async () => {
   if (await confirmBox(T("Удалить профиль «", "Delete profile “") + (store.get().name || "") + T("» с этого устройства? Восстановить можно будет только по секретной фразе и резервной копии.", "” from this device? It can only be restored with the secret phrase and a backup."), T("Удалить", "Delete"), true)) { bioForget(currentId); if (typeof calCancelNative === "function") calCancelNative(); store.remove(currentId); currentId = null; lock(); }
 };
-let idle, hiddenTimer;
-function resetIdle() { clearTimeout(idle); if (vaultKey && LOCK_IDLE_MS > 0) idle = setTimeout(lock, LOCK_IDLE_MS); }
+let idle, hiddenTimer, lastAct = Date.now(), hiddenAt = 0;
+// Пока телефон или компьютер спит, таймеры стоят, поэтому сверяемся с часами: при возврате и при первом же действии.
+function lockIfStale() {
+  if (!vaultKey || LOCK_IDLE_MS <= 0) return false;
+  const now = Date.now();
+  if (now - lastAct < LOCK_IDLE_MS && !(hiddenAt && now - hiddenAt >= LOCK_HIDDEN_MS)) return false;
+  lock(); return true;
+}
+function resetIdle() {
+  if (lockIfStale()) return;
+  lastAct = Date.now(); clearTimeout(idle);
+  if (vaultKey && LOCK_IDLE_MS > 0) idle = setTimeout(lock, LOCK_IDLE_MS);
+}
 ["click", "keydown", "mousemove", "touchstart", "scroll"].forEach(ev => addEventListener(ev, resetIdle, { passive: true }));
 document.addEventListener("visibilitychange", () => {
   clearTimeout(hiddenTimer);
-  if (document.hidden && vaultKey && LOCK_IDLE_MS > 0) hiddenTimer = setTimeout(lock, LOCK_HIDDEN_MS);
+  if (document.hidden) { hiddenAt = Date.now(); touchSession(); if (vaultKey && LOCK_IDLE_MS > 0) hiddenTimer = setTimeout(lock, LOCK_HIDDEN_MS); }
+  else { lockIfStale(); hiddenAt = 0; }
 });
+addEventListener("pageshow", () => lockIfStale());
+setInterval(lockIfStale, 15000);
+addEventListener("pagehide", () => touchSession());
 
 /* ---------------- PWA ---------------- */
 let installEvt = null;
@@ -1976,11 +2008,14 @@ else if ("serviceWorker" in navigator && location.protocol === "https:") navigat
 /* ---------------- Запуск ---------------- */
 applyTheme();
 const SESS_KEY = "vault.session";
-function saveSession(raw, id) { if (!stayOn()) return; try { sessionStorage.setItem(SESS_KEY, JSON.stringify({ id, k: b64(raw) })); } catch {} }
+function saveSession(raw, id) { if (!stayOn()) return; try { sessionStorage.setItem(SESS_KEY, JSON.stringify({ id, k: b64(raw), t: Date.now() })); } catch {} }
+// отметка «когда последний раз были в сейфе» — чтобы восстановленная вкладка не открылась сама спустя часы
+function touchSession() { try { const d = JSON.parse(sessionStorage.getItem(SESS_KEY) || "null"); if (d) { d.t = Date.now(); sessionStorage.setItem(SESS_KEY, JSON.stringify(d)); } } catch {} }
 function clearSession() { try { sessionStorage.removeItem(SESS_KEY); } catch {} }
 async function tryResume() {
   let d = null; try { d = JSON.parse(sessionStorage.getItem(SESS_KEY) || "null"); } catch {}
   if (!d || !d.k || !d.id) return false;
+  if (!stayOn() || (LOCK_IDLE_MS > 0 && Date.now() - (+d.t || 0) > LOCK_IDLE_MS)) { clearSession(); return false; }
   const s = store.all().find(p => p.id === d.id);
   if (!s) { clearSession(); return false; }
   try {
@@ -2134,6 +2169,7 @@ async function bioOffer(raw, id) {
   let no = false; try { no = localStorage.getItem(BIO_NO + id) === "1"; } catch {}
   if (no) return;
   const ok = await confirmBox(T("Открывать сейф по ", "Unlock the vault with ") + bioName() + T("? Ключ сейфа сохранится в ", "? The vault key is kept in ") + DEVICE_STORE() + T(" и откроется только вашим лицом или пальцем. Мастер-пароль не сохраняется.", " and opens only with your face or finger. The master password is never stored."), T("Включить", "Turn on"));
+  if (ok === null) return; // сейф заблокировался раньше, чем ответили — спросим в следующий раз
   if (!ok) { try { localStorage.setItem(BIO_NO + id, "1"); } catch {} return; }
   try { await KC.save({ id, key: b64(raw) }); toast(T("Вход по ", "Sign-in with ") + bioName() + T(" включён", " is on")); }
   catch (e) { if (e && e.code === "cancel") return; alertBox(T("Не удалось включить ", "Could not turn on ") + bioName() + ": " + (e && e.code === "nopasscode" ? (IS_ANDROID ? T("на телефоне не настроены блокировка экрана или отпечаток.", "no screen lock or fingerprint is set up on this phone.") : T("на iPhone не задан код-пароль.", "no passcode is set on this iPhone.")) : (e && e.message) || "")); }
