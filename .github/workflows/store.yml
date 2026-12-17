@@ -77,6 +77,16 @@ jobs:
           path: |
             SHUT.aab
             SHUT-test.apk
+      - name: Проверочная сборка (сама вызывает сохранение файла)
+        run: |
+          grep -o "app.shut.keychain[A-Za-z.]*" android/app/src/main/assets/capacitor.plugins.json
+          P=android/app/src/main/assets/public
+          cp scripts/store-test/save-test.js $P/; sed -i 's#</body>#<script src="save-test.js"></script></body>#' $P/index.html
+          cd android && ./gradlew assembleDebug --no-daemon -q && cp app/build/outputs/apk/debug/app-debug.apk ../check.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: check-apk
+          path: check.apk
 
   # Запуск готового APK в эмуляторе (без секретов): приложение открывается, экран не залезает под системные панели
   android-look:
@@ -87,6 +97,9 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: SHUT-google-play
+      - uses: actions/download-artifact@v4
+        with:
+          name: check-apk
       - run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
@@ -103,7 +116,17 @@ jobs:
             sleep 25
             mkdir -p screens
             adb exec-out screencap -p > screens/android.png
-            adb logcat -d | grep -E "FATAL|AndroidRuntime|Capacitor.*(Error|error)" | head -20 > screens/log.txt || true
+            adb uninstall app.shut.wallet
+            adb install check.apk
+            adb shell am start -W -n app.shut.wallet/.MainActivity
+            sleep 25
+            adb exec-out screencap -p > screens/android-save.png
+            adb shell uiautomator dump /sdcard/u.xml
+            adb pull /sdcard/u.xml screens/ui.xml
+            adb shell input keyevent 66
+            sleep 4
+            adb shell "ls -l /sdcard/Download /sdcard/Documents" > screens/files.txt || true
+            adb logcat -d | grep -E "FATAL|SAVE-RESULT|Capacitor.*(Error|error)" | head -20 > screens/log.txt || true
       - uses: actions/upload-artifact@v4
         with:
           name: screens-android
@@ -133,15 +156,26 @@ jobs:
           ruby scripts/ios-store.rb
       - name: Снимки в симуляторе
         if: ${{ !inputs.upload }}
+        timeout-minutes: 25
         run: |
+          P=ios/App/App/public; cp $P/index.html "$RUNNER_TEMP/index.html"
           xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO -quiet
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
           UDID=$(xcrun simctl list devices available | grep -E 'iPhone' | tail -1 | grep -oE '[0-9A-F-]{36}')
           xcrun simctl list devices available | grep "$UDID"
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$(find build/sim -name App.app -type d | head -1)"
           mkdir -p screens; xcrun simctl launch "$UDID" app.shut.wallet; sleep 20
           xcrun simctl io "$UDID" screenshot screens/ios.png
+          # вторая сборка сама вызывает сохранение файла; потом исходная страница возвращается на место
+          cp scripts/store-test/save-test.js $P/; sed -i "" 's#</body>#<script src="save-test.js"></script></body>#' $P/index.html
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination "generic/platform=iOS Simulator" -derivedDataPath build/sim ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+          xcrun simctl terminate "$UDID" app.shut.wallet || true
+          xcrun simctl install "$UDID" "$(find build/sim -name App.app -type d | head -1)"
+          xcrun simctl launch "$UDID" app.shut.wallet; sleep 20
+          xcrun simctl io "$UDID" screenshot screens/ios-save.png
+          cp "$RUNNER_TEMP/index.html" $P/index.html; rm $P/save-test.js
       - uses: actions/upload-artifact@v4
         if: ${{ !inputs.upload }}
         with:
@@ -154,7 +188,8 @@ jobs:
             -destination 'generic/platform=iOS' -archivePath build/SHUT.xcarchive archive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" -quiet
           A=build/SHUT.xcarchive/Products/Applications/App.app
-          ls "$A/PrivacyInfo.xcprivacy"
+          ls "$A/PrivacyInfo.xcprivacy" "$A/en.lproj/InfoPlist.strings" "$A/ru.lproj/InfoPlist.strings"
+          if ls "$A/public/save-test.js" 2>/dev/null; then echo "::error::проверочный файл попал в приложение"; exit 1; fi
           for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOSVersion DTSDKName UIDeviceFamily; do echo "$k: $(plutil -extract $k json -o - "$A/Info.plist" 2>/dev/null || plutil -extract $k raw "$A/Info.plist")"; done
       - name: Подписать и отправить в App Store Connect
         if: ${{ inputs.upload }}

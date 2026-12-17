@@ -67,9 +67,32 @@ if (existsSync(mainAct)) {
   if (!ma.includes("setTextZoom")) {
     ma = `package app.shut.wallet;
 
+import android.graphics.Color;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.View;
+
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
+    // Android 15+ рисует приложение под системными полосами: отступаем от них и от клавиатуры сами, фон — в тон темы
+    @Override
+    protected void onCreate(Bundle state) {
+        super.onCreate(state);
+        View content = findViewById(android.R.id.content);
+        content.setBackgroundColor(Color.parseColor("#050506"));
+        if (Build.VERSION.SDK_INT < 35) return;
+        ViewCompat.setOnApplyWindowInsetsListener(content, (v, insets) -> {
+            Insets b = insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout() | WindowInsetsCompat.Type.ime());
+            v.setPadding(b.left, b.top, b.right, b.bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
+    }
+
     @Override
     public void onResume() {
         super.onResume();

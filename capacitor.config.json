@@ -18,6 +18,9 @@
     "webContentsDebuggingEnabled": false
   },
   "plugins": {
+    "SystemBars": {
+      "insetsHandling": "disable"
+    },
     "SplashScreen": {
       "launchShowDuration": 600,
       "launchAutoHide": true,

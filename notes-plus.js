@@ -132,8 +132,7 @@ async function noteExport(x) {
   else {
     const pk = $("print-kit"); if (!pk) return;
     pk.innerHTML = `<div class="note-print"><h1>${esc(x.title || "")}</h1><div class="md">${mdToHtml(x.body)}</div></div>`;
-    addEventListener("afterprint", () => { pk.innerHTML = ""; }, { once: true });
-    window.print();
+    printKit(noteFileName(x));
   }
 }
 

@@ -45,6 +45,8 @@ public class ShutKeychainPlugin extends Plugin {
     private String alias(String id) { return "shut_vault_" + id; }
     private SharedPreferences prefs() { return getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
+    private static String tr(String ru, String en) { return "ru".equals(java.util.Locale.getDefault().getLanguage()) ? ru : en; }
+
     private boolean available() {
         return BiometricManager.from(getContext()).canAuthenticate(AUTH) == BiometricManager.BIOMETRIC_SUCCESS;
     }
@@ -110,7 +112,7 @@ public class ShutKeychainPlugin extends Plugin {
             cipher.init(Cipher.ENCRYPT_MODE, key);
         } catch (Exception e) { call.reject("keystore error: " + e.getMessage(), "keychain"); return; }
         final byte[] plain = data;
-        prompt(call, cipher, "Включить вход по биометрии", c -> {
+        prompt(call, cipher, tr("Включить вход по биометрии", "Turn on biometric unlock"), c -> {
             byte[] ct = c.doFinal(plain);
             Arrays.fill(plain, (byte) 0);
             String stored = Base64.encodeToString(c.getIV(), Base64.NO_WRAP) + ":" + Base64.encodeToString(ct, Base64.NO_WRAP);
@@ -141,8 +143,8 @@ public class ShutKeychainPlugin extends Plugin {
             call.reject("not found", "notfound");
             return;
         } catch (Exception e) { call.reject("keystore error: " + e.getMessage(), "keychain"); return; }
-        String reason = call.getString("reason", "Открыть сейф");
-        prompt(call, cipher, reason == null ? "Открыть сейф" : reason, c -> {
+        String reason = call.getString("reason", tr("Открыть сейф", "Unlock vault"));
+        prompt(call, cipher, reason == null ? tr("Открыть сейф", "Unlock vault") : reason, c -> {
             byte[] raw = c.doFinal(ct);
             JSObject r = new JSObject();
             r.put("key", Base64.encodeToString(raw, Base64.NO_WRAP));
@@ -189,7 +191,7 @@ public class ShutKeychainPlugin extends Plugin {
             BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
                     .setTitle(title)
                     .setSubtitle("SHUT")
-                    .setNegativeButtonText("Мастер-пароль")
+                    .setNegativeButtonText(tr("Мастер-пароль", "Master password"))
                     .setAllowedAuthenticators(AUTH)
                     .build();
             bp.authenticate(info, new BiometricPrompt.CryptoObject(cipher));

@@ -27,7 +27,7 @@ const rand = n => crypto.getRandomValues(new Uint8Array(n));
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 /* ---------------- Язык ---------------- */
-let lang = (() => { try { return localStorage.getItem("vault.lang") || "ru"; } catch { return "ru"; } })();
+let lang = (() => { try { return localStorage.getItem("vault.lang") || (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform() && !/^(ru|be|uk|kk|ky|uz|tg|hy|az)\b/i.test(navigator.language || "") ? "en" : "ru"); } catch { return "ru"; } })();
 const T = (ru, en) => lang === "en" ? en : ru;
 function applyLang() {
   document.documentElement.lang = lang;
@@ -336,8 +336,7 @@ $("b-print-kit").onclick = () => {
     <ol class="pk-words">${words.map(w => `<li>${esc(w)}</li>`).join("")}</ol>
     <p class="pk-note">${T("Создано", "Created")}: ${new Date().toLocaleDateString()} · noname15092025-ctrl.github.io/seif</p>
     <p class="pk-warn">${T("Мастер-пароль сюда НЕ записывайте — держите его только в памяти.", "Do NOT write your master password here — keep it only in your memory.")}</p>`;
-  addEventListener("afterprint", () => { $("print-kit").innerHTML = ""; }, { once: true });
-  window.print();
+  printKit("SHUT");
 };
 $("b-back-phrase").onclick = () => show("phrase");
 $("b-verify").onclick = async () => {
@@ -845,7 +844,7 @@ if ($("e-att")) $("e-att").onchange = async e => {
 };
 if ($("att-list")) $("att-list").onclick = e => { const b = e.target.closest("[data-att-del]"); if (!b) return; formAtt.splice(+b.dataset.attDel, 1); formDirty = true; renderAttList(); };
 function attBytes(a) { const b64 = a.d.split(",")[1]; const bin = atob(b64); const u8 = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i); return u8; }
-function attDownload(a) { try { const url = URL.createObjectURL(new Blob([attBytes(a)], { type: a.t })); const el = document.createElement("a"); el.href = url; el.download = a.n; el.click(); setTimeout(() => URL.revokeObjectURL(url), 4000); } catch { toast(T("Не удалось открыть файл", "Could not open file")); } }
+function attDownload(a) { try { download(new Blob([attBytes(a)], { type: a.t }), a.n); } catch { toast(T("Не удалось открыть файл", "Could not open file")); } }
 let detailBlobUrls = [];
 function attBlobUrl(a) { try { const url = URL.createObjectURL(new Blob([attBytes(a)], { type: a.t })); detailBlobUrls.push(url); return url; } catch { return ""; } }
 // Просмотр картинки из вложений на весь экран. Закрывается крестиком, нажатием мимо, Esc или «Назад» на телефоне.
@@ -1755,16 +1754,37 @@ $("b-hibp").onclick = async e => {
 };
 
 /* ---------------- Резервная копия ---------------- */
-function download(blob, name) {
+// Возвращает true, если файл сохранён (на сайте — если браузер начал загрузку).
+// В приложении WebView скачивать не умеет: файл отдаём системному окну «Сохранить» / «Поделиться» (плагин ShutFile).
+async function download(blob, name) {
+  const F = isNative() && capPlugin("ShutFile");
+  if (F) {
+    try {
+      const data = await new Promise((ok, no) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1] || ""); fr.onerror = no; fr.readAsDataURL(blob); });
+      const r = await F.save({ name, type: (blob.type || "application/octet-stream").split(";")[0], data });
+      return !!(r && r.saved);
+    } catch { toast(T("Не удалось сохранить файл", "Could not save the file")); return false; }
+  }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  return true;
+}
+// Печать содержимого #print-kit; после закрытия окна печати оно очищается
+async function printKit(name) {
+  const clear = () => { $("print-kit").innerHTML = ""; };
+  const F = isNative() && capPlugin("ShutFile");
+  if (F) { try { await F.print({ name }); } catch { toast(T("Печать недоступна", "Printing is unavailable")); } clear(); return; }
+  addEventListener("afterprint", clear, { once: true });
+  window.print();
 }
 const fileSafe = s => (s || "profile").replace(/[^\p{L}\p{N}_-]+/gu, "_");
-$("b-export").onclick = () => {
+async function backupSave() {
   const s = store.get();
-  download(new Blob([JSON.stringify({ v: 1, id: s.id, vault: s.vault }, null, 1)], { type: "application/json" }), "vault-backup-" + new Date().toISOString().slice(0, 10) + ".json");
+  if (!await download(new Blob([JSON.stringify({ v: 1, id: s.id, vault: s.vault }, null, 1)], { type: "application/json" }), "vault-backup-" + new Date().toISOString().slice(0, 10) + ".json")) return false;
   try { localStorage.setItem("vault.backup." + s.id, String(Date.now())); localStorage.removeItem("vault.backup.snooze." + s.id); } catch {}
-};
+  return true;
+}
+$("b-export").onclick = backupSave;
 
 /* ---------------- Excel: выгрузка ---------------- */
 const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -2135,7 +2155,7 @@ function backupBannerHtml() {
     <button type="button" class="bk-now" data-backup-now>${T("Скачать", "Download")}</button><button type="button" class="bk-later" data-backup-later>${T("Позже", "Later")}</button></div>`;
 }
 $("list").addEventListener("click", e => {
-  if (e.target.closest("[data-backup-now]")) { $("b-export").click(); renderHome(); toast(T("Резервная копия скачана", "Backup downloaded")); }
+  if (e.target.closest("[data-backup-now]")) { backupSave().then(ok => { if (ok) { renderHome(); toast(T("Резервная копия скачана", "Backup downloaded")); } }); }
   else if (e.target.closest("[data-backup-later]")) { try { localStorage.setItem("vault.backup.snooze." + store.get().id, String(Date.now() + 30 * 864e5)); } catch {} renderHome(); }
 });
 
@@ -2153,6 +2173,8 @@ function nativeStatusBar() {
   sb.setStyle({ style: theme === "dark" ? "DARK" : "LIGHT" }).catch(() => {});
   // Android: страница не залезает под статус-бар (у WebView там нет safe-area отступов)
   let android = false; try { android = window.Capacitor.getPlatform() === "android"; } catch {}
+  const F = android && capPlugin("ShutFile"); // Android 15+: цвет полос сверху и снизу задаёт фон окна
+  if (F) F.bars({ dark: theme === "dark", color: theme === "dark" ? "#050506" : "#F2F1EC" }).catch(() => {});
   if (android) { sb.setOverlaysWebView({ overlay: false }).catch(() => {}); sb.setBackgroundColor({ color: theme === "dark" ? "#121212" : "#F2F1EC" }).catch(() => {}); }
 }
 const NATIVE = isNative();
