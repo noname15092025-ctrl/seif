@@ -123,9 +123,9 @@ jobs:
             adb exec-out screencap -p > screens/android-save.png
             adb shell uiautomator dump /sdcard/u.xml
             adb pull /sdcard/u.xml screens/ui.xml
-            adb shell input keyevent 66
+            adb shell input tap 927 2274
             sleep 4
-            adb shell "ls -l /sdcard/Download /sdcard/Documents" > screens/files.txt || true
+            adb shell "ls -l /sdcard/Download; cat /sdcard/Download/shut-test.json" > screens/files.txt || true
             adb logcat -d | grep -E "FATAL|SAVE-RESULT|Capacitor.*(Error|error)" | head -20 > screens/log.txt || true
       - uses: actions/upload-artifact@v4
         with:
@@ -134,7 +134,7 @@ jobs:
 
   ios:
     runs-on: macos-26
-    timeout-minutes: 60
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -156,7 +156,7 @@ jobs:
           ruby scripts/ios-store.rb
       - name: Снимки в симуляторе
         if: ${{ !inputs.upload }}
-        timeout-minutes: 25
+        timeout-minutes: 40
         run: |
           P=ios/App/App/public; cp $P/index.html "$RUNNER_TEMP/index.html"
           xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator \
@@ -165,7 +165,7 @@ jobs:
           xcrun simctl list devices available | grep "$UDID"
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$(find build/sim -name App.app -type d | head -1)"
-          mkdir -p screens; xcrun simctl launch "$UDID" app.shut.wallet; sleep 20
+          mkdir -p screens; xcrun simctl launch "$UDID" app.shut.wallet; sleep 45
           xcrun simctl io "$UDID" screenshot screens/ios.png
           # вторая сборка сама вызывает сохранение файла; потом исходная страница возвращается на место
           cp scripts/store-test/save-test.js $P/; sed -i "" 's#</body>#<script src="save-test.js"></script></body>#' $P/index.html
@@ -173,7 +173,7 @@ jobs:
             -destination "generic/platform=iOS Simulator" -derivedDataPath build/sim ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
           xcrun simctl terminate "$UDID" app.shut.wallet || true
           xcrun simctl install "$UDID" "$(find build/sim -name App.app -type d | head -1)"
-          xcrun simctl launch "$UDID" app.shut.wallet; sleep 20
+          xcrun simctl launch "$UDID" app.shut.wallet; sleep 45
           xcrun simctl io "$UDID" screenshot screens/ios-save.png
           cp "$RUNNER_TEMP/index.html" $P/index.html; rm $P/save-test.js
       - uses: actions/upload-artifact@v4
