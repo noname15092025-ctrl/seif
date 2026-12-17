@@ -114,7 +114,7 @@ if (!gradle.includes("SHUT_KEYSTORE")) {
 // номер сборки из CI (каждая новая сборка — новая версия, телефон ставит её поверх старой)
 const vc = parseInt(process.env.SHUT_VERSION_CODE || "", 10);
 if (vc > 0) {
-  gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${vc}`).replace(/versionName\s+"[^"]*"/, `versionName "1.0.${vc}"`);
+  gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${vc}`).replace(/versionName\s+"[^"]*"/, `versionName "${process.env.SHUT_VERSION || `1.0.${vc}`}"`);
   added.push("versionCode " + vc);
 }
 await writeFile(gradlePath, gradle);

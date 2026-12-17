@@ -717,7 +717,7 @@ async function syncConflictsDialog(conflicts) {
   };
 }
 async function syncPush(s, retried) {
-  const urls = syncUrls(); if (!urls.length || !s.syncId) return;
+  const urls = syncUrls(); if (!urls.length || !s.syncId || cloudWiping) return;
   // Метка версии всегда больше последней известной из облака: если часы устройств расходятся,
   // облако не отклонит запись как «старую» (раньше такой отказ молча считался успехом, и записи не доходили).
   const v = Math.max(Date.now(), (+s.syncV || 0) + 1); s.syncV = v; store.set(s); // syncAt (момент синхронизации) ставим только после успешной отправки
@@ -1987,6 +1987,23 @@ function lock() {
 $("b-logout").onclick = lock;
 $("b-wipe").onclick = async () => {
   if (await confirmBox(T("Удалить профиль «", "Delete profile “") + (store.get().name || "") + T("» с этого устройства? Восстановить можно будет только по секретной фразе и резервной копии.", "” from this device? It can only be restored with the secret phrase and a backup."), T("Удалить", "Delete"), true)) { bioForget(currentId); if (typeof calCancelNative === "function") calCancelNative(); store.remove(currentId); currentId = null; lock(); }
+};
+// Полное удаление: сначала копия на всех серверах синхронизации, потом профиль на устройстве. Если сервер не подтвердил — с устройства не удаляем.
+let cloudWiping = false;
+async function cloudDelete(s) {
+  if (!s.syncId || !s.syncAuth) return true; // в облако ничего не отправлялось
+  const res = await Promise.all(syncUrls().map(u => fetch(u + "/v?id=" + s.syncId, { method: "DELETE", headers: { Authorization: "Bearer " + s.syncAuth }, referrerPolicy: "no-referrer" }).then(r => r.ok, () => false)));
+  return res.every(Boolean);
+}
+$("b-wipe-all").onclick = async () => {
+  const s = store.get(); if (!s || !vaultKey) return;
+  if (!await confirmBox(T("Удалить сейф «", "Delete vault “") + (s.name || "") + T("» навсегда — с этого устройства и из облака?\n\nВосстановить его по 12 словам будет нельзя, только из скачанной резервной копии. На других ваших устройствах сейф останется, пока вы не удалите его и там: иначе они снова отправят его в облако.", "” forever — from this device and from the cloud?\n\nThe 12 words will not bring it back, only a downloaded backup will. Your other devices keep their copy until you delete it there too, otherwise they will upload it again."), T("Удалить навсегда", "Delete forever"), true)) return;
+  cloudWiping = true; if (schedulePush.cancel) schedulePush.cancel();
+  let ok = false; try { ok = await cloudDelete(s); } catch {}
+  if (!ok) { cloudWiping = false; await modal(T("Облако не подтвердило удаление, поэтому сейф на устройстве не тронут. Проверьте интернет и попробуйте ещё раз.", "The cloud did not confirm the deletion, so the vault on this device was left as is. Check your connection and try again."), [["OK", true]]); return; }
+  bioForget(currentId); if (typeof calCancelNative === "function") calCancelNative();
+  store.remove(currentId); currentId = null; lock(); cloudWiping = false;
+  toast(T("Сейф удалён с устройства и из облака", "Vault deleted from this device and the cloud"));
 };
 let idle, hiddenTimer, lastAct = Date.now(), hiddenAt = 0;
 // Пока телефон или компьютер спит, таймеры стоят, поэтому сверяемся с часами: при возврате и при первом же действии.

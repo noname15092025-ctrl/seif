@@ -20,14 +20,14 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Зависимости
         run: npm install --no-audit --no-fund
@@ -35,7 +35,7 @@ jobs:
       - name: iOS-проект из сайта
         run: |
           npm run build:www
-          npx cap add ios
+          npx cap add ios --packagemanager CocoaPods
           npm run ios:assets
           npx cap sync ios
           node scripts/ios-patch.mjs

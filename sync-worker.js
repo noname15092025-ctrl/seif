@@ -7,7 +7,7 @@
 */
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET,PUT,OPTIONS",
+  "Access-Control-Allow-Methods": "GET,PUT,DELETE,OPTIONS",
   "Access-Control-Allow-Headers": "Authorization,Content-Type",
   "Access-Control-Max-Age": "86400",
 };
@@ -107,6 +107,12 @@ export default {
         if (existing && typeof body.v === "number" && typeof existing.v === "number" && body.v < existing.v)
           return new Response(JSON.stringify({ conflict: true, v: existing.v }), { status: 409, headers: { ...CORS, "Content-Type": "application/json" } });
         await env.VAULT.put(key, JSON.stringify({ a: authHash, v: body.v || Date.now(), vault: body.vault, name: body.name || "" }));
+        return new Response("ok", { headers: CORS });
+      }
+      if (req.method === "DELETE") { // владелец удаляет свой сейф
+        const rec = await env.VAULT.get(key, { type: "json" });
+        if (rec && rec.a !== authHash) return new Response("forbidden", { status: 403, headers: CORS });
+        if (rec) await env.VAULT.delete(key);
         return new Response("ok", { headers: CORS });
       }
       return new Response("method not allowed", { status: 405, headers: CORS });

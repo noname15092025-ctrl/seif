@@ -5,7 +5,7 @@
   "description": "SHUT — zero-knowledge password manager (iOS and Android wrappers via Capacitor)",
   "scripts": {
     "build:www": "node scripts/build-www.mjs",
-    "ios:setup": "npm run build:www && npx cap add ios && npm run ios:assets && npm run ios:sync",
+    "ios:setup": "npm run build:www && npx cap add ios --packagemanager CocoaPods && npm run ios:assets && npm run ios:sync",
     "ios:assets": "npx @capacitor/assets generate --ios --assetPath assets --iconBackgroundColor \"#0B0C0E\" --iconBackgroundColorDark \"#0B0C0E\" --splashBackgroundColor \"#0B0C0E\" --splashBackgroundColorDark \"#0B0C0E\"",
     "ios:sync": "npm run build:www && npx cap sync ios && node scripts/ios-patch.mjs",
     "ios:open": "npx cap open ios",
@@ -15,18 +15,18 @@
     "android:open": "npx cap open android"
   },
   "dependencies": {
-    "@capacitor/android": "^6.1.2",
-    "@capacitor/app": "^6.0.1",
-    "@capacitor/core": "^6.1.2",
-    "@capacitor/ios": "^6.1.2",
-    "@capacitor/local-notifications": "^6.1.0",
-    "@capacitor/splash-screen": "^6.0.2",
-    "@capacitor/status-bar": "^6.0.1",
+    "@capacitor/android": "^8.0.0",
+    "@capacitor/app": "^8.0.0",
+    "@capacitor/core": "^8.0.0",
+    "@capacitor/ios": "^8.0.0",
+    "@capacitor/local-notifications": "^8.0.0",
+    "@capacitor/splash-screen": "^8.0.0",
+    "@capacitor/status-bar": "^8.0.0",
     "shut-keychain": "file:native/shut-keychain"
   },
   "overrides": { "bare-fs": "4.9.0" },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",
-    "@capacitor/cli": "^6.1.2"
+    "@capacitor/cli": "^8.0.0"
   }
 }

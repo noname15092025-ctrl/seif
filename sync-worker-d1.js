@@ -232,6 +232,17 @@ export default {
         ).bind(id, authHash, body.v || Date.now(), JSON.stringify(body.vault), body.name || "").run();
         return new Response("ok", { headers: CORS });
       }
+      if (req.method === "DELETE") { // владелец удаляет свой сейф: сам сейф, привязку бота и непрочитанный ящик
+        const row = await env.DB.prepare("SELECT a FROM vaults WHERE id=?").bind(id).first();
+        if (row && row.a !== authHash) return new Response("forbidden", { status: 403, headers: CORS });
+        if (row) {
+          const bot = await env.DB.prepare("SELECT vault FROM vaults WHERE id=? AND a='tgbox'").bind("k~" + id).first();
+          if (bot) await env.DB.prepare("DELETE FROM vaults WHERE id IN (?,?)").bind("c~" + bot.vault, "k~" + id).run();
+          await env.DB.prepare("DELETE FROM vaults WHERE id >= ? AND id < ? AND a='inbox'").bind(...inboxRange(id)).run();
+          await env.DB.prepare("DELETE FROM vaults WHERE id=? AND a=?").bind(id, authHash).run();
+        }
+        return new Response("ok", { headers: CORS });
+      }
       return new Response("method not allowed", { status: 405, headers: CORS });
     } catch (e) {
       return new Response("error", { status: 500, headers: CORS });

@@ -1,0 +1,134 @@
+# Файлы для магазинов: SHUT.aab (Google Play) и архив iPhone (App Store).
+# Запуск: Actions → Store → Run workflow, либо пуш в ветку store.
+# Без секретов Apple архив только проверяется (без подписи). С секретами и галочкой «upload» — отправляется в App Store Connect.
+# Секреты: APPLE_TEAM_ID, ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8 (см. store/README.md).
+name: Store
+
+on:
+  push:
+    branches: [store]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Версия (например 1.0.0)"
+        default: "1.0.0"
+      upload:
+        description: "Отправить iPhone-сборку в App Store Connect"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: store-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SHUT_VERSION: ${{ inputs.version || '1.0.0' }}
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm install --no-audit --no-fund
+      - name: Android-проект из сайта
+        env:
+          SHUT_VERSION_CODE: ${{ github.run_number }}
+        run: |
+          npm run build:www
+          npx cap add android
+          npm run android:assets
+          npx cap sync android
+          node scripts/android-patch.mjs
+      - name: Сборка AAB и APK
+        env:
+          KS_B64: ${{ secrets.SHUT_KEYSTORE_B64 }}
+          SHUT_KEYSTORE_PASSWORD: ${{ secrets.SHUT_KEYSTORE_PASSWORD }}
+          SHUT_KEY_ALIAS: ${{ secrets.SHUT_KEY_ALIAS }}
+        run: |
+          if [ -z "$KS_B64" ]; then echo "::error::Нет секрета SHUT_KEYSTORE_B64 — Google Play не примет файл без подписи"; exit 1; fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/shut.p12"
+          export SHUT_KEYSTORE="$RUNNER_TEMP/shut.p12"
+          cd android && chmod +x gradlew
+          ./gradlew bundleRelease assembleRelease --no-daemon
+          rm -f "$RUNNER_TEMP/shut.p12"
+          cp app/build/outputs/bundle/release/app-release.aab ../SHUT.aab
+          cp app/build/outputs/apk/release/app-release.apk ../SHUT-test.apk
+      - name: Проверка
+        run: |
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging SHUT-test.apk | grep -E "^package|targetSdk|minSdk|sdkVersion|uses-permission|native-code"
+          "$BT/aapt2" dump badging SHUT-test.apk | grep -qE "targetSdkVersion:'(3[6-9]|[4-9][0-9])'" || { echo "::error::targetSdk ниже 36"; exit 1; }
+          jarsigner -verify SHUT.aab | head -3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHUT-google-play
+          path: |
+            SHUT.aab
+            SHUT-test.apk
+
+  ios:
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: xcodebuild -version
+      - run: npm install --no-audit --no-fund
+      - name: iOS-проект из сайта
+        env:
+          SHUT_BUILD: ${{ github.run_number }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          npm run build:www
+          npx cap add ios --packagemanager CocoaPods
+          npm run ios:assets
+          npx cap sync ios
+          node scripts/ios-patch.mjs
+          gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj
+          ruby scripts/ios-store.rb
+      - name: Архив без подписи (проверка)
+        if: ${{ !inputs.upload }}
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/SHUT.xcarchive archive \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" -quiet
+          A=build/SHUT.xcarchive/Products/Applications/App.app
+          ls "$A/PrivacyInfo.xcprivacy"
+          for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOSVersion DTSDKName UIDeviceFamily; do echo "$k: $(plutil -extract $k json -o - "$A/Info.plist" 2>/dev/null || plutil -extract $k raw "$A/Info.plist")"; done
+      - name: Подписать и отправить в App Store Connect
+        if: ${{ inputs.upload }}
+        env:
+          TEAM: ${{ secrets.APPLE_TEAM_ID }}
+          KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+          P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for v in TEAM KEY_ID ISSUER P8; do [ -n "${!v}" ] || { echo "::error::Не задан секрет для $v — см. store/README.md"; exit 1; }; done
+          K="$RUNNER_TEMP/AuthKey_$KEY_ID.p8"; printf '%s' "$P8" > "$K"; trap 'rm -f "$K"' EXIT
+          AUTH=(-allowProvisioningUpdates -authenticationKeyPath "$K" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER")
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/SHUT.xcarchive archive "${AUTH[@]}" -quiet
+          cat > export.plist <<P
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+          <key>method</key><string>app-store-connect</string>
+          <key>destination</key><string>upload</string>
+          <key>signingStyle</key><string>automatic</string>
+          <key>teamID</key><string>$TEAM</string>
+          </dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath build/SHUT.xcarchive -exportOptionsPlist export.plist -exportPath build/out "${AUTH[@]}"
