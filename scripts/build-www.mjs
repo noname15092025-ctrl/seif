@@ -1,7 +1,7 @@
 // Собирает веб-папку www/ для Capacitor из статических файлов сайта.
 // Копирует только то, что реально нужно приложению — без .git, md-инструкций,
 // кода воркеров Cloudflare и самих скриптов сборки.
-import { cp, rm, mkdir, readdir } from "node:fs/promises";
+import { cp, rm, mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -14,6 +14,7 @@ const INCLUDE = [
   "index.html",
   "s.html",
   "s.js",
+  "plan.js",
   "app.js",
   "md.js",
   "merge.js",
@@ -58,6 +59,14 @@ for (const name of INCLUDE) {
     continue;
   }
   await cp(src, join(out, name), { recursive: true });
+}
+
+// Бесплатный вариант для магазинов (см. plan.js)
+if (process.env.SHUT_EDITION === "free") {
+  const p = join(out, "plan.js"), s = await readFile(p, "utf8"), f = s.replace("window.SHUT_FREE = false;", "window.SHUT_FREE = true;");
+  if (f === s) { console.error("plan.js: не найдена строка SHUT_FREE"); process.exit(1); }
+  await writeFile(p, f);
+  console.log("вариант: бесплатный");
 }
 
 const copied = await readdir(out);

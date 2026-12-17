@@ -23,10 +23,27 @@
   };
   const fmtDay = () => new Date().toLocaleDateString(typeof lang !== "undefined" && lang === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "short" });
 
+  // ---------- бесплатный вариант: бот только у тех, кто подключил его раньше ----------
+  const LK = () => { const s = store.get(); return s ? "vault.tg." + s.id : null; };
+  const lkGet = () => { try { const [on, at] = (localStorage.getItem(LK()) || "").split("|"); return { on: on === "1", at: +at || 0 }; } catch { return { on: false, at: 0 }; } };
+  window.tgAllowed = () => !window.SHUT_FREE || lkGet().on;
+  const tgUi = () => document.querySelectorAll("[data-tg-ui]").forEach(e => { e.hidden = !window.tgAllowed(); });
+  let checking = false;
+  // Раз в неделю спрашиваем сервер, не подключён ли бот с другого устройства
+  async function tgCheck() {
+    if (!window.SHUT_FREE || checking || typeof vaultKey === "undefined" || !vaultKey || !creds()) return;
+    const k = LK(); if (Date.now() - lkGet().at < 7 * 864e5) return;
+    checking = true;
+    try { const on = !!(await api("/tg/link")).linked; localStorage.setItem(k, (on ? "1|" : "0|") + Date.now()); }
+    catch (e) { if (/http 4/.test(e.message)) try { localStorage.setItem(k, "0|" + Date.now()); } catch {} } // нет связи — спросим в другой раз
+    checking = false; tgUi();
+  }
+
   // ---------- забрать входящие ----------
   let busy = false, last = 0;
   async function tgPull(force) {
     if (busy || typeof vaultKey === "undefined" || !vaultKey || !creds()) return 0;
+    if (window.SHUT_FREE) { await tgCheck(); tgUi(); if (!window.tgAllowed()) return 0; }
     if (!force && Date.now() - last < 20000) return 0;
     busy = true; last = Date.now();
     try {
@@ -139,6 +156,7 @@
     const p = document.createElement("p"); p.className = "muted small"; p.textContent = T("Пересылайте боту списки дел и покупок — они появятся здесь.", "Forward to-do and shopping lists to the bot — they appear here.");
     const row = document.createElement("div"); row.className = "btn-row";
     const b = document.createElement("button"); b.className = "ghost"; b.type = "button"; b.textContent = T("Настроить бота", "Set up bot"); b.onclick = tgSheet;
-    row.appendChild(b); anchor.before(h, p, row);
+    row.appendChild(b); [h, p, row].forEach(e => e.setAttribute("data-tg-ui", "")); anchor.before(h, p, row);
   }
+  tgUi();
 })();

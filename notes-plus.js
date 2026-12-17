@@ -47,7 +47,7 @@ function noteRowMeta(x) {
 
 /* ---------- панель заметки: закрепить, история, экспорт; папка ---------- */
 function noteBarExtra(x) {
-  const h = (x.hist || []).length;
+  const h = noteHist(x).length;
   return `<span class="nb-break"></span><button class="ib nb-btn${x.pinned ? " on" : ""}" data-note-pin title="${x.pinned ? T("Открепить", "Unpin") : T("Закрепить сверху", "Pin to top")}">${ci("pinmark")}</button>` +
     `<button class="ib nb-btn" data-note-hist title="${T("История версий", "Version history")}">${T("История", "History")}${h ? ` <span>${h}</span>` : ""}</button>` +
     `<button class="ib nb-btn" data-note-export title="${T("Экспорт", "Export")}">${T("Экспорт", "Export")}</button>` +
@@ -73,6 +73,7 @@ function noteBacklinksHtml(x) {
 
 /* ---------- история версий ---------- */
 const NOTE_HIST_MAX = 50, NOTE_HIST_GAP = 5 * 6e4;
+const noteHist = x => window.SHUT_FREE ? (x.hist || []).slice(0, 5) : x.hist || []; // бесплатный вариант показывает 5 последних версий; старые не удаляются
 const noteEditTs = new Map(); // id → время последней правки (только в памяти, в сейф не пишется)
 // Сохраняем состояние ДО правки: не чаще раза в 5 минут непрерывного редактирования
 function notePushHistory(x) {
@@ -86,7 +87,7 @@ function notePushHistory(x) {
   noteEditTs.set(x.id, now);
 }
 function noteHistoryOpen(x) {
-  const h = x.hist || [];
+  const h = noteHist(x);
   if (!h.length) { alertBox(T("Пока нет сохранённых версий. Версия появляется, когда вы меняете заметку (не чаще раза в 5 минут).", "No saved versions yet. A version is saved when you change the note (at most every 5 minutes).")); return; }
   const fmt = ts => new Date(ts).toLocaleString(lang === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   const diff = (a, b) => { const A = new Set((a || "").split("\n")), B = new Set((b || "").split("\n")); let add = 0, del = 0; B.forEach(l => { if (!A.has(l)) add++; }); A.forEach(l => { if (!B.has(l)) del++; }); return { add, del }; };

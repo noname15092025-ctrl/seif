@@ -189,9 +189,14 @@ GitHub → Actions → Store → **Run workflow** → версия `1.0.0`, от
 >
 > The vault is encrypted on the device. Our server stores only an encrypted copy for syncing between the user's own devices. To delete everything: Settings → Danger zone → "Delete vault and cloud data".
 >
-> Native features: Face ID / fingerprint unlock, system speech recognition for dictating tasks, local reminders, camera for QR codes and loyalty card barcodes, file export and printing. Optional: a Telegram bot that adds tasks and notes.
+> Native features: Face ID / fingerprint unlock, system speech recognition for dictating tasks, local reminders, camera for QR codes and loyalty card barcodes, file export and printing.
 >
 > SHUT is not a crypto wallet and not a financial app. It stores text records only: it cannot hold, send or receive money or cryptocurrency.
+
+---
+
+### Чем версия для магазинов отличается от сайта
+В ней нет Telegram-бота, одноразовых ссылок, а в истории заметки видны 5 последних версий. У тех, кто подключил бота раньше, он продолжит работать. Пароли, синхронизация, копии, 2FA и Face ID — без ограничений. О платной версии приложение не пишет: пока купить её нельзя, проверяющие сочли бы это недоделкой.
 
 ---
 

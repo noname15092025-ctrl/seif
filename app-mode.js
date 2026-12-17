@@ -423,7 +423,7 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
         ${row("gen", "key", T("Генератор паролей", "Password generator"))}</div>
       <h2>${T("Данные", "Data")}</h2><div class="pr-grp">
         ${row("sync", "sync", T("Синхронизация", "Sync"), esc(sync.replace(/^Синхронизировано\s*·\s*/, "").replace(/^Synced\s*·\s*/, "")))}
-        ${row("tg", "sync", T("Telegram-бот", "Telegram bot"))}
+        ${!window.tgAllowed || tgAllowed() ? row("tg", "sync", T("Telegram-бот", "Telegram bot")) : ""}
         ${row("settings", "gear", T("Настройки и копии", "Settings & backups"))}
         ${row("trash", "trash", T("Корзина", "Trash"), trash ? String(trash) : "")}</div>
       <h2>${T("Ещё", "More")}</h2><div class="pr-grp">

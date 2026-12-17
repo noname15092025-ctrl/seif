@@ -26,6 +26,7 @@ concurrency:
 
 env:
   SHUT_APP_ID: app.shut.vault # только для магазинов; после первой загрузки менять нельзя
+  SHUT_EDITION: free # бесплатный вариант, см. plan.js
   SHUT_VERSION: ${{ inputs.version || '1.0.0' }}
 
 jobs:
@@ -52,6 +53,7 @@ jobs:
           npm run android:assets
           npx cap sync android
           node scripts/android-patch.mjs
+      - run: grep -q 'SHUT_FREE = true' android/app/src/main/assets/public/plan.js
       - name: Сборка AAB и APK
         env:
           KS_B64: ${{ secrets.SHUT_KEYSTORE_B64 }}
@@ -163,6 +165,7 @@ jobs:
             -destination 'generic/platform=iOS' -archivePath build/SHUT.xcarchive archive \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" -quiet
           A=build/SHUT.xcarchive/Products/Applications/App.app
+          grep -q "SHUT_FREE = true" "$A/public/plan.js"
           ls "$A/PrivacyInfo.xcprivacy" "$A/en.lproj/InfoPlist.strings" "$A/ru.lproj/InfoPlist.strings"
           if ls "$A/public/save-test.js" 2>/dev/null; then echo "::error::проверочный файл попал в приложение"; exit 1; fi
           for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOSVersion DTSDKName UIDeviceFamily; do echo "$k: $(plutil -extract $k json -o - "$A/Info.plist" 2>/dev/null || plutil -extract $k raw "$A/Info.plist")"; done
