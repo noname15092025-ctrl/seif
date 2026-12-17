@@ -246,3 +246,18 @@ GitHub → Actions → Store → **Run workflow** → версия `1.0.0`, от
 - Google: [регистрация](https://support.google.com/googleplay/android-developer/answer/6112435), [проверка личности и устройства](https://support.google.com/googleplay/android-developer/answer/10841920), [что видно людям](https://support.google.com/googleplay/android-developer/answer/13628312), [тест 12 человек](https://support.google.com/googleplay/android-developer/answer/14151465), [тип аккаунта](https://support.google.com/googleplay/android-developer/answer/13634885), [Data safety](https://support.google.com/googleplay/android-developer/answer/10787469), [подпись](https://support.google.com/googleplay/android-developer/answer/9842756), [финансовые функции](https://support.google.com/googleplay/android-developer/answer/13849271)
 
 Не проверено по официальным страницам, а написано по опыту: пункты 5 (покупка тестировщиков), 6, 11 и 13 раздела 8, время появления сборки в TestFlight, роль Admin для подписи, точные названия кнопок.
+
+## SHUT Plus (обновление после выхода бесплатной версии)
+
+Ветка `plus`. Порядок:
+
+1. App Store Connect → Business: подписать **Paid Apps Agreement**, заполнить банк и налоги. Без этого товары не загружаются.
+2. Приложение → Monetization. Создать товары точно с такими идентификаторами:
+   - `shut.plus.year`: автоподписка, 1 год;
+   - `shut.plus.month`: автоподписка, 1 месяц (в той же группе, что и год);
+   - `shut.plus.forever`: In-App Purchase, тип Non-Consumable.
+3. Cloudflare → воркер `vault-sync-d1`: вставить `sync-worker-d1.js` из ветки `plus`. Ключи Apple серверу не нужны: он проверяет подпись Apple в самой покупке.
+4. Проверить покупку в TestFlight: там она бесплатная, а «навсегда» действует сутки.
+5. При отправке приложить товары к этой версии и указать в описании ссылку на условия использования.
+
+Оплата в Google Play ещё не сделана.

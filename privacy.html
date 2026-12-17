@@ -32,6 +32,7 @@
 <li><b>Проверка паролей на утечки.</b> Сервису Have I Been Pwned отправляются первые 5 знаков хеша пароля. По ним нельзя восстановить пароль.</li>
 <li><b>Голосовой ввод.</b> Речь распознаёт система телефона или браузер. Для этого Apple или Google могут обрабатывать запись на своих серверах. Мы звук не получаем и не сохраняем.</li>
 <li><b>Telegram-бот.</b> Сообщения боту проходят через Telegram и наш сервер в открытом виде, затем сервер шифрует их и хранит до загрузки в ваш сейф. Ключ этого шифра есть и у сервера, поэтому такой защиты, как у сейфа, здесь нет. Не отправляйте боту пароли и другие секреты.</li>
+<li><b>SHUT Plus.</b> Оплату проводит Apple: имени и карты мы не видим. Наш сервер хранит номер покупки, её вид, срок и номер сейфа, к которому она относится. Они удаляются вместе с сейфом; после возврата денег остаётся только номер покупки с отметкой о возврате.</li>
 <li><b>Камера</b> нужна для QR-кодов и штрихкодов. Изображение обрабатывается на устройстве и никуда не отправляется.</li>
 <li><b>Уведомления</b> создаёт сам телефон, без сервера.</li>
 </ul>
@@ -67,6 +68,7 @@
 <li><b>Breach check.</b> The first 5 characters of a password's hash are sent to Have I Been Pwned. The password cannot be recovered from them.</li>
 <li><b>Voice input.</b> Speech is recognised by your phone's system or browser. Apple or Google may process the recording on their servers to do this. We do not receive or store audio.</li>
 <li><b>Telegram bot.</b> Messages to the bot pass through Telegram and our server unencrypted. The server then encrypts them and keeps them until your vault picks them up. The server also holds the key for this, so these messages are not protected the way your vault is. Do not send passwords or other secrets to the bot.</li>
+<li><b>SHUT Plus.</b> Apple handles the payment; we never see your name or card. Our server stores the purchase number, its product and end date, and the id of the vault it belongs to. They are removed when you delete the vault; after a refund only the purchase number with a refund mark remains.</li>
 <li><b>Camera</b> is used for QR codes and barcodes. Images are processed on the device and are not sent anywhere.</li>
 <li><b>Notifications</b> are created by the phone itself, without a server.</li>
 </ul>

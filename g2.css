@@ -1926,3 +1926,22 @@ html.is-ios:root body #v-vault #list .note-row > small{color:#B0B6BF!important;o
 html.is-ios:root body #v-vault:is(.ws-notes,.ws-cal) .g2-hero-l .g2-sub.g2-sub{color:#A4ABB5!important}
 /* число заметок уже стоит над заголовком */
 html.is-ios:root body #v-vault.ws-notes .list-sub.list-sub{display:none!important}
+/* SHUT Plus */
+.plus-pop .plus-ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:10px}
+.plus-pop .plus-ul b{display:block;font-size:15px;font-weight:600}
+.plus-pop .plus-ul span{color:#A9AEB7;font-size:13px;line-height:1.4}
+.plus-pop .plus-opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:8px;margin:0 0 8px}
+html:root body .plus-pop .plus-opt{display:grid;gap:2px;justify-items:start;align-content:start;height:auto!important;min-height:84px;padding:12px!important;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:inherit;text-align:left}
+html:root body .plus-pop .plus-opt.on{border-color:#F2F3F5;background:rgba(255,255,255,.09)}
+.plus-pop .plus-opt b{font-size:13px;font-weight:600}
+.plus-pop .plus-opt span{font-size:16px;font-weight:600}
+.plus-pop .plus-opt small{color:#A9AEB7;font-size:12px}
+.plus-pop .plus-act{display:grid;gap:8px}
+html:root body .plus-pop .plus-act > *{width:100%;min-height:46px;display:flex;align-items:center;justify-content:center}
+.plus-pop .plus-law{margin:12px 0 0;color:#8E939B;font-size:12px;line-height:1.45}
+.plus-pop a{color:#C9CCD2;text-decoration:underline}
+html[data-theme="light"] .plus-pop .plus-opt{border-color:rgba(0,0,0,.16);background:rgba(0,0,0,.02)}
+html[data-theme="light"] .plus-pop .plus-opt.on{border-color:#111;background:rgba(0,0,0,.06)}
+html.is-ios:root body .cal-pop-ov .cal-pop.plus-pop:not(#_){height:fit-content!important;min-height:0!important}
+html.is-ios:root body .cal-pop-ov .cal-pop.plus-pop:not(#_) > .plus-law{margin:14px 0 0!important}
+.plus-pop .tg-st:empty{display:none}

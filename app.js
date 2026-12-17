@@ -897,7 +897,7 @@ async function copyShareLink(link) {
 async function shareFlow(x) {
   const exp = await modal(T("Срок действия ссылки:", "Link expires in:"), [["1 " + T("час", "hour"), 36e5], [T("1 день", "1 day"), 864e5], [T("7 дней", "7 days"), 7 * 864e5, "ghost"], [T("Отмена", "Cancel"), null, "ghost"]]);
   if (!exp) return;
-  const once = window.SHUT_FREE ? "multi" : await modal(T("Какую ссылку сделать?", "What kind of link?"), [[T("Одноразовая (сгорает после первого открытия)", "One-time (burns after first open)"), "once"], [T("Обычная (до конца срока)", "Regular (until it expires)"), "multi", "ghost"], [T("Отмена", "Cancel"), null, "ghost"]]);
+  const once = shutFree() ? "multi" : await modal(T("Какую ссылку сделать?", "What kind of link?"), [[T("Одноразовая (сгорает после первого открытия)", "One-time (burns after first open)"), "once"], [T("Обычная (до конца срока)", "Regular (until it expires)"), "multi", "ghost"], [T("Отмена", "Cancel"), null, "ghost"]]);
   if (!once) return;
   let link;
   try { link = await makeShareLink(x, exp, once === "once"); }

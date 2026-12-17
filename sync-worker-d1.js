@@ -9,7 +9,7 @@
 */
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET,PUT,DELETE,OPTIONS",
+  "Access-Control-Allow-Methods": "GET,PUT,POST,DELETE,OPTIONS",
   "Access-Control-Allow-Headers": "Authorization,Content-Type",
   "Access-Control-Max-Age": "86400",
 };
@@ -202,12 +202,90 @@ async function tgRoute(req, env, url) {
   }
   return tgJson({ error: "method" }, 405);
 }
+// ---------- SHUT Plus: покупки App Store ----------
+// Приложение присылает запись о покупке, подписанную Apple (JWS). Проверяем цепочку сертификатов до корневого сертификата Apple,
+// поэтому никаких ключей Apple серверу не нужно. Храним: номер покупки, номер сейфа и срок. Имени и платёжных данных в записи нет.
+const APPLE_ROOT = "63343abfb89a6a03ebb57e9b3f5fa7be7c4f5c756f3017b3a8c488c3653e9179"; // SHA-256 сертификата Apple Root CA - G3
+const PLUS_BUNDLE = "app.shut.vault", PLUS_IDS = ["shut.plus.year", "shut.plus.month", "shut.plus.forever"];
+const PLUS_FOREVER = 4102444800000, PLUS_GRACE = 3 * 864e5;
+const b64u = s => b64d(s.replace(/-/g, "+").replace(/_/g, "/"));
+function der(u, at) { // один элемент ASN.1: границы содержимого и конец
+  let n = u[at + 1], p = at + 2;
+  if (n & 128) { let k = n & 127; n = 0; if (k > 3) throw new Error("der"); while (k--) n = n * 256 + u[p++]; }
+  if (n === undefined || p + n > u.length) throw new Error("der");
+  return { tag: u[at], at, from: p, end: p + n };
+}
+const derKids = (u, e) => { const r = []; for (let p = e.from; p < e.end;) { const k = der(u, p); r.push(k); p = k.end; } return r; };
+const hexOf = u => [...u].map(x => x.toString(16).padStart(2, "0")).join("");
+function parseCert(u) {
+  const [tbs, alg, sig] = derKids(u, der(u, 0)), f = derKids(u, tbs), i = f[0].tag === 0xa0 ? 1 : 0, spki = f[i + 5];
+  return { tbs: u.slice(tbs.at, tbs.end), hash: hexOf(u.slice(alg.from, alg.end)).includes("2a8648ce3d040303") ? "SHA-384" : "SHA-256", sig: u.slice(sig.from + 1, sig.end), spki: u.slice(spki.at, spki.end), hex: hexOf(u) };
+}
+const certKey = c => { const p384 = hexOf(c.spki).includes("2b81040022"); return crypto.subtle.importKey("spki", c.spki, { name: "ECDSA", namedCurve: p384 ? "P-384" : "P-256" }, false, ["verify"]).then(key => ({ key, n: p384 ? 48 : 32 })); };
+function rawSig(u, n) { // DER → r||s
+  const out = new Uint8Array(2 * n);
+  derKids(u, der(u, 0)).forEach((e, i) => { let v = u.slice(e.from, e.end); while (v.length > n && v[0] === 0) v = v.slice(1); if (v.length > n || i > 1) throw new Error("sig"); out.set(v, (i + 1) * n - v.length); });
+  return out;
+}
+async function signedBy(c, issuer) { const { key, n } = await certKey(issuer); return crypto.subtle.verify({ name: "ECDSA", hash: c.hash }, key, rawSig(c.sig, n), c.tbs); }
+async function appleJws(jws, root = APPLE_ROOT) {
+  const [h, p, s] = jws.split("."), head = JSON.parse(new TextDecoder().decode(b64u(h)));
+  if (head.alg !== "ES256" || !Array.isArray(head.x5c) || head.x5c.length !== 3) throw new Error("head");
+  const der3 = head.x5c.map(b64d), [leaf, mid, top] = der3.map(parseCert);
+  if (hexOf(new Uint8Array(await crypto.subtle.digest("SHA-256", der3[2]))) !== root) throw new Error("root");
+  // метки Apple: подписывать покупки может только сертификат App Store, а не любой сертификат разработчика
+  if (!leaf.hex.includes("060a2a864886f7636406" + "0b01") || !mid.hex.includes("060a2a864886f7636406" + "0201")) throw new Error("oid");
+  if (!await signedBy(leaf, mid) || !await signedBy(mid, top)) throw new Error("chain");
+  const { key } = await certKey(leaf);
+  if (!await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, b64u(s), new TextEncoder().encode(h + "." + p))) throw new Error("sign");
+  return JSON.parse(new TextDecoder().decode(b64u(p)));
+}
+function plusUntil(t) { // до какого времени действует покупка
+  if (t.revocationDate) return 0;
+  if (t.productId === "shut.plus.forever") return t.environment === "Production" ? PLUS_FOREVER : (+t.purchaseDate || 0) + 864e5; // пробные покупки — на сутки
+  return (+t.expiresDate || 0) + (t.environment === "Production" ? PLUS_GRACE : 0);
+}
+async function plusRoute(req, env, url, root) {
+  const id = (url.searchParams.get("id") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
+  const auth = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!validIds(id, auth) || !(await shareOwnerOk(env, id, await sha256hex(auth)))) return tgJson({ error: "forbidden" }, 403);
+  const mine = () => env.DB.prepare("SELECT v, vault FROM vaults WHERE id=? AND a='plus'").bind("p~" + id).first();
+  if (req.method === "GET") { const r = await mine(); return tgJson({ until: r ? r.v : 0 }); }
+  if (req.method !== "POST") return tgJson({ error: "method" }, 405);
+  if (rateHit("b:" + clientIp(req), 20, 60000)) return tooMany();
+  let b, t;
+  try { b = await req.json(); if (typeof b.jws !== "string" || b.jws.length > 20000) throw 0; } catch { return tgJson({ error: "bad body" }, 400); }
+  try { t = await appleJws(b.jws, root); } catch { return tgJson({ error: "signature" }, 400); }
+  if (t.bundleId !== PLUS_BUNDLE || !PLUS_IDS.includes(t.productId) || !/^\d{1,30}$/.test(String(t.originalTransactionId))) return tgJson({ error: "product" }, 400);
+  const own = "o~" + t.originalTransactionId, until = plusUntil(t), cur = await mine(), signed = +t.signedDate || 0;
+  const o = await env.DB.prepare("SELECT v, vault, name FROM vaults WHERE id=? AND a='plusown'").bind(own).first();
+  // запись старее уже известной (например, присланная снова после возврата денег) ничего не меняет
+  if (o && signed < (+o.name || 0)) return tgJson({ until: cur ? cur.v : 0 });
+  // возврат денег выключает Plus там, где эта покупка действует
+  if (o && o.vault !== id && t.revocationDate) {
+    await env.DB.prepare("DELETE FROM vaults WHERE id=? AND a='plus' AND vault=?").bind("p~" + o.vault, own).run();
+    await env.DB.prepare("INSERT OR REPLACE INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)").bind(own, "plusown", 0, o.vault, String(signed)).run();
+    return tgJson({ until: cur ? cur.v : 0 });
+  }
+  // одна покупка — один сейф; перенести её на другой можно кнопкой «Восстановить покупки»
+  if (o && o.vault !== id) {
+    if (!b.move || until <= Date.now()) return tgJson({ error: "other vault" }, 409);
+    await env.DB.prepare("DELETE FROM vaults WHERE id=? AND a='plus' AND vault=?").bind("p~" + o.vault, own).run();
+  }
+  // более слабая покупка (например, месяц при купленном «навсегда») не укорачивает срок; возврат той же покупки — укорачивает
+  if (cur && cur.vault !== own && cur.v >= until) return tgJson({ until: cur.v });
+  const put = "INSERT OR REPLACE INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)";
+  await env.DB.prepare(put).bind(own, "plusown", until, id, String(signed)).run();
+  await env.DB.prepare(put).bind("p~" + id, "plus", until, own, t.productId).run();
+  return tgJson({ until });
+}
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
     { const g = guard(req); if (g) return g; }
     { const u0 = new URL(req.url); if (u0.pathname === "/tg" || u0.pathname.startsWith("/tg/")) { try { return await tgRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
     { const u0 = new URL(req.url); if (u0.pathname === "/s") { try { return await shareRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
+    { const u0 = new URL(req.url); if (u0.pathname === "/plus") { try { return await plusRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
     const url = new URL(req.url);
     const id = (url.searchParams.get("id") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
     const auth = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
@@ -239,6 +317,9 @@ export default {
           const bot = await env.DB.prepare("SELECT vault FROM vaults WHERE id=? AND a='tgbox'").bind("k~" + id).first();
           if (bot) await env.DB.prepare("DELETE FROM vaults WHERE id IN (?,?)").bind("c~" + bot.vault, "k~" + id).run();
           await env.DB.prepare("DELETE FROM vaults WHERE id >= ? AND id < ? AND a='inbox'").bind(...inboxRange(id)).run();
+          await env.DB.prepare("DELETE FROM vaults WHERE id >= 'o~' AND id < 'o~~' AND a='plusown' AND vault=? AND v > 0").bind(id).run(); // покупки освобождаются для другого сейфа
+          await env.DB.prepare("UPDATE vaults SET vault='' WHERE id >= 'o~' AND id < 'o~~' AND a='plusown' AND vault=?").bind(id).run(); // от возвращённых остаётся только отметка о возврате, без номера сейфа
+          await env.DB.prepare("DELETE FROM vaults WHERE id=? AND a='plus'").bind("p~" + id).run();
           await env.DB.prepare("DELETE FROM vaults WHERE id=? AND a=?").bind(id, authHash).run();
         }
         return new Response("ok", { headers: CORS });

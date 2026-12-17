@@ -73,7 +73,7 @@ function noteBacklinksHtml(x) {
 
 /* ---------- история версий ---------- */
 const NOTE_HIST_MAX = 50, NOTE_HIST_GAP = 5 * 6e4;
-const noteHist = x => window.SHUT_FREE ? (x.hist || []).slice(0, 5) : x.hist || []; // бесплатный вариант показывает 5 последних версий; старые не удаляются
+const noteHist = x => shutFree() ? (x.hist || []).slice(0, 5) : x.hist || []; // бесплатный вариант показывает 5 последних версий; старые не удаляются
 const noteEditTs = new Map(); // id → время последней правки (только в памяти, в сейф не пишется)
 // Сохраняем состояние ДО правки: не чаще раза в 5 минут непрерывного редактирования
 function notePushHistory(x) {

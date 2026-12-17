@@ -6,7 +6,7 @@ name: Store
 
 on:
   push:
-    branches: [store]
+    branches: [store, plus]
   workflow_dispatch:
     inputs:
       version:
@@ -27,6 +27,7 @@ concurrency:
 env:
   SHUT_APP_ID: app.shut.vault # только для магазинов; после первой загрузки менять нельзя
   SHUT_EDITION: free # бесплатный вариант, см. plan.js
+  SHUT_PLUS: ${{ github.ref_name == 'plus' && '1' || '' }} # покупка Plus внутри приложения; только в ветке plus
   SHUT_VERSION: ${{ inputs.version || '1.0.0' }}
 
 jobs:

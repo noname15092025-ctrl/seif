@@ -394,6 +394,7 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
     shield: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
     key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/>',
     sync: '<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/>',
+    star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9-4.3-4.1 5.9-.8z"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
     trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
@@ -424,6 +425,7 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
       <h2>${T("Данные", "Data")}</h2><div class="pr-grp">
         ${row("sync", "sync", T("Синхронизация", "Sync"), esc(sync.replace(/^Синхронизировано\s*·\s*/, "").replace(/^Synced\s*·\s*/, "")))}
         ${!window.tgAllowed || tgAllowed() ? row("tg", "sync", T("Telegram-бот", "Telegram bot")) : ""}
+        ${window.plusShown && plusShown() ? row("plus", "star", "SHUT Plus", plusActive() ? T("включён", "on") : "") : ""}
         ${row("settings", "gear", T("Настройки и копии", "Settings & backups"))}
         ${row("trash", "trash", T("Корзина", "Trash"), trash ? String(trash) : "")}</div>
       <h2>${T("Ещё", "More")}</h2><div class="pr-grp">
@@ -446,6 +448,7 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
       case "audit": close(); go("#b-audit"); break;
       case "gen": close(); go("#b-generator"); break;
       case "settings": close(); go("#b-settings"); break;
+      case "plus": plusSheet(); break;
       case "tg": if (typeof tgSheet === "function") tgSheet(); break;
       case "guide": close(); go("aside.side [data-guide]"); break;
       case "find": close(); if (typeof qaOpen === "function") qaOpen(); break;
