@@ -29,6 +29,7 @@ end
 app.build_configurations.each do |c|
   s = c.build_settings
   s['TARGETED_DEVICE_FAMILY'] = '1'
+  s['PRODUCT_BUNDLE_IDENTIFIER'] = ENV['SHUT_APP_ID'] unless (ENV['SHUT_APP_ID'] || '').empty?
   s['MARKETING_VERSION'] = ENV['SHUT_VERSION'] || '1.0.0'
   s['CURRENT_PROJECT_VERSION'] = ENV['SHUT_BUILD'] || '1'
   s['CODE_SIGN_STYLE'] = 'Automatic'

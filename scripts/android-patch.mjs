@@ -140,6 +140,14 @@ if (vc > 0) {
   gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${vc}`).replace(/versionName\s+"[^"]*"/, `versionName "${process.env.SHUT_VERSION || `1.0.${vc}`}"`);
   added.push("versionCode " + vc);
 }
+// Сборка для Google Play ставится под своим идентификатором (имена Java-классов прежние)
+const appId = process.env.SHUT_APP_ID;
+if (appId) {
+  const next = gradle.replace(/applicationId(\s*=?\s*)"[^"]*"/, `applicationId$1"${appId}"`);
+  if (!next.includes(`"${appId}"`)) { console.error("Не найден applicationId в build.gradle"); process.exit(1); }
+  gradle = next;
+  added.push("id " + appId);
+}
 await writeFile(gradlePath, gradle);
 
 console.log(added.length ? "Android: " + added.join(", ") : "Android: уже настроен");

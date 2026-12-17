@@ -25,6 +25,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
+  SHUT_APP_ID: app.shut.vault # только для магазинов; после первой загрузки менять нельзя
   SHUT_VERSION: ${{ inputs.version || '1.0.0' }}
 
 jobs:
@@ -70,6 +71,7 @@ jobs:
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
           "$BT/aapt2" dump badging SHUT-test.apk | grep -E "^package|targetSdk|minSdk|sdkVersion|uses-permission|native-code"
           "$BT/aapt2" dump badging SHUT-test.apk | grep -qE "targetSdkVersion:'(3[6-9]|[4-9][0-9])'" || { echo "::error::targetSdk ниже 36"; exit 1; }
+          "$BT/aapt2" dump badging SHUT-test.apk | grep -q "name='$SHUT_APP_ID'" || { echo "::error::не тот идентификатор"; exit 1; }
           jarsigner -verify SHUT.aab | head -3
       - uses: actions/upload-artifact@v4
         with:
@@ -112,13 +114,13 @@ jobs:
           disable-animations: true
           script: |
             adb install SHUT-test.apk
-            adb shell am start -W -n app.shut.wallet/.MainActivity
+            adb shell am start -W -n app.shut.vault/app.shut.wallet.MainActivity
             sleep 25
             mkdir -p screens
             adb exec-out screencap -p > screens/android.png
-            adb uninstall app.shut.wallet
+            adb uninstall app.shut.vault
             adb install check.apk
-            adb shell am start -W -n app.shut.wallet/.MainActivity
+            adb shell am start -W -n app.shut.vault/app.shut.wallet.MainActivity
             sleep 25
             adb exec-out screencap -p > screens/android-save.png
             adb shell uiautomator dump /sdcard/u.xml
@@ -165,15 +167,15 @@ jobs:
           xcrun simctl list devices available | grep "$UDID"
           xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" "$(find build/sim -name App.app -type d | head -1)"
-          mkdir -p screens; xcrun simctl launch "$UDID" app.shut.wallet; sleep 45
+          mkdir -p screens; xcrun simctl launch "$UDID" app.shut.vault; sleep 45
           xcrun simctl io "$UDID" screenshot screens/ios.png
           # вторая сборка сама вызывает сохранение файла; потом исходная страница возвращается на место
           cp scripts/store-test/save-test.js $P/; sed -i "" 's#</body>#<script src="save-test.js"></script></body>#' $P/index.html
           xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator \
             -destination "generic/platform=iOS Simulator" -derivedDataPath build/sim ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
-          xcrun simctl terminate "$UDID" app.shut.wallet || true
+          xcrun simctl terminate "$UDID" app.shut.vault || true
           xcrun simctl install "$UDID" "$(find build/sim -name App.app -type d | head -1)"
-          xcrun simctl launch "$UDID" app.shut.wallet; sleep 45
+          xcrun simctl launch "$UDID" app.shut.vault; sleep 45
           xcrun simctl io "$UDID" screenshot screens/ios-save.png
           cp "$RUNNER_TEMP/index.html" $P/index.html; rm $P/save-test.js
       - uses: actions/upload-artifact@v4
