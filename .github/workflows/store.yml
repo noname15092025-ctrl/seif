@@ -43,8 +43,9 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Android-проект из сайта
         env:
-          SHUT_VERSION_CODE: ${{ github.run_number }}
+          SHUT_RUN: ${{ github.run_number }}
         run: |
+          export SHUT_VERSION_CODE=$((2000 + SHUT_RUN)) # больше номеров обычного APK: ставится поверх
           npm run build:www
           npx cap add android
           npm run android:assets
@@ -77,6 +78,37 @@ jobs:
             SHUT.aab
             SHUT-test.apk
 
+  # Запуск готового APK в эмуляторе (без секретов): приложение открывается, экран не залезает под системные панели
+  android-look:
+    needs: android
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: SHUT-google-play
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          profile: pixel_7
+          disable-animations: true
+          script: |
+            adb install SHUT-test.apk
+            adb shell am start -W -n app.shut.wallet/.MainActivity
+            sleep 25
+            mkdir -p screens
+            adb exec-out screencap -p > screens/android.png
+            adb logcat -d | grep -E "FATAL|AndroidRuntime|Capacitor.*(Error|error)" | head -20 > screens/log.txt || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: screens-android
+          path: screens/*
+
   ios:
     runs-on: macos-26
     timeout-minutes: 60
@@ -99,6 +131,22 @@ jobs:
           node scripts/ios-patch.mjs
           gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj
           ruby scripts/ios-store.rb
+      - name: Снимки в симуляторе
+        if: ${{ !inputs.upload }}
+        run: |
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO -quiet
+          UDID=$(xcrun simctl list devices available | grep -E 'iPhone' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl list devices available | grep "$UDID"
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$(find build/sim -name App.app -type d | head -1)"
+          mkdir -p screens; xcrun simctl launch "$UDID" app.shut.wallet; sleep 20
+          xcrun simctl io "$UDID" screenshot screens/ios.png
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.upload }}
+        with:
+          name: screens-ios
+          path: screens/*.png
       - name: Архив без подписи (проверка)
         if: ${{ !inputs.upload }}
         run: |
