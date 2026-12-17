@@ -193,6 +193,16 @@ jobs:
           ls "$A/PrivacyInfo.xcprivacy" "$A/en.lproj/InfoPlist.strings" "$A/ru.lproj/InfoPlist.strings"
           if ls "$A/public/save-test.js" 2>/dev/null; then echo "::error::проверочный файл попал в приложение"; exit 1; fi
           for k in CFBundleIdentifier CFBundleShortVersionString CFBundleVersion MinimumOSVersion DTSDKName UIDeviceFamily; do echo "$k: $(plutil -extract $k json -o - "$A/Info.plist" 2>/dev/null || plutil -extract $k raw "$A/Info.plist")"; done
+      - name: Файл для проверки на своём iPhone (Sideloadly)
+        if: ${{ !inputs.upload }}
+        run: |
+          mkdir -p Payload && cp -R build/SHUT.xcarchive/Products/Applications/App.app Payload/
+          zip -qry SHUT-ios-test.ipa Payload
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.upload }}
+        with:
+          name: SHUT-iphone-test
+          path: SHUT-ios-test.ipa
       - name: Подписать и отправить в App Store Connect
         if: ${{ inputs.upload }}
         env:
