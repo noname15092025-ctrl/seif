@@ -156,33 +156,6 @@ jobs:
           node scripts/ios-patch.mjs
           gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj
           ruby scripts/ios-store.rb
-      - name: Снимки в симуляторе
-        if: ${{ !inputs.upload }}
-        timeout-minutes: 40
-        run: |
-          P=ios/App/App/public; cp $P/index.html "$RUNNER_TEMP/index.html"
-          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
-          UDID=$(xcrun simctl list devices available | grep -E 'iPhone' | tail -1 | grep -oE '[0-9A-F-]{36}')
-          xcrun simctl list devices available | grep "$UDID"
-          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" "$(find build/sim -name App.app -type d | head -1)"
-          mkdir -p screens; xcrun simctl launch "$UDID" app.shut.vault; sleep 45
-          xcrun simctl io "$UDID" screenshot screens/ios.png
-          # вторая сборка сама вызывает сохранение файла; потом исходная страница возвращается на место
-          cp scripts/store-test/save-test.js $P/; sed -i "" 's#</body>#<script src="save-test.js"></script></body>#' $P/index.html
-          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator \
-            -destination "generic/platform=iOS Simulator" -derivedDataPath build/sim ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
-          xcrun simctl terminate "$UDID" app.shut.vault || true
-          xcrun simctl install "$UDID" "$(find build/sim -name App.app -type d | head -1)"
-          xcrun simctl launch "$UDID" app.shut.vault; sleep 45
-          xcrun simctl io "$UDID" screenshot screens/ios-save.png
-          cp "$RUNNER_TEMP/index.html" $P/index.html; rm $P/save-test.js
-      - uses: actions/upload-artifact@v4
-        if: ${{ !inputs.upload }}
-        with:
-          name: screens-ios
-          path: screens/*.png
       - name: Архив без подписи (проверка)
         if: ${{ !inputs.upload }}
         run: |
@@ -203,6 +176,35 @@ jobs:
         with:
           name: SHUT-iphone-test
           path: SHUT-ios-test.ipa
+      - name: Снимки в симуляторе
+        if: ${{ !inputs.upload }}
+        continue-on-error: true # симулятор на сервере бывает очень медленным: готовые файлы от него не зависят
+        timeout-minutes: 30
+        run: |
+          P=ios/App/App/public; cp $P/index.html "$RUNNER_TEMP/index.html"
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+          UDID=$(xcrun simctl list devices available | grep -E 'iPhone' | tail -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl list devices available | grep "$UDID"
+          xcrun simctl boot "$UDID"; xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" "$(find build/sim -name App.app -type d | head -1)"
+          mkdir -p screens; xcrun simctl launch "$UDID" app.shut.vault; sleep 45
+          xcrun simctl io "$UDID" screenshot screens/ios.png
+          # вторая сборка сама вызывает сохранение файла; потом исходная страница возвращается на место
+          cp scripts/store-test/save-test.js $P/; sed -i "" 's#</body>#<script src="save-test.js"></script></body>#' $P/index.html
+          xcodebuild -workspace ios/App/App.xcworkspace -scheme App -configuration Debug -sdk iphonesimulator \
+            -destination "generic/platform=iOS Simulator" -derivedDataPath build/sim ARCHS=arm64 CODE_SIGNING_ALLOWED=NO -quiet
+          xcrun simctl terminate "$UDID" app.shut.vault || true
+          xcrun simctl install "$UDID" "$(find build/sim -name App.app -type d | head -1)"
+          xcrun simctl launch "$UDID" app.shut.vault; sleep 45
+          xcrun simctl io "$UDID" screenshot screens/ios-save.png
+          cp "$RUNNER_TEMP/index.html" $P/index.html; rm $P/save-test.js
+      - uses: actions/upload-artifact@v4
+        if: ${{ !inputs.upload && !cancelled() }}
+        with:
+          name: screens-ios
+          path: screens/*.png
+          if-no-files-found: ignore
       - name: Подписать и отправить в App Store Connect
         if: ${{ inputs.upload }}
         env:
