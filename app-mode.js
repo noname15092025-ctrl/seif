@@ -400,6 +400,7 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
     search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
     globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
     book: '<path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9"/>',
+    help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.6v.1"/>',
     swap: '<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
   };
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -431,7 +432,8 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
       <h2>${T("Ещё", "More")}</h2><div class="pr-grp">
         ${row("find", "search", T("Поиск по всему", "Search everything"))}
         ${row("lang", "globe", T("Язык", "Language"), en ? "English" : "Русский")}
-        ${row("guide", "book", T("Инструкция", "Guide"))}</div>
+        ${row("guide", "book", T("Инструкция", "Guide"))}
+        ${row("help", "help", T("Помощь и связь", "Help & contact"))}</div>
     </div>`;
   };
   const close = () => { vv.classList.remove("prof-open"); mark(); };
@@ -452,6 +454,7 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
       case "plus": plusSheet(); break;
       case "tg": if (typeof tgSheet === "function") tgSheet(); break;
       case "guide": close(); go("aside.side [data-guide]"); break;
+      case "help": go("aside.side [data-help]"); break; // открывается в браузере, профиль остаётся
       case "find": close(); if (typeof qaOpen === "function") qaOpen(); break;
       case "trash": close(); go('#nav [data-filter="trash"]'); break;
     }
