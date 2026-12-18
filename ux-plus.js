@@ -221,6 +221,7 @@ document.getElementById("list").addEventListener("click", async e => {
     const sel = document.getElementById("set-autolock"); if (sel) sel.value = String(LOCK_IDLE_MS);
     resetIdle(); draw(); toast(label(LOCK_IDLE_MS));
   };
+  window.autolockDraw = draw;
   draw(); foot.before(b);
 })();
 
