@@ -1939,12 +1939,12 @@ html.is-ios .app-prof .pr-grp{background:rgba(28,29,32,.72);-webkit-backdrop-fil
 html.is-ios:root body .ps-ov{z-index:140!important}
 html.is-ios:root body .cal-pop-ov .cal-pop.ps-pop:not(#_){height:fit-content!important;min-height:0!important;max-height:calc(100lvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 170px)!important;display:block!important}
 html.is-ios:root body .cal-pop-ov .cal-pop.ps-pop:not(#_) > *:last-child{margin-bottom:0!important}
-html.is-ios:root body .cal-pop-ov .cal-pop.ps-pop:not(#_) > .ps-list:last-child{margin-top:12px!important}
+html.is-ios:root body .cal-pop-ov .cal-pop.ps-pop:not(#_) > .ps-list + .ps-list{margin-top:0!important;border-top:1px solid rgba(255,255,255,.08)}
 html.is-ios:root body .cal-pop-ov .cal-pop.ps-pop:not(#_) > .ps-h + .ps-list:last-child{margin-top:0!important}
-html.is-ios:root body .cal-pop-ov .cal-pop.ps-pop:not(#_) > .ps-note{margin:12px 4px 0!important}
-.ps-pop .ps-h{margin:6px 52px 18px 0;font-size:20px;font-weight:700;color:#F2F2F4}
-.ps-pop .ps-list{border-radius:18px;background:rgba(255,255,255,.055);overflow:hidden}
-html.is-ios:root body .ps-pop .ps-row{display:flex!important;align-items:center;gap:10px;width:100%!important;height:auto!important;min-height:54px!important;margin:0!important;padding:9px 16px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#F2F2F4!important;font-size:16px!important;font-weight:400!important;text-align:left!important}
+html.is-ios:root body .cal-pop-ov .cal-pop.ps-pop:not(#_) > .ps-note{margin:12px 0 0!important}
+.ps-pop .ps-h{margin:6px 52px 12px 0;font-size:20px;font-weight:700;color:#F2F2F4}
+.ps-pop .ps-list{background:none}
+html.is-ios:root body .ps-pop .ps-row{display:flex!important;align-items:center;gap:10px;width:100%!important;height:auto!important;min-height:54px!important;margin:0!important;padding:9px 0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#F2F2F4!important;font-size:16px!important;font-weight:400!important;text-align:left!important}
 html.is-ios:root body .ps-pop .ps-row + .ps-row{border-top:1px solid rgba(255,255,255,.08)!important}
 html.is-ios:root body .ps-pop button.ps-row:active{background:rgba(255,255,255,.08)!important}
 .ps-pop .ps-l{flex:1;min-width:0}
@@ -1954,7 +1954,7 @@ html.is-ios:root body .ps-pop .ps-row.danger{color:#FF6B6B!important}
 .ps-pop .ps-tick{width:20px;height:20px;flex:none;fill:none;stroke:#F2F2F4;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .ps-pop .ps-ch{font-size:20px;color:#7D848D}
 .ps-pop .ps-note{font-size:13px;line-height:1.45;color:#A0A5AE}
-.ps-pop .ps-state{display:flex;align-items:center;gap:10px;margin:0 4px 14px;font-size:14px;color:#C9CCD2}
+.ps-pop .ps-state{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:14px;color:#C9CCD2}
 .ps-pop .ps-state i{width:8px;height:8px;border-radius:50%;flex:none;background:#6FCF97}
 .ps-pop .ps-state[data-st="busy"] i{background:#E8B64A}.ps-pop .ps-state[data-st="err"] i{background:#FF6B6B}
 html.is-ios:root body .ps-pop .ps-mini{flex:none;width:auto!important;height:36px!important;min-height:0!important;padding:0 14px!important;margin:0!important;border:0!important;border-radius:18px!important;background:rgba(255,255,255,.1)!important;color:#F2F2F4!important;font-size:14px!important;font-weight:500!important;box-shadow:none!important}
@@ -1971,3 +1971,4 @@ html.is-ios:root body .prof-win .p-back{display:none!important}
 html.is-ios:root body .prof-win .p-title,html.is-ios:root body .prof-win .guide > h2,html.is-ios:root body .prof-win#v-settings .panel > h3{margin:4px 52px 18px 0!important;font-size:20px!important;font-weight:700!important;text-align:left!important}
 html.is-ios:root body .cal-pop-ov .cal-pop.ps-pop:not(#_){top:0!important;bottom:0!important;margin:auto 0!important;background:linear-gradient(165deg,#36373d,#1d1e22 55%)!important}
 html.is-ios:root body .prof-win:not(#_) label[for="set-autolock"],html.is-ios:root body .prof-win:not(#_) #set-autolock{display:none!important}
+html.is-ios:root body .prof-win:not(#_) #pk-row{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin:0 0 14px!important}
