@@ -2,7 +2,7 @@ import Foundation
 import Capacitor
 import WidgetKit
 
-/// Передаёт виджету список ближайших дел (app/widget.js) и стирает его.
+/// Передаёт виджетам ближайшие дела и отмеченные заметки (app/widget.js) и стирает его.
 @objc(ShutWidgetPlugin)
 public class ShutWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
     public let identifier = "ShutWidgetPlugin"

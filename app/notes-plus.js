@@ -51,7 +51,8 @@ function noteBarExtra(x) {
   return `<span class="nb-break"></span><button class="ib nb-btn${x.pinned ? " on" : ""}" data-note-pin title="${x.pinned ? T("Открепить", "Unpin") : T("Закрепить сверху", "Pin to top")}">${ci("pinmark")}</button>` +
     `<button class="ib nb-btn" data-note-hist title="${T("История версий", "Version history")}">${T("История", "History")}${h ? ` <span>${h}</span>` : ""}</button>` +
     `<button class="ib nb-btn" data-note-export title="${T("Экспорт", "Export")}">${T("Экспорт", "Export")}</button>` +
-    `<button class="ib nb-btn" data-note-totask title="${T("Создать задачу из заметки", "Create a task from this note")}">${T("В задачу", "To task")}</button>`;
+    `<button class="ib nb-btn" data-note-totask title="${T("Создать задачу из заметки", "Create a task from this note")}">${T("В задачу", "To task")}</button>` +
+    (window.widgetReady ? `<button class="ib nb-btn" data-note-widget>${widgetHasNote(x.id) ? T("Убрать из виджета", "Remove from widget") : T("Показать в виджете", "Show in widget")}</button>` : "");
 }
 function noteMetaRow(x) {
   return `<div class="note-meta"><span class="note-meta-l"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5a2 2 0 0 1 2-2h4l2 2.2h7a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2z"/></svg></span><input id="note-folder" class="note-folder" list="note-folders" maxlength="80" placeholder="${T("Без папки — введите название, например «Работа/Проекты»", "No folder — type a name, e.g. “Work/Projects”")}" value="${esc(x.folder || "")}">
@@ -220,6 +221,7 @@ async function noteEditorClick(e) {
   if (e.target.closest("[data-note-pin]")) { x.pinned = !x.pinned; x.updated = Date.now(); await persist(); renderNotes(); return true; }
   if (e.target.closest("[data-note-hist]")) { await saveNoteCore(); noteHistoryOpen(x); return true; }
   if (e.target.closest("[data-note-totask]")) { await saveNoteCore(); await noteToTask(x); return true; }
+  if (e.target.closest("[data-note-widget]")) { await saveNoteCore(); await widgetNoteTap(x); if (vaultKey && curNote() === x) renderNoteEditor(); return true; }
   if (e.target.closest("[data-note-export]")) { await saveNoteCore(); noteExport(x); return true; }
   return false;
 }

@@ -425,7 +425,7 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
         ${row("gen", "key", T("Генератор паролей", "Password generator"))}</div>
       <h2>${T("Данные", "Data")}</h2><div class="pr-grp">
         ${row("sync", "sync", T("Синхронизация", "Sync"), esc(sync.replace(/^Синхронизировано\s*·\s*/, "").replace(/^Synced\s*·\s*/, "")))}
-        ${window.widgetReady ? row("widget", "grid", T("Виджет", "Widget"), widgetOn() ? T("дела видны", "plans shown") : "") : ""}
+        ${window.widgetReady ? row("widget", "grid", T("Виджет", "Widget"), [widgetOn() ? T("дела", "plans") : "", widgetNotes().length ? T("заметки: ", "notes: ") + widgetNotes().length : ""].filter(Boolean).join(", ")) : ""}
         ${!window.tgAllowed || tgAllowed() ? row("tg", "sync", T("Telegram-бот", "Telegram bot")) : ""}
         ${window.plusShown && plusShown() ? row("plus", "star", "SHUT Plus", plusActive() ? T("включён", "on") : "") : ""}
         ${row("settings", "gear", T("Настройки и копии", "Settings & backups"))}
@@ -966,11 +966,21 @@ document.addEventListener("click", e => {
       });
     },
     widget() {
-      sheet(T("Виджет", "Widget"), () => box(item("on", T("Показывать дела на сегодня", "Show today's plans"), { on: widgetOn() }) + item("off", T("Только кнопки", "Buttons only"), { on: !widgetOn() }))
-        + note(T("Названия и время ближайших дел будут храниться на телефоне отдельно от сейфа. Их увидит любой, кто возьмёт разблокированный телефон. Пароли и заметки в виджет не попадают.", "Titles and times of your upcoming plans will be kept on this phone outside the vault. Anyone holding your unlocked phone will see them. Passwords and notes never go to the widget."))
-        + note(T("Как добавить: удерживайте пустое место на главном экране, нажмите «Изменить», затем «Добавить виджет» и выберите SHUT.", "To add it, hold an empty spot on the Home Screen, tap Edit, then Add Widget, and choose SHUT.")), async (k, ov, again) => {
-        try { await widgetSet(k === "on"); } catch { toast(T("Не удалось передать дела виджету", "Could not update the widget")); }
+      const fail = () => toast(T("Не удалось обновить виджет", "Could not update the widget"));
+      sheet(T("Виджет", "Widget"), () => box(item("on", T("Показывать дела на сегодня", "Show today's plans"), { on: widgetOn() }) + item("off", T("Не показывать дела", "Hide plans"), { on: !widgetOn() }))
+        + box(item("notes", T("Заметки в виджете", "Notes in the widget"), { sub: widgetNotes().length ? T("выбрано: ", "chosen: ") + widgetNotes().length : T("не выбраны", "none chosen"), go: 1 }))
+        + note(T("Названия и время дел, название и первые строки выбранных заметок хранятся на телефоне отдельно от сейфа. Их увидит любой, кто возьмёт разблокированный телефон. Пароли и остальные заметки в виджет не попадают.", "Titles and times of your plans, and the title and first lines of the notes you choose, are kept on this phone outside the vault. Anyone holding your unlocked phone will see them. Passwords and other notes never go to the widget."))
+        + note(T("Как добавить: удерживайте пустое место на главном экране, нажмите «Изменить», затем «Добавить виджет» и выберите SHUT. Там два виджета: «Сегодня» и «Заметки».", "To add it, hold an empty spot on the Home Screen, tap Edit, then Add Widget, and choose SHUT. There are two widgets: Today and Notes.")), async (k, ov, again) => {
+        if (k === "notes") return pick(again);
+        try { await widgetSet(k === "on"); } catch { fail(); }
         if (ov.isConnected) again(); redraw();
+      });
+      const pick = again => sheet(T("Заметки в виджете", "Notes in the widget"), () => {
+        const l = notesList().slice().sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0) || b.updated - a.updated);
+        return l.length ? note(T("Отметьте до 10 заметок. Не выбирайте заметки с паролями и секретами.", "Choose up to 10 notes. Do not pick notes with passwords or secrets.")) + box(l.map(x => item(x.id, x.title || T("Без названия", "Untitled"), { on: widgetHasNote(x.id) })).join("")) : note(T("Заметок пока нет.", "No notes yet."));
+      }, async (id, ov, draw) => {
+        try { await widgetNote(id, !widgetHasNote(id)); } catch { fail(); }
+        const p = ov.firstChild, y = p.scrollTop; if (ov.isConnected) { draw(); p.scrollTop = y; } again(); redraw();
       });
     },
     gen() { screen(() => press("#b-generator"), "generator"); },

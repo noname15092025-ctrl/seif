@@ -31,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: |
           mkdir -p screens
-          swiftc -D SHOT -o "$RUNNER_TEMP/widget-shot" scripts/widget-shot/main.swift native/ios-widget/ShutWidgetView.swift native/shut-keychain/ios/Sources/ShutKeychainPlugin/ShutWidgetStore.swift
+          swiftc -D SHOT -o "$RUNNER_TEMP/widget-shot" scripts/widget-shot/main.swift native/ios-widget/ShutWidgetView.swift native/ios-widget/ShutNotesView.swift native/shut-keychain/ios/Sources/ShutKeychainPlugin/ShutWidgetStore.swift
           "$RUNNER_TEMP/widget-shot" screens
       - uses: actions/upload-artifact@v4
         with:

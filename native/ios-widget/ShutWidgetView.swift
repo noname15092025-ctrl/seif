@@ -4,9 +4,9 @@ import SwiftUI
 
 enum ShutSize { case small, medium, large }
 
-private let text1 = Color(red: 242/255, green: 242/255, blue: 244/255)
-private let text2 = Color(red: 160/255, green: 165/255, blue: 174/255)
-private let panel = Color.white.opacity(0.08)
+let shutText = Color(red: 242/255, green: 242/255, blue: 244/255)
+let shutDim = Color(red: 160/255, green: 165/255, blue: 174/255)
+let shutPanel = Color.white.opacity(0.08)
 let shutBg = LinearGradient(colors: [Color(red: 36/255, green: 37/255, blue: 41/255), Color(red: 11/255, green: 12/255, blue: 14/255)], startPoint: .topLeading, endPoint: .bottomTrailing)
 
 /// Нажимаемая область. Для картинок (флаг SHOT) ссылка не нужна: рисовалка на Mac её не показывает.
@@ -56,9 +56,9 @@ struct ShutWidgetView: View {
         return ShutTap("calendar") {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
-                    Text(t("Сегодня", "Today")).font(.system(size: 17, weight: .semibold)).foregroundColor(text1)
+                    Text(t("Сегодня", "Today")).font(.system(size: 17, weight: .semibold)).foregroundColor(shutText)
                     Spacer(minLength: 6)
-                    Text(dayName).font(.system(size: 12)).foregroundColor(text2).lineLimit(1)
+                    Text(dayName).font(.system(size: 12)).foregroundColor(shutDim).lineLimit(1)
                 }
                 .padding(.bottom, 8)
                 if data == nil || data?.on != true {
@@ -70,7 +70,7 @@ struct ShutWidgetView: View {
                         if i > 0 { Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1) }
                         item(x).padding(.vertical, size == .small ? 4 : 6)
                     }
-                    if all.count > shown.count { Text(t("ещё ", "+") + "\(all.count - shown.count)" + t("", " more")).font(.system(size: 12)).foregroundColor(text2).padding(.top, size == .small ? 1 : 4) }
+                    if all.count > shown.count { Text(t("ещё ", "+") + "\(all.count - shown.count)" + t("", " more")).font(.system(size: 12)).foregroundColor(shutDim).padding(.top, size == .small ? 1 : 4) }
                 }
                 Spacer(minLength: 0)
             }
@@ -78,36 +78,36 @@ struct ShutWidgetView: View {
             .contentShape(Rectangle())
         }
     }
-    private func hint(_ s: String) -> some View { Text(s).font(.system(size: 13)).foregroundColor(text2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true) }
+    private func hint(_ s: String) -> some View { Text(s).font(.system(size: 13)).foregroundColor(shutDim).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true) }
     @ViewBuilder private func item(_ x: ShutWidgetItem) -> some View {
         if size == .small && !x.t.isEmpty { // в маленьком время под названием, иначе название почти не видно
             VStack(alignment: .leading, spacing: 1) {
-                Text(x.n).font(.system(size: 14)).foregroundColor(text1).lineLimit(1).privacySensitive()
-                Text(x.t).font(.system(size: 12).monospacedDigit()).foregroundColor(text2)
+                Text(x.n).font(.system(size: 14)).foregroundColor(shutText).lineLimit(1).privacySensitive()
+                Text(x.t).font(.system(size: 12).monospacedDigit()).foregroundColor(shutDim)
             }
         } else { line(x) }
     }
     private func line(_ x: ShutWidgetItem) -> some View {
         HStack(spacing: 8) {
-            if x.t.isEmpty { Image(systemName: x.k == "task" ? "circle" : "calendar").font(.system(size: 12, weight: .medium)).foregroundColor(text2) }
-            Text(x.n).font(.system(size: 14)).foregroundColor(text1).lineLimit(1).privacySensitive()
+            if x.t.isEmpty { Image(systemName: x.k == "task" ? "circle" : "calendar").font(.system(size: 12, weight: .medium)).foregroundColor(shutDim) }
+            Text(x.n).font(.system(size: 14)).foregroundColor(shutText).lineLimit(1).privacySensitive()
             Spacer(minLength: 4)
-            if !x.t.isEmpty { Text(x.t).font(.system(size: 13).monospacedDigit()).foregroundColor(text2) }
-            else if x.late == true && size != .small { Text(t("просрочено", "overdue")).font(.system(size: 12)).foregroundColor(text2) }
+            if !x.t.isEmpty { Text(x.t).font(.system(size: 13).monospacedDigit()).foregroundColor(shutDim) }
+            else if x.late == true && size != .small { Text(t("просрочено", "overdue")).font(.system(size: 12)).foregroundColor(shutDim) }
         }
     }
     private func round(_ icon: String, _ go: String) -> some View {
         ShutTap(go) {
-            Image(systemName: icon).font(.system(size: 15, weight: .semibold)).foregroundColor(text1)
-                .frame(width: 36, height: 36).background(Circle().fill(panel)).overlay(Circle().stroke(Color.white.opacity(0.1), lineWidth: 1))
+            Image(systemName: icon).font(.system(size: 15, weight: .semibold)).foregroundColor(shutText)
+                .frame(width: 36, height: 36).background(Circle().fill(shutPanel)).overlay(Circle().stroke(Color.white.opacity(0.1), lineWidth: 1))
         }
         .accessibilityLabel(go == "new-task" ? t("Новая задача", "New task") : go == "new-note" ? t("Новая заметка", "New note") : t("Новая запись", "New item"))
     }
     private func wide(_ icon: String, _ title: String, _ go: String) -> some View {
         ShutTap(go) {
             HStack(spacing: 6) { Image(systemName: icon).font(.system(size: 13, weight: .semibold)); Text(title).font(.system(size: 13, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8) }
-                .foregroundColor(text1).frame(maxWidth: .infinity).frame(height: 44)
-                .background(Capsule().fill(panel)).overlay(Capsule().stroke(Color.white.opacity(0.1), lineWidth: 1))
+                .foregroundColor(shutText).frame(maxWidth: .infinity).frame(height: 44)
+                .background(Capsule().fill(shutPanel)).overlay(Capsule().stroke(Color.white.opacity(0.1), lineWidth: 1))
         }
     }
 }

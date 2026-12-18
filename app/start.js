@@ -25,7 +25,7 @@ function lock() {
 }
 $("b-logout").onclick = lock;
 $("b-wipe").onclick = async () => {
-  if (await confirmBox(T("Удалить профиль «", "Delete profile “") + (store.get().name || "") + T("» с этого устройства? Восстановить можно будет только по секретной фразе и резервной копии.", "” from this device? It can only be restored with the secret phrase and a backup."), T("Удалить", "Delete"), true)) { if (widgetOn()) widgetOff(); bioForget(currentId); if (typeof calCancelNative === "function") calCancelNative(); store.remove(currentId); currentId = null; lock(); }
+  if (await confirmBox(T("Удалить профиль «", "Delete profile “") + (store.get().name || "") + T("» с этого устройства? Восстановить можно будет только по секретной фразе и резервной копии.", "” from this device? It can only be restored with the secret phrase and a backup."), T("Удалить", "Delete"), true)) { if (widgetMine()) widgetOff(); bioForget(currentId); if (typeof calCancelNative === "function") calCancelNative(); store.remove(currentId); currentId = null; lock(); }
 };
 // Полное удаление: сначала копия на всех серверах синхронизации, потом профиль на устройстве. Если сервер не подтвердил — с устройства не удаляем.
 let cloudWiping = false;
@@ -40,7 +40,7 @@ $("b-wipe-all").onclick = async () => {
   cloudWiping = true; if (schedulePush.cancel) schedulePush.cancel();
   let ok = false; try { ok = await cloudDelete(s); } catch {}
   if (!ok) { cloudWiping = false; await modal(T("Облако не подтвердило удаление, поэтому сейф на устройстве не тронут. Проверьте интернет и попробуйте ещё раз.", "The cloud did not confirm the deletion, so the vault on this device was left as is. Check your connection and try again."), [["OK", true]]); return; }
-  bioForget(currentId); if (typeof calCancelNative === "function") calCancelNative(); if (widgetOn()) widgetOff();
+  bioForget(currentId); if (typeof calCancelNative === "function") calCancelNative(); if (widgetMine()) widgetOff();
   store.remove(currentId); currentId = null; lock(); cloudWiping = false;
   toast(T("Сейф удалён с устройства и из облака", "Vault deleted from this device and the cloud"));
 };
@@ -203,10 +203,13 @@ const IS_ANDROID = (() => { try { return NATIVE && window.Capacitor.getPlatform(
 // Название места хранения ключа для текстов: iPhone Keychain или Android Keystore
 const DEVICE_STORE = () => IS_ANDROID ? T("защищённом хранилище телефона (Android Keystore)", "the phone's secure Android Keystore") : T("защищённом хранилище iPhone (Keychain)", "the iPhone Keychain");
 // Виджеты на главном экране (Android и iPhone) открывают приложение ссылкой shut://tasks, shut://calendar, shut://notes.
-// Виджет не видит данных сейфа: он только открывает раздел. Если сейф заблокирован — раздел откроется сразу после входа.
+// Виджет заметок на iPhone: shut://note/<id>. Прочитать сейф виджет не может, ссылка только открывает нужное место. Если сейф заблокирован — раздел откроется сразу после входа.
 let pendingDeepView = null;
-function deepLinkView(url) { const m = /^shut:\/\/(?:open\/)?(tasks|calendar|notes|new-task|new-note|new-entry)\b/i.exec(url || ""); return m ? m[1].toLowerCase() : null; }
-function openDeep(v) { if (v.startsWith("new-")) widgetAction(v); else setView(v); }
+function deepLinkView(url) {
+  const n = /^shut:\/\/note\/([\w%.~+\/=-]{4,80})$/i.exec(url || ""); if (n) { try { return "note:" + decodeURIComponent(n[1]); } catch { return "notes"; } }
+  const m = /^shut:\/\/(?:open\/)?(tasks|calendar|notes|new-task|new-note|new-entry)\b/i.exec(url || ""); return m ? m[1].toLowerCase() : null;
+}
+function openDeep(v) { if (/^(new-|note:)/.test(v)) widgetAction(v); else setView(v); }
 function goDeepView(v) {
   if (vaultKey) { document.querySelectorAll(".cal-pop-ov, .qa-ov").forEach(o => o.remove()); $("v-vault").classList.remove("nav-open", "show-detail", "prof-open"); openDeep(v); }
   else pendingDeepView = v;
