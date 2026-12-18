@@ -35,11 +35,11 @@ const b64 = u8 => btoa(String.fromCharCode(...u8));
 const safeUrl = u => { u = (u || "").trim(); if (!u) return ""; if (!/^[a-z][a-z0-9+.-]*:/i.test(u)) u = "https://" + u; try { const x = new URL(u); return /^https?:$/.test(x.protocol) ? x.href : ""; } catch { return ""; } };
 let vaultKey = null;
 </script>
-<script src="md.js"></script>
-<script src="merge.js"></script>
-<script src="qr.js"></script>
-<script src="loyalty.js"></script>
-<script src="calendar.js"></script>
+<script src="app/md.js"></script>
+<script src="app/merge.js"></script>
+<script src="app/qr.js"></script>
+<script src="app/loyalty.js"></script>
+<script src="app/calendar.js"></script>
 <script src="vendor/zxing.min.js"></script>
 <script>
 (async () => {

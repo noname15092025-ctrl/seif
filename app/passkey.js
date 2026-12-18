@@ -70,7 +70,7 @@ async function pkUnlock() {
   saveSession(raw, s.id); try { localStorage.setItem("vault.last", s.id); } catch {}
   try { await ensureSyncIds(s, raw); } catch {}
   raw.fill(0); store.set(s);
-  if (syncUrl()) setTimeout(() => { const cur = store.get(); if (cur && vaultKey) syncPull(cur).catch(() => {}); }, 200);
+  pullSoon();
   $("unlock-pw").value = ""; pkBusy = false;
   openVaultView();
 }

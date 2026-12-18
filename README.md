@@ -20,7 +20,18 @@ Zero-knowledge менеджер паролей в браузере. Всё ши�
 **Если потеряны и пароль, и фраза — восстановить доступ невозможно. Разработчик тоже не может помочь.**
 
 ## Файлы
-- `index.html`, `style.css`, `app.js` — приложение
+- `index.html` — приложение и главная страница сайта
+- `css/` — стили по разделам: `base` (общее), `landing`, `auth`, `shell` (меню и панели), `home`, `list`, `entry`, `notes`, `tasks`, `calendar`, `profile`, `windows`. Порядок подключения в `index.html` менять нельзя
+- `vault-core.js` — ключи, шифрование, чтение облачной копии, коды 2FA; общий файл приложения и расширения
+- `app/` — код приложения по темам:
+  - основа: `core` (язык, окна, хранилище), `auth`, `sync`, `merge`, `start` (запуск и автоблокировка)
+  - записи: `types`, `entry` (форма), `list`, `home`, `passgen`, `loyalty`, `transfer` (импорт и выгрузка), `settings`
+  - заметки, задачи, календарь: `md`, `notes-plus`, `tasks-plus`, `calendar`, `datepicker`, `invite`
+  - телефон: `app-mode` (вид приложения; дополняет `setView`, `setViewChrome`, `renderNotes`, `renderTasks`, `renderCalendar`)
+  - прочее: `ux-plus` (голос, подсказки; дополняет `persist`, `syncPush`, `renderHome`, `openVaultView`), `passkey`, `devlink`, `qr`, `tg-inbox`, `plus`, `limits`, `demo`
+- `plan.js` — переключатели бесплатной версии и Plus
+- `extension/` — расширение браузера с автозаполнением, собирается командой `sh scripts/build-ext.sh папка`
+- `tests.html` — автотесты: после правок всё должно быть зелёным
 - `argon2.js`, `argon2-worker.js` — Argon2id и BLAKE2b, проверяются по тестовым векторам RFC 9106 при каждом запуске
 - `wordlist.js` — официальный словарь BIP39 (проверяется по SHA-256)
 - `sw.js`, `manifest.webmanifest` — PWA

@@ -614,16 +614,6 @@ document.addEventListener("click", e => {
   if (e.target.closest("[data-wl-close]")) { e.stopPropagation(); wlSel = null; render(); return; }
   const cp = e.target.closest("[data-wl-copy]"); if (cp) { e.stopPropagation(); const x = entries.find(y => y.id === cp.dataset.wlCopy); const n = String(((x || {}).f || {}).num || (x || {}).num || ""); navigator.clipboard && navigator.clipboard.writeText(n.replace(/\s/g, "")); toast(T("Номер скопирован", "Number copied")); }
 }, true);
-/* v250 iPhone: все записи Сейфа — колодой карточек, которые при прокрутке наезжают друг на друга */
-function iosDeck(list, el, subline) {
-  el.classList.remove("tiles-mode");
-  const TN = { login: T("Пароль", "Password"), wifi: "Wi-Fi", custom: T("Своё", "Custom"), page: T("Заметка", "Note"), loyalty: T("Скидочная", "Loyalty"), card: T("Карта", "Card"), doc: T("Документ", "Document"), bank: T("Счёт", "Account"), crypto: T("Крипто", "Crypto"), key: T("Ключ", "Key"), contact: T("Контакт", "Contact"), note: T("Заметка", "Note") };
-  el.innerHTML = `<div class="deck">${list.map((x, i) => `<button type="button" class="deck-card" data-id="${esc(x.id)}" data-brand="${esc(x.title)}">
-    <span class="dk-top"><span class="dk-ic">${esc((x.title || "?").trim().charAt(0).toUpperCase())}</span><span class="dk-tx"><span class="dk-n">${esc(x.title || "")}</span><span class="dk-u">${esc(subline ? subline(x) : "")}</span></span><span class="dk-type">${TN[x.type] || ""}</span></span>
-    <span class="dk-foot"><span class="dk-dots">••••••••</span></span></button>`).join("")}</div>`;
-  // фирменный цвет — только на иконку
-  el.querySelectorAll(".deck-card").forEach(c => { const col = typeof brandColor === "function" ? brandColor(c.dataset.brand) : ""; if (col) c.querySelector(".dk-ic").style.background = col; });
-}
 /* v250 iPhone: «⋯» в заметке — аккуратное меню-список (как у «+»), действия нажимают настоящие кнопки панели */
 function noteMoreSheet(bar) {
   const btns = [...bar.querySelectorAll(".nb-btn, .danger-text")];
@@ -689,51 +679,6 @@ document.addEventListener("click", e => {
   const x = entries.find(y => y.id === b.dataset.wlPw), v = b.querySelector(".wl-pw-v"); if (!x || !v) return;
   const on = b.classList.toggle("on"); v.textContent = on ? x.pass : "••••••••••";
 }, true);
-/* v262 телефон: задержать палец и вести вбок — листать разделы Главная ↔ Сейф ↔ План ↔ Заметки */
-(() => {
-  const H = document.documentElement;
-  if (!H.classList.contains("is-ios")) return;
-  const ORDER = ["home", "vault", "calendar", "notes"];
-  const HOLD = 1e9, GO = 70; // v274: заменено плавным свайпом без удержания (ниже)
-  let t0 = null, x0 = 0, y0 = 0, timer = 0, armed = false, dx = 0, pane = null;
-  const blocked = () => {
-    const v = document.getElementById("v-vault");
-    return !v || v.classList.contains("hidden") || v.classList.contains("show-detail") || v.classList.contains("prof-open") ||
-      document.querySelector(".cal-pop-ov, .sub-sheet, .tour-ov, .plan-new, .qa-ov, .cmdk-ov");
-  };
-  const reset = () => { clearTimeout(timer); t0 = null; if (pane) { pane.style.transition = "transform .25s cubic-bezier(.2,.8,.2,1), opacity .25s"; pane.style.transform = ""; pane.style.opacity = ""; } H.classList.remove("tab-swiping"); armed = false; dx = 0; };
-  document.addEventListener("touchstart", e => {
-    if (e.touches.length !== 1 || blocked() || e.target.closest("input, textarea, [contenteditable], .vault-chips, .wl-pw")) return;
-    const t = e.touches[0]; x0 = t.clientX; y0 = t.clientY; t0 = Date.now(); armed = false; dx = 0;
-    pane = document.querySelector("#v-vault .list-pane") || document.getElementById("v-vault");
-    clearTimeout(timer);
-    timer = setTimeout(() => { if (t0 === null) return; armed = true; H.classList.add("tab-swiping"); try { navigator.vibrate && navigator.vibrate(10); } catch {} }, HOLD);
-  }, { passive: true });
-  document.addEventListener("touchmove", e => {
-    if (t0 === null) return;
-    const t = e.touches[0], mx = t.clientX - x0, my = t.clientY - y0;
-    if (!armed) { if (Math.abs(mx) > 10 || Math.abs(my) > 10) { clearTimeout(timer); t0 = null; } return; } // двинул раньше — обычная прокрутка
-    e.preventDefault();
-    dx = mx;
-    const i = ORDER.indexOf(typeof view !== "undefined" ? view : "home");
-    const edge = (dx > 0 && i <= 0) || (dx < 0 && i >= ORDER.length - 1);
-    const k = edge ? 0.15 : 0.45;
-    pane.style.transition = "none"; pane.style.transform = `translateX(${dx * k}px)`; pane.style.opacity = String(1 - Math.min(.35, Math.abs(dx) / 600));
-  }, { passive: false });
-  const end = () => {
-    if (t0 === null) return;
-    const was = armed, d = dx; reset();
-    if (!was || Math.abs(d) < GO) return;
-    const i = ORDER.indexOf(typeof view !== "undefined" ? view : "home"); if (i < 0) return;
-    const j = i + (d < 0 ? 1 : -1); if (j < 0 || j >= ORDER.length) return;
-    const btn = document.querySelector(`.app-tabbar [data-view="${ORDER[j]}"], .tabbar [data-view="${ORDER[j]}"], [data-tab="${ORDER[j]}"]`);
-    if (btn) btn.click(); else setView(ORDER[j]);
-    scrollTo(0, 0);
-  };
-  document.addEventListener("touchend", end); document.addEventListener("touchcancel", reset);
-  // пока «держим» — не выделять текст и не показывать системное меню
-  document.addEventListener("contextmenu", e => { if (H.classList.contains("tab-swiping")) e.preventDefault(); });
-})();
 /* v264 телефон: заметки плиткой — стопкой карточек, как в Сейфе */
 (() => {
   if (!document.documentElement.classList.contains("is-ios") || typeof renderNotes !== "function") return;

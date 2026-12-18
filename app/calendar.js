@@ -434,8 +434,7 @@ function calRemindTick() {
     if (at <= now && at > now - 2 * 6e4 && !calFired.has(key)) {
       calFired.add(key);
       const n = calNotifText(o, r);
-      try { if ("Notification" in window && Notification.permission === "granted") new Notification(n.title, { body: n.body, tag: key }); } catch {}
-      toast(n.title + " — " + n.body);
+      calNotify(n, key);
     }
   }));
 }
@@ -636,14 +635,6 @@ document.addEventListener("change", e => { const f = e.target.closest && e.targe
 function calTasks() { const q = ($("search").value || "").trim().toLowerCase(); return tasksList().filter(t => t.due && (!q || (t.title || "").toLowerCase().includes(q))); }
 function calTaskChips(day, cls) { return calTasks().filter(t => t.due === day).map(t => `<div role="button" tabindex="0" class="${cls} cal-task pri-${t.priority || 0}${t.done ? " done" : ""}" data-plan-task="${esc(t.id)}" title="${T("Открыть задачу", "Open task")}"><span class="cal-tchk" data-cal-task="${esc(t.id)}" title="${T("Отметить выполненной", "Mark done")}">${ci("task")}</span><span>${esc(t.title || T("Задача", "Task"))}</span></div>`).join(""); }
 
-// Главная: ближайшие события на 7 дней
-function homeUpcomingHtml() {
-  const now = new Date(), occ = occInRangeAll(now, cAddDays(cDayStart(now), 8)).sort((a, b) => a.s - b.s).slice(0, 4);
-  if (!occ.length) return "";
-  const day = d => cSameDay(d, now) ? T("Сегодня", "Today") : cSameDay(d, cAddDays(now, 1)) ? T("Завтра", "Tomorrow") : d.toLocaleDateString(cLoc(), { weekday: "short", day: "numeric", month: "short" });
-  return `<div class="dash-recent-head"><h2 class="dash-h2">${T("Ближайшие события", "Upcoming events")}</h2><button type="button" class="cats-more" data-view="calendar">${T("Календарь", "Calendar")} ›</button></div>
-    <div class="home-up">${occ.map(o => `<button type="button" class="home-up-i" data-home-occ="${esc(occKey(o))}"><span class="cal-dot c-${o.e.color || 0}"></span><span class="home-up-t"><b>${esc(o.e.title || T("Без названия", "(No title)"))}</b><small>${esc(day(o.s) + " · " + (o.e.allDay ? T("весь день", "all day") : cTimeLabel(o.s) + " – " + cTimeLabel(o.en)))}${o.e.meet ? " · " + T("видеовстреча", "video call") : ""}</small></span>${ci("clock")}</button>`).join("")}</div>`;
-}
 
 /* ---------- iOS-приложение: локальные уведомления о событиях ----------
    Планируются на самом телефоне (без сервера) и срабатывают, даже когда приложение закрыто.
@@ -741,6 +732,11 @@ function evReminds(e) { const a = Array.isArray(e.reminds) ? e.reminds : (e.remi
 // Когда сработает: для «весь день» — в 9:00 дня события минус смещение (за 1 день → 9:00 накануне)
 function evRemindAt(o, r) { return o.e.allDay ? new Date(o.s.getTime() + 9 * 36e5 - (r >= 1440 ? r : 0) * 6e4) : new Date(o.s.getTime() - r * 6e4); }
 const calHideTitles = () => { try { return localStorage.getItem("vault.notif.hide") === "1"; } catch { return false; } };
+// Уведомление системы (если разрешено) и сообщение на экране: события и задачи
+function calNotify(n, key) {
+  try { if ("Notification" in window && Notification.permission === "granted") new Notification(n.title, { body: n.body, tag: key }); } catch {}
+  toast(n.title + " — " + n.body);
+}
 function calNotifText(o, r) {
   const lead = r === 0 ? T("Сейчас", "Now") : r < 60 ? T("Через ", "In ") + r + T(" мин", " min") : r < 1440 ? T("Через ", "In ") + Math.round(r / 60) + T(" ч", " h") : T("Завтра", "Tomorrow");
   if (calHideTitles()) return { title: T("SHUT — напоминание", "SHUT — reminder"), body: lead + " · " + evTimeText(o) };

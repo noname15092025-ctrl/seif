@@ -123,7 +123,6 @@ setInterval(() => {
   taskRemindList(new Date(now - 2 * 6e4), new Date(now + 1)).forEach(o => {
     const key = "t|" + o.t.id + "|" + o.t.due; if (taskFired.has(key)) return; taskFired.add(key);
     const n = taskNotifText(o.t);
-    try { if ("Notification" in window && Notification.permission === "granted") new Notification(n.title, { body: n.body, tag: key }); } catch {}
-    toast(n.title + " — " + n.body);
+    calNotify(n, key);
   });
 }, 30000);

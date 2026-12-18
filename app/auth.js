@@ -1,0 +1,219 @@
+"use strict";
+/* SHUT · Вход: экраны, создание и восстановление сейфа */
+/* ---------------- Надёжность пароля ---------------- */
+const COMMON = ["password", "qwerty", "123456", "12345678", "111111", "iloveyou", "admin", "welcome", "letmein", "monkey", "dragon", "football", "пароль", "йцукен", "qwertyuiop", "abc123", "1q2w3e", "zaq12wsx"];
+function strength(pw) {
+  if (!pw) return { score: 0, label: "" };
+  let pool = 0;
+  if (/[a-z]/.test(pw)) pool += 26; if (/[A-Z]/.test(pw)) pool += 26; if (/[0-9]/.test(pw)) pool += 10;
+  if (/[а-яё]/.test(pw)) pool += 33; if (/[А-ЯЁ]/.test(pw)) pool += 33; if (/[^a-zA-Z0-9а-яёА-ЯЁ]/.test(pw)) pool += 33;
+  let bits = pw.length * Math.log2(Math.max(pool, 2));
+  const low = pw.toLowerCase();
+  if (COMMON.some(c => low.includes(c))) bits -= 30;
+  if (/(.)\1{2,}/.test(pw)) bits -= 10;
+  if (/(0123|1234|2345|3456|4567|5678|6789|abcd|qwer|asdf|йцук)/i.test(pw)) bits -= 15;
+  if (new Set(pw).size < pw.length / 3) bits -= 15;
+  const score = bits < 40 ? 1 : bits < 60 ? 2 : bits < 80 ? 3 : 4;
+  const label = [, T("Слабый", "Weak"), T("Средний", "Fair"), T("Хороший", "Good"), T("Отличный", "Strong")][score];
+  return { score, label, bits: Math.max(0, Math.round(bits)) };
+}
+function bindMeter(inputId) {
+  const upd = () => {
+    const s = strength($(inputId).value), bar = $(inputId + "-bar");
+    bar.style.width = (s.score * 25) + "%"; bar.dataset.s = s.score;
+    $(inputId + "-text").textContent = s.label ? s.label + " · ~" + s.bits + T(" бит", " bits") : "";
+  };
+  $(inputId).addEventListener("input", upd); return upd;
+}
+const meterPw1 = bindMeter("pw1"), meterCp = bindMeter("cp-new1"), meterEntry = bindMeter("e-pass");
+function checkNewPassword(p1, p2) {
+  if (p1.length < 12) return T("Минимум 12 символов", "At least 12 characters");
+  if (strength(p1).score < 3) return T("Пароль слабоват. Добавьте длины, слов или символов", "Password is too weak. Add length, words or symbols");
+  if (p1 !== p2) return T("Пароли не совпадают", "Passwords do not match");
+  return null;
+}
+
+/* ---------------- Экраны ---------------- */
+const views = ["start", "phrase", "verify", "setpw", "restore", "unlock", "vault", "settings", "audit", "import", "guide", "generator", "export", "loading"];
+function show(v) { views.forEach(x => $("v-" + x).classList.toggle("hidden", x !== v)); scrollTo(0, 0); }
+const busy = (btn, on, label) => { btn.disabled = on; if (label !== undefined) { if (on) { btn.dataset.l = btn.textContent; btn.textContent = label; } else if (btn.dataset.l) btn.textContent = btn.dataset.l; } };
+
+const initial = s => ([...(s || "?").trim()][0] || "?").toUpperCase();
+function renderProfiles() {
+  const list = store.all();
+  if (!list.some(p => p.id === currentId)) {
+    let last = null; try { last = localStorage.getItem("vault.last"); } catch {}
+    currentId = (list.find(p => p.id === last) || list[0] || {}).id || null;
+  }
+  $("profiles").innerHTML = list.map(p => {
+    const when = p.lastLogin ? T("Последний вход ", "Last sign-in ") + new Date(p.lastLogin).toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long" }) : "";
+    return `<button type="button" class="prof${p.id === currentId ? " active" : ""}" data-pid="${esc(p.id)}">
+      <span class="avatar${p.id === currentId ? " accent-bg" : ""}">${esc(initial(p.name))}</span>
+      <span class="who">${esc(p.name || T("Профиль", "Profile"))}${when ? `<br><small>${esc(when)}</small>` : ""}</span></button>`;
+  }).join("");
+}
+// Всегда сначала показываем лендинг; вход — по кнопке «Войти».
+function home() { landing(); }
+function landing() { $("b-signin").hidden = !store.all().length; show("start"); }
+function gotoUnlock(noAuto) {
+  if (!store.all().length) return landing();
+  renderProfiles(); $("unlock-err").textContent = ""; show("unlock");
+  // В iOS-приложении с включённым Face ID сразу спрашиваем лицо, клавиатуру не открываем
+  if (typeof pkUpdateBtn === "function") pkUpdateBtn();
+  updateBioBtn(noAuto !== true).then(asked => { if (!asked && !(NATIVE && noAuto === true)) setTimeout(() => $("unlock-pw").focus(), 50); });
+}
+$("profiles").onclick = e => {
+  const b = e.target.closest("[data-pid]"); if (!b) return;
+  currentId = b.dataset.pid; renderProfiles(); $("unlock-err").textContent = ""; updateBioBtn(false); if (typeof pkUpdateBtn === "function") pkUpdateBtn(); $("unlock-pw").focus();
+};
+$("b-signin").onclick = gotoUnlock;
+$("b-new3") && ($("b-new3").onclick = () => $("b-new").click());
+$("b-new2").onclick = () => $("b-new").click();
+document.querySelectorAll("[data-home]").forEach(a => a.onclick = () => { if (WORDS) { cancelToHome(true); } });
+document.querySelectorAll("[data-home-lock]").forEach(a => a.onclick = e => { e.preventDefault(); if (typeof vaultKey !== "undefined" && vaultKey) { $("v-vault").classList.remove("nav-open", "show-detail"); setView("home"); scrollTo(0, 0); } }); // логотип в меню сейфа — на Главную
+if ($("sec-tiles")) $("sec-tiles").innerHTML = Array.from({ length: 12 }, (_, i) => `<span><i>${i + 1}</i>••••</span>`).join("");
+
+function cancelToHome(toLanding) {
+  pendingPhrase = null; pendingKey = null; verifyIdx = [];
+  $("words").innerHTML = ""; $("verify-fields").innerHTML = "";
+  ["pw1", "pw2", "p-name", "restore-words", "unlock-pw", "cp-old", "cp-new1", "cp-new2"].forEach(id => $(id).value = "");
+  $("restore-file").value = ""; $("print-kit").innerHTML = ""; meterPw1(); meterCp();
+  if (vaultKey) lock(); else if (toLanding === true) landing(); else home();
+}
+document.querySelectorAll("[data-cancel]").forEach(b => b.onclick = () => cancelToHome());
+let guideFrom = "start";
+document.querySelectorAll("[data-guide]").forEach(b => b.onclick = () => { guideFrom = vaultKey ? "vault" : "start"; show("guide"); });
+document.addEventListener("click", e => { if (e.target.closest("[data-guide-back]")) { if (guideFrom === "vault" && vaultKey) show("vault"); else cancelToHome(); } });
+document.querySelectorAll("[data-back-vault]").forEach(b => b.onclick = () => vaultKey ? openVaultView() : home());
+
+/* ---------------- Создание профиля ---------------- */
+$("b-new").onclick = async () => {
+  pendingPhrase = await entropyToMnemonic(rand(16));
+  $("words").innerHTML = pendingPhrase.split(" ").map((w, i) => `<div><span>${i + 1}</span>${esc(w)}</div>`).join("");
+  show("phrase");
+};
+$("b-phrase-ok").onclick = () => {
+  const set = new Set(); const r = new Uint8Array(1);
+  while (set.size < 3) { crypto.getRandomValues(r); if (r[0] < 252) set.add(r[0] % 12); }
+  verifyIdx = [...set].sort((a, b) => a - b);
+  $("verify-fields").innerHTML = verifyIdx.map(i => `<label>${T("Слово №", "Word #")}${i + 1}</label><input data-i="${i}" autocomplete="off" spellcheck="false">`).join("");
+  $("verify-err").textContent = ""; show("verify");
+};
+$("b-print-kit").onclick = () => {
+  if (!pendingPhrase) return;
+  const words = pendingPhrase.split(" ");
+  $("print-kit").innerHTML = `<h1>SHUT — ${T("памятка восстановления", "recovery sheet")}</h1>
+    <p>${T("Эти 12 слов — единственный способ восстановить ваш сейф. Храните этот лист в надёжном месте. Никому не показывайте и не фотографируйте.", "These 12 words are the only way to restore your vault. Keep this sheet somewhere safe. Never show or photograph it.")}</p>
+    <ol class="pk-words">${words.map(w => `<li>${esc(w)}</li>`).join("")}</ol>
+    <p class="pk-note">${T("Создано", "Created")}: ${new Date().toLocaleDateString()} · noname15092025-ctrl.github.io/seif</p>
+    <p class="pk-warn">${T("Мастер-пароль сюда НЕ записывайте — держите его только в памяти.", "Do NOT write your master password here — keep it only in your memory.")}</p>`;
+  printKit("SHUT");
+};
+$("b-back-phrase").onclick = () => show("phrase");
+$("b-verify").onclick = async () => {
+  const w = pendingPhrase.split(" ");
+  const ok = [...$("verify-fields").querySelectorAll("input")].every(inp => inp.value.trim().toLowerCase() === w[+inp.dataset.i]);
+  if (!ok) { $("verify-err").textContent = T("Слова не совпадают. Проверьте записанную фразу.", "The words don't match. Check your written phrase."); return; }
+  pendingKey = await phraseToVaultKey(pendingPhrase);
+  pendingKey._vaultBox = null;
+  pendingPhrase = null; $("words").innerHTML = "";
+  setSetpwBtn("Создать сейф", "Create vault"); $("setpw-err").textContent = ""; show("setpw");
+};
+function setSetpwBtn(ru, en) { const b = $("b-setpw"); b.dataset.ru = ru; b.dataset.en = en; b.textContent = (typeof lang !== "undefined" && lang === "en") ? en : ru; }
+$("b-setpw").onclick = async e => {
+  const p1 = $("pw1").value, p2 = $("pw2").value, pname = $("p-name").value.trim();
+  const bad = checkNewPassword(p1, p2); if (bad) { $("setpw-err").textContent = bad; return; }
+  busy(e.target, true, T("Шифрую…", "Encrypting…"));
+  try {
+    await setupDevice(pendingKey, p1, pendingKey._vaultBox || null, pname);
+    const raw = new Uint8Array(await C.exportKey("raw", pendingKey));
+    vaultKey = await importVaultKey(raw); saveSession(raw, currentId);
+    const bioRaw = raw.slice(); raw.fill(0); pendingKey = null;
+    entries = JSON.parse(dec.decode(await open(vaultKey, store.get().vault))).map(migrateEntry);
+    $("pw1").value = $("pw2").value = $("p-name").value = ""; meterPw1();
+    openVaultView();
+    bioOffer(bioRaw, currentId).finally(() => bioRaw.fill(0));
+  } catch (err) { $("setpw-err").textContent = T("Ошибка: ", "Error: ") + err.message; }
+  busy(e.target, false, "");
+};
+
+/* ---------------- Восстановление ---------------- */
+$("b-restore").onclick = $("b-forgot").onclick = () => { $("restore-err").textContent = ""; show("restore"); };
+document.addEventListener("click", e => { if (e.target.id === "b-restore-hint") { e.preventDefault(); $("b-restore").click(); } });
+$("b-restore-go").onclick = async e => {
+  const phrase = normalizePhrase($("restore-words").value);
+  const bad = await validateMnemonic(phrase);
+  if (bad) { $("restore-err").textContent = bad; return; }
+  busy(e.target, true);
+  try {
+    const key = await phraseToVaultKey(phrase), id = await vaultId(key);
+    let box = null;
+    const f = $("restore-file").files[0];
+    if (f) {
+      const backup = JSON.parse(await f.text());
+      if (backup.id !== id) throw new Error(T("Эта резервная копия от другой фразы", "This backup belongs to a different phrase"));
+      box = backup.vault;
+    } else { const s = store.all().find(p => p.id === id); if (s) box = s.vault; }
+    if (!box && syncUrls().length) {
+      try {
+        const d = await deriveSync(new Uint8Array(await C.exportKey("raw", key)));
+        const best = await syncFetchLatest(d.id, d.auth);
+        if (best && best.vault) { await open(key, best.vault); box = best.vault; const nm = await syncNameDecode(best.name, key); if (nm && !$("p-name").value) $("p-name").value = nm; }
+      } catch {}
+    }
+    if (box) await open(key, box);
+    key._vaultBox = box; pendingKey = key;
+    $("restore-words").value = ""; $("restore-file").value = "";
+    setSetpwBtn("Открыть сейф", "Open the vault"); $("setpw-err").textContent = ""; show("setpw");
+  } catch (err) { $("restore-err").textContent = err.name === "OperationError" ? T("Не удалось расшифровать", "Could not decrypt") : err.message; }
+  busy(e.target, false);
+};
+
+/* ---------------- Вход с ограничением попыток ---------------- */
+$("b-unlock").onclick = async e => {
+  const s = store.get(); if (!s) { $("unlock-err").textContent = T("Выберите профиль", "Choose a profile"); return; }
+  const now = Date.now();
+  if (s.lockUntil && s.lockUntil > now) {
+    $("unlock-err").textContent = T("Слишком много попыток. Подождите ", "Too many attempts. Wait ") + Math.ceil((s.lockUntil - now) / 1000) + T(" с", " s"); return;
+  }
+  busy(e.target, true, T("Проверяю…", "Checking…"));
+  let authed = false;
+  try {
+    const pw = $("unlock-pw").value;
+    const wk = await wrapKeyFrom(pw, s);
+    const raw = await open(wk, s.wrapped);
+    vaultKey = await importVaultKey(raw);
+    entries = JSON.parse(dec.decode(await open(vaultKey, s.vault))).map(migrateEntry);
+    authed = true;
+    s.fails = 0; s.lockUntil = 0; s.lastLogin = Date.now();
+    saveSession(raw, s.id); try { localStorage.setItem("vault.last", s.id); } catch {}
+    try { await ensureSyncIds(s, raw); } catch {}
+    pullSoon();
+    // Переход на текущие параметры Argon2id — НЕ критично для входа: любая ошибка здесь
+    // не должна приводить к «Неверный пароль». Новую обёртку применяем, только если она
+    // реально открывается тем же паролем (защита от порчи профиля).
+    if (!s.kdf || s.kdf.alg !== "argon2id" || s.kdf.m !== KDF.m || s.kdf.t !== KDF.t) {
+      try {
+        const nw = await wrapVaultKeyRaw(raw, pw);
+        const back = await open(await wrapKeyFrom(pw, nw), nw.wrapped);
+        if (back.length === raw.length && back.every((b, i) => b === raw[i])) { Object.assign(s, nw); delete s.iters; }
+        back.fill(0);
+      } catch {}
+    }
+    const bioRaw = raw.slice();
+    raw.fill(0);
+    store.set(s);
+    $("unlock-pw").value = ""; $("unlock-err").textContent = ""; $("ldial-turn").style.transform = "";
+    openVaultView();
+    bioOffer(bioRaw, s.id).finally(() => bioRaw.fill(0));
+  } catch (err) {
+    if (authed) { try { store.set(s); } catch {} $("unlock-err").textContent = ""; try { openVaultView(); } catch {} busy(e.target, false, ""); return; }
+    s.fails = (s.fails || 0) + 1;
+    if (s.fails >= 3) s.lockUntil = Date.now() + Math.min(2 ** (s.fails - 3) * 30000, 3600000); // 30 с, 1 мин, 2 мин… до часа
+    store.set(s);
+    $("unlock-err").textContent = T("Неверный пароль", "Wrong password") + (s.fails >= 3 ? T(". Следующая попытка через ", ". Next attempt in ") + Math.ceil((s.lockUntil - Date.now()) / 1000) + T(" с", " s") : "");
+  }
+  busy(e.target, false, "");
+};
+$("unlock-pw").addEventListener("keydown", e => { if (e.key === "Enter") $("b-unlock").click(); });
+$("unlock-pw").addEventListener("input", e => { $("ldial-turn").style.transform = "rotate(" + (e.target.value.length * 37) + "deg)"; });
