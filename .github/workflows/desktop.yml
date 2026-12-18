@@ -69,6 +69,11 @@ jobs:
         with:
           path: out
           merge-multiple: true
+      - name: Расширение для браузера
+        run: |
+          sh scripts/build-ext.sh ext/SHUT-extension
+          mkdir -p out
+          cd ext && zip -qr ../out/SHUT-extension.zip SHUT-extension
       - name: Выложить в Releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -76,7 +81,8 @@ jobs:
           ls -la out
           NOTES="Сборка ${{ github.run_number }} от $(date -u +'%Y-%m-%d %H:%M') UTC.
           Windows: SHUT-Setup.exe — установщик, SHUT-Portable.exe — без установки.
-          macOS: SHUT-mac.dmg (Intel и Apple Silicon). Первый запуск: правый клик по SHUT → «Открыть»."
+          macOS: SHUT-mac.dmg (Intel и Apple Silicon). Первый запуск: правый клик по SHUT → «Открыть».
+          Браузер: SHUT-extension.zip — расширение для Chrome, Edge и Brave."
           if gh release view desktop-latest >/dev/null 2>&1; then
             gh release upload desktop-latest out/* --clobber
             gh release edit desktop-latest --notes "$NOTES"

@@ -75,3 +75,12 @@
     $("send").disabled = false;
   };
 })();
+
+// Ссылка вида help.html#ext сразу раскрывает нужный ответ на выбранном языке
+(() => {
+  const go = () => {
+    const id = location.hash.slice(1), d = id && document.getElementById(document.documentElement.lang === "en" ? id + "-en" : id);
+    if (d && d.tagName === "DETAILS") { d.open = true; d.scrollIntoView(); }
+  };
+  go(); addEventListener("hashchange", go);
+})();

@@ -15,6 +15,7 @@ const INCLUDE = [
   "s.html",
   "s.js",
   "plan.js",
+  "vault-core.js",
   "app.js",
   "md.js",
   "merge.js",
