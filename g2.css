@@ -2084,3 +2084,16 @@ html:root body .cal-pop-ov:has(.plus-pop):not(#_){z-index:140!important}
 html.is-ios:root body .cal-pop-ov .cal-pop.plus-pop:not(#_){background:#1b1c1f!important}
 html:root body .plus-pop .plus-opt:not(#_){white-space:normal!important;text-align:left!important;min-width:0;justify-content:start;overflow-wrap:anywhere}
 html:root body .plus-pop .plus-opt small{line-height:1.25}
+
+/* v303 сайт: снимки, скачивание, ссылки внизу */
+html[lang="en"] .shots .s-ru,html:not([lang="en"]) .shots .s-en{display:none}
+.shots{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.shots figure{margin:0}
+.shots img{display:block;width:100%;height:auto;border-radius:28px;border:1px solid rgba(255,255,255,.14)}
+.shots figcaption{margin-top:12px;font-size:15px;color:#B4B9C1}
+.dls{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+html:root body .dls .dl{display:grid;gap:4px;padding:20px;border-radius:20px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:#F2F3F5;text-decoration:none}
+html:root body .dls a.dl:hover{background:rgba(255,255,255,.1)}
+.dls .dl b{font-size:18px}.dls .dl span{font-size:14px;color:#B4B9C1}.dls .off{opacity:.65}
+.l-foot .foot-meta a{color:inherit;text-decoration:underline}
+@media(max-width:860px){.shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -22px;padding:0 22px 8px}.shots figure{flex:0 0 62%;scroll-snap-align:center}.dls{grid-template-columns:1fr 1fr}}

@@ -132,6 +132,7 @@ async function tgWebhook(req, env) {
   const m = up.message; if (!m || !m.chat) return new Response("ok"); // правку сообщения не добавляем второй раз
   const chat = String(m.chat.id), text = (m.text || m.caption || "").trim();
   if (rateHit("tg:" + chat, 30, 60000)) return new Response("ok");
+  if (/^\/id(?:@\w+)?$/.test(text)) { await tgSend(env, chat, "Номер этого чата: " + chat); return new Response("ok"); }
   const st = text.match(/^\/start(?:@\w+)?\s+([A-Za-z0-9_-]{16,64})$/);
   if (st) {
     const l = await env.DB.prepare("DELETE FROM vaults WHERE id=? AND a='tglink' RETURNING v, vault").bind("l~" + st[1]).first();
@@ -279,6 +280,26 @@ async function plusRoute(req, env, url, root) {
   await env.DB.prepare(put).bind("p~" + id, "plus", until, own, t.productId).run();
   return tgJson({ until });
 }
+// ---------- Вопросы со страницы «Помощь» ----------
+// Приходят владельцу в Telegram через того же бота; в базе не хранятся. SUPPORT_CHAT (переменная воркера) — номер чата, его подскажет команда /id.
+async function supportRoute(req, env) {
+  const on = !!(env.TG_TOKEN && env.SUPPORT_CHAT);
+  if (req.method === "GET") return tgJson({ on });
+  if (req.method !== "POST") return tgJson({ error: "method" }, 405);
+  if (!on) return tgJson({ error: "off" }, 503);
+  if ((+req.headers.get("Content-Length") || 0) > 16000) return tooBig();
+  const raw = await req.text(); if (raw.length > 8000) return tooBig();
+  let b; try { b = JSON.parse(raw); } catch { return tgJson({ error: "bad body" }, 400); }
+  const s = (v, n) => (typeof v === "string" ? v : "").replace(/[\u0000-\u0009\u000B-\u001F\u202A-\u202E\u2066-\u2069]/g, " ").trim().slice(0, n);
+  const text = s(b && b.text, 2000), contact = s(b && b.contact, 120).replace(/\n/g, " ");
+  if (b && b.site) return tgJson({ ok: true }); // скрытое поле заполняют только роботы
+  if (text.length < 5) return tgJson({ error: "bad body" }, 400);
+  if (rateHit("sp:" + clientIp(req), 5, 3600000) || rateHit("sp", 60, 3600000)) return tooMany();
+  const topic = { q: "Вопрос", bug: "Не работает", pay: "Plus и оплата", idea: "Предложение" }[b.topic] || "Вопрос";
+  const msg = `📩 SHUT · ${topic} (${b.lang === "en" ? "en" : "ru"})\n\n${text}\n\nОтветить: ${contact || "контакт не указан"}`;
+  const r = await fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: String(env.SUPPORT_CHAT).trim(), text: msg, disable_web_page_preview: true }) }).catch(() => null);
+  return r && r.ok ? tgJson({ ok: true }) : tgJson({ error: "send" }, 502);
+}
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
@@ -286,6 +307,7 @@ export default {
     { const u0 = new URL(req.url); if (u0.pathname === "/tg" || u0.pathname.startsWith("/tg/")) { try { return await tgRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
     { const u0 = new URL(req.url); if (u0.pathname === "/s") { try { return await shareRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
     { const u0 = new URL(req.url); if (u0.pathname === "/plus") { try { return await plusRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
+    { const u0 = new URL(req.url); if (u0.pathname === "/support") { try { return await supportRoute(req, env); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
     const url = new URL(req.url);
     const id = (url.searchParams.get("id") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
     const auth = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");

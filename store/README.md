@@ -172,7 +172,7 @@ GitHub → Actions → Store → **Run workflow** → версия `1.0.0`, от
 | Trader status (закон ЕС) | Решаете вы. Обычно тот, кто выпускает бесплатное приложение без заработка как хобби, — не trader. Trader обязан показать адрес, телефон и почту на странице приложения. Сомневаетесь — спросите юриста |
 | Price | Free |
 | Category | Utilities или Productivity |
-| Support URL | `https://github.com/noname15092025-ctrl/seif/issues` |
+| Support URL | `https://noname15092025-ctrl.github.io/seif/help.html` |
 | Sign-in required | Нет; в Notes вставить текст из раздела 7 |
 
 Снимки — `screenshots/ios-6.9/`. Для iPad снимки не нужны: сборка только для iPhone.
