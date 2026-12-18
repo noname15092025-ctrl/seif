@@ -452,7 +452,7 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
       case "plus": plusSheet(); break;
       case "tg": if (typeof tgSheet === "function") tgSheet(); break;
       case "guide": close(); go("aside.side [data-guide]"); break;
-      case "help": go("aside.side [data-help]"); break; // открывается в браузере, профиль остаётся
+      case "help": go("aside.side [data-help]"); break; // окно поверх профиля (help-win.js)
       case "trash": close(); go('#nav [data-filter="trash"]'); break;
     }
   });

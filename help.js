@@ -1,6 +1,8 @@
 "use strict";
 (() => {
-  if (self !== top) { document.documentElement.textContent = ""; return; } // чужой фрейм
+  // Чужой фрейм не пускаем; внутри приложения страница открыта окном самого SHUT
+  let own = self === top; try { own = own || !!top.document; } catch {}
+  if (!own) { document.documentElement.textContent = ""; return; }
   const API = "https://vault-sync-d1.noname15092025.workers.dev/support";
   const $ = id => document.getElementById(id), H = document.documentElement;
   const get = k => { try { return localStorage.getItem(k); } catch { return null; } };

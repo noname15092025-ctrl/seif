@@ -28,7 +28,7 @@ Zero-knowledge менеджер паролей в браузере. Всё ши�
   - записи: `types`, `entry` (форма), `list`, `home`, `passgen`, `loyalty`, `transfer` (импорт и выгрузка), `settings`
   - заметки, задачи, календарь: `md`, `notes-plus`, `tasks-plus`, `calendar`, `datepicker`, `invite`
   - телефон: `app-mode` (вид приложения; дополняет `setView`, `setViewChrome`, `renderNotes`, `renderTasks`, `renderCalendar`)
-  - прочее: `ux-plus` (голос, подсказки; дополняет `persist`, `syncPush`, `renderHome`, `openVaultView`), `passkey`, `devlink`, `qr`, `tg-inbox`, `plus`, `limits`, `demo`
+  - прочее: `ux-plus` (голос, подсказки; дополняет `persist`, `syncPush`, `renderHome`, `openVaultView`), `passkey`, `devlink`, `qr`, `tg-inbox`, `plus`, `limits`, `demo`, `help-win` (помощь внутри приложения)
 - `plan.js` — переключатели бесплатной версии и Plus
 - `extension/` — расширение браузера с автозаполнением, собирается командой `sh scripts/build-ext.sh папка`
 - `tests.html` — автотесты: после правок всё должно быть зелёным

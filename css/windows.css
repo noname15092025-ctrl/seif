@@ -146,3 +146,11 @@ html.is-ios .swp-ghost * { animation: none !important; transition: none !importa
 html.is-ios:root body .ps-pop .ps-row { display: flex !important; align-items: center; gap: 10px; width: 100% !important; height: auto !important; min-height: 54px !important; margin: 0 !important; padding: 9px 0 !important; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; color: #F2F2F4 !important; font-size: 16px !important; font-weight: 400 !important; text-align: left !important; }
 html.is-ios .ps-pop .cp-x svg { width: 20px; height: 20px; fill: none; stroke: #F2F2F4; stroke-width: 2; stroke-linecap: round; }
 html.is-ios:root body .prof-win .pw-x { flex: none; width: 40px !important; height: 40px !important; min-height: 0 !important; padding: 0 !important; margin: -4px -4px 0 0 !important; border-radius: 50% !important; background: #3a3b41 !important; border: 1px solid rgba(255,255,255,.14) !important; color: #F2F2F4 !important; font-size: 17px !important; box-shadow: 0 4px 14px rgba(0,0,0,.45) !important; }
+/* ---------- Помощь внутри приложения ---------- */
+html:root body .cal-pop-ov.help-ov:not(#_) { flex-direction: column; align-items: stretch !important; justify-content: flex-start; gap: 0; padding: 0 !important; background: #060708 !important; z-index: 150 !important; }
+.help-bar { display: flex; align-items: center; gap: 10px; flex: none; padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.help-bar b { flex: 1; min-width: 0; font-size: 18px; font-weight: 600; color: #F2F3F5; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html:root body .help-bar .help-b { display: grid; place-items: center; flex: none; width: 44px; height: 44px; min-height: 0; padding: 0; border: 1px solid rgba(255,255,255,.14); border-radius: 50%; background: rgba(255,255,255,.06); }
+html:root body .help-bar .help-b[hidden] { display: none !important; }
+.help-b svg { width: 20px; height: 20px; fill: none; stroke: #F2F3F5; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.help-ov iframe { flex: 1; width: 100%; min-height: 0; border: 0; background: #060708; }
