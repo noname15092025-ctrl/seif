@@ -397,7 +397,6 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
     star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1.1 5.9-5.3-2.9-5.3 2.9 1.1-5.9-4.3-4.1 5.9-.8z"/>',
     gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/>',
     trash: '<path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13"/>',
-    search: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
     globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
     book: '<path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9"/>',
     help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.6v.1"/>',
@@ -430,7 +429,6 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
         ${row("settings", "gear", T("Настройки и копии", "Settings & backups"))}
         ${row("trash", "trash", T("Корзина", "Trash"), trash ? String(trash) : "")}</div>
       <h2>${T("Ещё", "More")}</h2><div class="pr-grp">
-        ${row("find", "search", T("Поиск по всему", "Search everything"))}
         ${row("lang", "globe", T("Язык", "Language"), en ? "English" : "Русский")}
         ${row("guide", "book", T("Инструкция", "Guide"))}
         ${row("help", "help", T("Помощь и связь", "Help & contact"))}</div>
@@ -455,7 +453,6 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
       case "tg": if (typeof tgSheet === "function") tgSheet(); break;
       case "guide": close(); go("aside.side [data-guide]"); break;
       case "help": go("aside.side [data-help]"); break; // открывается в браузере, профиль остаётся
-      case "find": close(); if (typeof qaOpen === "function") qaOpen(); break;
       case "trash": close(); go('#nav [data-filter="trash"]'); break;
     }
   });
