@@ -8,9 +8,9 @@
 <meta name="theme-color" content="#060708">
 <title>SHUT — помощь</title>
 <link rel="icon" href="shield.svg" type="image/svg+xml">
-<link rel="stylesheet" href="help.css?v=305">
+<link rel="stylesheet" href="help.css?v=306">
 <script src="wordlist.js" defer></script>
-<script src="help.js?v=305" defer></script>
+<script src="help.js?v=306" defer></script>
 </head>
 <body><main>
 <header><a href="./">SHUT</a><button type="button" id="lang">EN</button></header>
@@ -35,7 +35,7 @@
 <h2 id="ask"><span lang="ru">Написать нам</span><span lang="en">Write to us</span></h2>
 <p class="warn"><span lang="ru">Никогда не присылайте мастер-пароль и фразу из 12 слов. Мы их не спрашиваем. Если просит кто-то от нашего имени, это мошенник.</span><span lang="en">Never send your master password or 12-word phrase. We never ask for them. Anyone who asks on our behalf is a scammer.</span></p>
 <div class="card" id="other"><span lang="ru">Форма сейчас недоступна. Вопрос можно задать на <a href="https://github.com/noname15092025-ctrl/seif/issues">странице обращений</a>. Она открыта для всех, поэтому личное туда не пишите.</span><span lang="en">The form is unavailable right now. You can ask on our <a href="https://github.com/noname15092025-ctrl/seif/issues">issues page</a>. It is public, so leave out anything personal.</span></div>
-<div id="chat" class="card" hidden><div id="log" role="log" aria-live="polite"></div><p class="small" id="wait"><span lang="ru">Ответ появится здесь. Откройте эту страницу позже в том же браузере.</span><span lang="en">The reply will appear here. Open this page later in the same browser.</span></p><button type="button" id="drop"><span lang="ru">Удалить переписку</span><span lang="en">Delete conversation</span></button></div>
+<div id="chat" class="card" hidden><div id="log" role="log" aria-live="polite"></div><p class="small" id="wait"><span lang="ru">Ответ появится здесь сам, обновлять страницу не нужно. Можно уйти и открыть её позже в том же браузере.</span><span lang="en">The reply will appear here by itself, no need to refresh. You can leave and open this page later in the same browser.</span></p><button type="button" id="drop"><span lang="ru">Удалить переписку</span><span lang="en">Delete conversation</span></button></div>
 <form id="form" hidden novalidate>
 <div class="f first"><label for="topic"><span lang="ru">Тема</span><span lang="en">Topic</span></label><select id="topic"><option value="q" data-ru="Вопрос" data-en="Question">Вопрос</option><option value="bug" data-ru="Что-то не работает" data-en="Something is broken">Что-то не работает</option><option value="pay" data-ru="Plus и оплата" data-en="Plus and payment">Plus и оплата</option><option value="idea" data-ru="Предложение" data-en="Suggestion">Предложение</option></select></div>
 <div class="f"><label for="text"><span lang="ru">Ваш вопрос. Если что-то сломалось, укажите устройство и что вы нажимали</span><span lang="en">Your question. If something broke, tell us your device and what you pressed</span></label><textarea id="text" maxlength="2000"></textarea></div>

@@ -18,14 +18,16 @@
   const say = (t, cls) => { $("msg").textContent = t; $("msg").className = cls || ""; };
 
   // Чат: номер и ключ лежат только в этом браузере, по ним сервер отдаёт переписку
-  const CH = "shut.help"; let chatOk = false, count = -1;
+  const CH = "shut.help"; let chatOk = false, count = -1, fresh = false;
   const thread = () => { try { const c = JSON.parse(get(CH)); return c && c.id && c.key ? c : null; } catch { return null; } };
   const rnd = n => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
   const call = (c, method, body) => fetch(API + (c ? "?chat=" + c.id : ""), { method, cache: "no-store", headers: { ...(c ? { Authorization: "Bearer " + c.key } : {}), ...(body ? { "Content-Type": "application/json" } : {}) }, body: body && JSON.stringify(body), referrerPolicy: "no-referrer" });
   const paint = items => {
     const has = items.length > 0; $("chat").hidden = !has; $("form").classList.toggle("more", has);
     $("wait").hidden = !has || !!items[items.length - 1].us;
-    if (items.length === count) return; count = items.length;
+    if (items.length === count) return;
+    if (count >= 0 && items.length > count) { if (items[items.length - 1].us) { if (document.hidden) { fresh = true; title(); } say(""); } wake(); }
+    count = items.length;
     $("log").replaceChildren(...items.map(m => {
       const d = document.createElement("div"); d.className = "m" + (m.us ? " us" : "");
       const w = document.createElement("small"); w.textContent = (m.us ? "SHUT" : T("Вы", "You")) + " · " + new Date(m.at).toLocaleString(en() ? "en-GB" : "ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -34,8 +36,15 @@
     $("log").scrollTop = $("log").scrollHeight;
   };
   const load = async () => { const c = thread(); if (!chatOk || !c) return; try { const r = await call(c, "GET"); if (r.ok) paint((await r.json()).items || []); } catch {} };
-  setInterval(() => { if (!document.hidden) load(); }, 20000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+  // Ответы появляются сами: первые 10 минут после сообщения проверяем каждые 4 секунды, потом реже, чтобы не нагружать сервер.
+  // В свёрнутой вкладке — раз в 30 секунд в течение часа; о новом ответе говорит заголовок вкладки.
+  let active = Date.now(), timer = 0;
+  const plan = () => { clearTimeout(timer); const idle = Date.now() - active; if (document.hidden && idle > 36e5) return; timer = setTimeout(async () => { await load(); plan(); }, document.hidden ? 30000 : idle < 6e5 ? 4000 : 20000); };
+  const wake = () => { active = Date.now(); plan(); };
+  const title = () => { document.title = (fresh ? T("● Новый ответ — ", "● New reply — ") : "") + T("SHUT — помощь", "SHUT — help"); };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { fresh = false; title(); load(); wake(); } });
+  $("text").addEventListener("input", () => { if (Date.now() - active > 6e4) wake(); });
+  plan();
   $("drop").onclick = async () => {
     const c = thread(); if (!c || !confirm(T("Удалить переписку? Вернуть её будет нельзя.", "Delete this conversation? It cannot be restored."))) return;
     try { const r = await call(c, "DELETE"); if (!r.ok) throw 0; localStorage.removeItem(CH); paint([]); say(T("Переписка удалена с сервера.", "The conversation was deleted from the server."), "ok"); }
