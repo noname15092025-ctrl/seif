@@ -1926,3 +1926,48 @@ html.is-ios:root body #v-vault #list .note-row > small{color:#B0B6BF!important;o
 html.is-ios:root body #v-vault:is(.ws-notes,.ws-cal) .g2-hero-l .g2-sub.g2-sub{color:#A4ABB5!important}
 /* число заметок уже стоит над заголовком */
 html.is-ios:root body #v-vault.ws-notes .list-sub.list-sub{display:none!important}
+
+/* v300 iPhone «Профиль»: фон как на остальных вкладках — чёрный, мягкое свечение и тонкий рисунок; под часами телефона строки гаснут */
+.app-prof .pr-art,.app-prof .pr-fade{display:none}
+html.is-ios:root body .app .app-prof{background:radial-gradient(circle 260px at calc(100% - 50px) calc(env(safe-area-inset-top,0px) + 60px),rgba(110,130,165,.2),transparent 100%),#000}
+html.is-ios:root body .app .app-prof .pr-art{display:block;position:fixed;right:-120px;top:calc(env(safe-area-inset-top,0px) + 40px);width:360px;height:360px;pointer-events:none;-webkit-mask-image:linear-gradient(200deg,#000 10%,transparent 78%);mask-image:linear-gradient(200deg,#000 10%,transparent 78%)}
+html.is-ios .app-prof .pr-art svg{width:100%;height:100%;fill:none;stroke:rgba(190,200,220,.17);stroke-width:1.4;stroke-linecap:round}
+html.is-ios:root body .app .app-prof .pr-fade{display:block;position:fixed;left:0;right:0;top:0;height:calc(env(safe-area-inset-top,0px) + 18px);z-index:2;pointer-events:none;background:linear-gradient(to bottom,#000 calc(env(safe-area-inset-top,0px)),transparent)}
+html.is-ios .app-prof .pr-wrap{position:relative;z-index:1}
+html.is-ios .app-prof .pr-grp{background:rgba(28,29,32,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+/* окна профиля */
+html.is-ios:root body .ps-ov{z-index:140!important}
+html.is-ios:root body .cal-pop-ov .cal-pop.ps-pop:not(#_){height:fit-content!important;min-height:0!important;max-height:calc(100lvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 170px)!important;display:block!important}
+html.is-ios:root body .cal-pop-ov .cal-pop.ps-pop:not(#_) > *:last-child{margin-bottom:0!important}
+html.is-ios:root body .cal-pop-ov .cal-pop.ps-pop:not(#_) > .ps-list:last-child{margin-top:12px!important}
+html.is-ios:root body .cal-pop-ov .cal-pop.ps-pop:not(#_) > .ps-h + .ps-list:last-child{margin-top:0!important}
+html.is-ios:root body .cal-pop-ov .cal-pop.ps-pop:not(#_) > .ps-note{margin:12px 4px 0!important}
+.ps-pop .ps-h{margin:6px 52px 18px 0;font-size:20px;font-weight:700;color:#F2F2F4}
+.ps-pop .ps-list{border-radius:18px;background:rgba(255,255,255,.055);overflow:hidden}
+html.is-ios:root body .ps-pop .ps-row{display:flex!important;align-items:center;gap:10px;width:100%!important;height:auto!important;min-height:54px!important;margin:0!important;padding:9px 16px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#F2F2F4!important;font-size:16px!important;font-weight:400!important;text-align:left!important}
+html.is-ios:root body .ps-pop .ps-row + .ps-row{border-top:1px solid rgba(255,255,255,.08)!important}
+html.is-ios:root body .ps-pop button.ps-row:active{background:rgba(255,255,255,.08)!important}
+.ps-pop .ps-l{flex:1;min-width:0}
+.ps-pop .ps-l b{display:block;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ps-pop .ps-l small{display:block;margin-top:2px;font-size:13px;color:#A0A5AE;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.is-ios:root body .ps-pop .ps-row.danger{color:#FF6B6B!important}
+.ps-pop .ps-tick{width:20px;height:20px;flex:none;fill:none;stroke:#F2F2F4;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ps-pop .ps-ch{font-size:20px;color:#7D848D}
+.ps-pop .ps-note{font-size:13px;line-height:1.45;color:#A0A5AE}
+.ps-pop .ps-state{display:flex;align-items:center;gap:10px;margin:0 4px 14px;font-size:14px;color:#C9CCD2}
+.ps-pop .ps-state i{width:8px;height:8px;border-radius:50%;flex:none;background:#6FCF97}
+.ps-pop .ps-state[data-st="busy"] i{background:#E8B64A}.ps-pop .ps-state[data-st="err"] i{background:#FF6B6B}
+html.is-ios:root body .ps-pop .ps-mini{flex:none;width:auto!important;height:36px!important;min-height:0!important;padding:0 14px!important;margin:0!important;border:0!important;border-radius:18px!important;background:rgba(255,255,255,.1)!important;color:#F2F2F4!important;font-size:14px!important;font-weight:500!important;box-shadow:none!important}
+html.is-ios:root body .ps-pop .ps-mini.ps-del{width:36px!important;padding:0!important;color:#FF8A8A!important}
+/* экраны «Настройки», «Генератор», «Аудит», «Инструкция» окном поверх профиля */
+html.is-ios:root body .prof-win:not(#_):not(#_){position:fixed!important;inset:0!important;z-index:140!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:0!important;height:auto!important;margin:0!important;padding:0 16px!important;overflow:hidden!important;background:rgba(0,0,0,.45)!important;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+html.is-ios:root body .prof-win:not(#_):not(#_).hidden,html.is-ios:root body .prof-win:not(#_):not(#_) .panel.hidden,html.is-ios:root body .prof-win:not(#_):not(#_) .pw-off.pw-off{display:none!important}
+html.is-ios:root body .prof-win.prof-win::before,html.is-ios:root body .prof-win.prof-win::after{display:none!important}
+html.is-ios:root body .prof-win:not(#_):not(#_) > .panel{position:relative!important;width:100%!important;max-width:none!important;margin:0!important;max-height:calc(100lvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 170px)!important;overflow-y:auto!important;overflow-x:hidden!important;overscroll-behavior:contain;padding:20px!important;border-radius:28px!important;background:linear-gradient(165deg,#36373d,#1d1e22 55%)!important;border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 30px 80px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.1)!important;animation:shPopIn .2s ease!important}
+.pw-top{display:none}
+html.is-ios .prof-win .pw-top{display:flex;justify-content:flex-end;position:sticky;top:0;height:0;z-index:8;overflow:visible}
+html.is-ios:root body .prof-win .pw-x{flex:none;width:40px!important;height:40px!important;min-height:0!important;padding:0!important;margin:-4px -4px 0 0!important;border-radius:50%!important;background:#3a3b41!important;border:1px solid rgba(255,255,255,.14)!important;color:#F2F2F4!important;font-size:17px!important;box-shadow:0 4px 14px rgba(0,0,0,.45)!important}
+html.is-ios:root body .prof-win .p-back{display:none!important}
+html.is-ios:root body .prof-win .p-title,html.is-ios:root body .prof-win .guide > h2,html.is-ios:root body .prof-win#v-settings .panel > h3{margin:4px 52px 18px 0!important;font-size:20px!important;font-weight:700!important;text-align:left!important}
+html.is-ios:root body .cal-pop-ov .cal-pop.ps-pop:not(#_){top:0!important;bottom:0!important;margin:auto 0!important;background:linear-gradient(165deg,#36373d,#1d1e22 55%)!important}
+html.is-ios:root body .prof-win:not(#_) label[for="set-autolock"],html.is-ios:root body .prof-win:not(#_) #set-autolock{display:none!important}

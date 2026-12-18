@@ -413,7 +413,7 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
     const auto = txt("#b-autolock").replace(/^.*?через\s*/i, "").replace(/^⏱\s*/, "") || "—";
     const sync = txt("#sync-ind") || "—";
     const en = typeof lang !== "undefined" && lang === "en";
-    P.innerHTML = `<div class="pr-wrap">
+    P.innerHTML = `<div class="pr-art" aria-hidden="true"><svg viewBox="0 0 320 320"><circle cx="160" cy="160" r="150"/><circle cx="160" cy="160" r="122" stroke-dasharray="2 10"/><circle cx="160" cy="160" r="96"/><circle cx="160" cy="132" r="36"/><path d="M92 228c12-36 38-54 68-54s56 18 68 54"/></svg></div><div class="pr-fade" aria-hidden="true"></div><div class="pr-wrap">
       <header class="pr-head"><span class="pr-ava">${esc((name[0] || "?").toUpperCase())}</span><h1>${esc(name)}</h1>
         <p>${pw} ${T("в сейфе", "in vault")} · ${tk} ${T("задач", "tasks")} · ${nt} ${T("заметок", "notes")}</p>
         <div class="pr-acts"><button type="button" class="pr-btn main" data-pr="lock">${svg(I.lock)}${T("Заблокировать", "Lock")}</button><button type="button" class="pr-btn" data-pr="switch">${svg(I.swap)}${T("Сменить", "Switch")}</button></div></header>
@@ -436,6 +436,7 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
   P.addEventListener("click", e => {
     const r = e.target.closest("[data-pr]"); if (!r) return;
     try { navigator.vibrate && navigator.vibrate(6); } catch {}
+    if (window.profAct && profAct(r.dataset.pr, close, draw)) return; // iPhone: окна поверх профиля
     const go = sel => { const el = document.querySelector(sel); if (el) el.click(); };
     switch (r.dataset.pr) {
       case "lock": close(); go("#b-logout"); break;
@@ -869,4 +870,126 @@ document.addEventListener("click", e => {
   const r0 = window.render; if (typeof r0 === "function") window.render = function () { const out = r0.apply(this, arguments); try { fill(); } catch {} return out; };
   new MutationObserver(() => { try { fill(); } catch {} }).observe(sort, { attributes: true, attributeFilter: ["class"] });
   fill();
+})();
+
+/* v300 iPhone «Профиль»: каждая строка открывает окно поверх профиля — список с выбором или нужный раздел настроек.
+   Разделы (настройки, генератор, аудит, инструкция) — те же самые экраны приложения, только показаны окном: вся их логика прежняя. */
+(() => {
+  if (!document.documentElement.classList.contains("is-ios")) return;
+  const $id = id => document.getElementById(id), vv = $id("v-vault"); if (!vv) return;
+  const tick = '<svg class="ps-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+  // ---------- окно со списком ----------
+  const sheet = (title, body, on) => {
+    const ov = document.createElement("div"); ov.className = "cal-pop-ov ps-ov";
+    const draw = () => { ov.firstChild.innerHTML = `<div class="cp-top"><span class="cp-grip"></span><button type="button" class="cp-x" data-ps-x aria-label="${T("Закрыть", "Close")}">✕</button></div><h3 class="ps-h">${title}</h3>${body()}`; };
+    ov.innerHTML = `<div class="cal-pop ps-pop" role="dialog" aria-modal="true" aria-label="${title}"></div>`; draw();
+    ov.addEventListener("click", e => {
+      if (e.target === ov || e.target.closest("[data-ps-x]")) { ov.remove(); return; }
+      const b = e.target.closest("[data-ps]"); if (b && !b.disabled) on(b.dataset.ps, ov, draw, b);
+    });
+    document.body.appendChild(ov); return { ov, draw };
+  };
+  const item = (k, label, o = {}) => `<button type="button" class="ps-row${o.danger ? " danger" : ""}" data-ps="${esc(String(k))}"${o.on !== undefined ? ` aria-pressed="${!!o.on}"` : ""}><span class="ps-l"><b>${esc(label)}</b>${o.sub ? `<small>${esc(o.sub)}</small>` : ""}</span>${o.on ? tick : o.go ? '<span class="ps-ch">›</span>' : ""}</button>`;
+  const box = h => `<div class="ps-list">${h}</div>`;
+  const note = t => `<p class="ps-note">${t}</p>`;
+
+  // ---------- экран приложения в виде окна ----------
+  const screen = (open, name, pick) => {
+    const s = $id("v-" + name); if (!s) return;
+    open(); // обычное открытие: заполняет поля и показывает экран…
+    vv.classList.remove("hidden"); s.classList.remove("hidden"); s.classList.add("prof-win"); // …а профиль остаётся под ним
+    s.querySelectorAll(".panel").forEach(p => {
+      if (!p.querySelector(":scope > .pw-top")) { const t = document.createElement("div"); t.className = "pw-top"; t.innerHTML = `<button type="button" class="pw-x" aria-label="${T("Закрыть", "Close")}">✕</button>`; p.prepend(t); }
+      p.scrollTop = 0;
+    });
+    if (pick) { // из длинной страницы настроек показываем только нужный раздел
+      let on = false; const kids = [...s.querySelector(".panel").children].filter(c => !c.classList.contains("pw-top"));
+      let start = kids.findIndex(c => c.contains($id(pick))); while (start > 0 && kids[start].tagName !== "H3") start--;
+      kids.forEach((c, i) => { if (c.tagName === "H3") on = i === start; c.classList.toggle("pw-off", !on); });
+    }
+  };
+  const winOff = s => { s.classList.remove("prof-win"); s.querySelectorAll(".pw-off").forEach(c => c.classList.remove("pw-off")); };
+  const win = () => document.querySelector(".prof-win:not(.hidden)");
+  const winClose = () => { const s = win(); if (!s) return false; s.classList.add("hidden"); winOff(s); redraw(); return true; };
+  ["settings", "generator", "audit", "guide"].forEach(n => {
+    const s = $id("v-" + n); if (!s) return;
+    // экран спрятали как-то иначе (блокировка, импорт, переход к записи) — в следующий раз он снова обычный
+    new MutationObserver(() => { if (s.classList.contains("hidden") && s.classList.contains("prof-win")) { winOff(s); if (vaultKey) redraw(); } }).observe(s, { attributes: true, attributeFilter: ["class"] });
+    s.addEventListener("click", e => {
+      if (!s.classList.contains("prof-win")) return;
+      if (e.target === s || e.target.closest(".pw-x")) { e.stopPropagation(); winClose(); }
+      else if (e.target.closest("[data-audit-edit]")) closeProf(); // «Исправить» ведёт к записи
+    }, true);
+  });
+  // «Назад» закрывает сначала окно, потом профиль
+  const back0 = window.appBackStep;
+  window.appBackStep = () => {
+    if (vv.classList.contains("prof-open")) {
+      const md = $id("modal"); if (md && !md.classList.contains("hidden")) { const b = [...md.querySelectorAll("#modal-btns button")].pop(); if (b) b.click(); return true; }
+      const ov = [...document.querySelectorAll(".cal-pop-ov")].pop(); if (ov) { ov.click(); if (ov.isConnected) ov.remove(); return true; }
+      if (winClose()) return true;
+    }
+    return back0 ? back0() : false;
+  };
+  let redraw = () => {}, closeProf = () => {};
+  const press = sel => { const el = document.querySelector(sel); if (el) el.click(); };
+
+  // ---------- что открывает каждая строка ----------
+  const A = {
+    autolock() {
+      const opts = [[60000, T("1 минута", "1 minute")], [300000, T("5 минут", "5 minutes")], [900000, T("15 минут", "15 minutes")], [1800000, T("30 минут", "30 minutes")], [0, T("Никогда", "Never")]];
+      sheet(T("Автоблокировка", "Auto-lock"), () => box(opts.map(([v, l]) => item(v, l, { on: LOCK_IDLE_MS === v })).join("")) + note(T("Если не пользоваться SHUT столько времени, сейф закроется сам.", "SHUT locks itself after this much time without use.")), (k, ov) => {
+        const sel = $id("set-autolock"); sel.value = k; sel.onchange({ target: sel }); // та же настройка, что и в «Настройках»
+        if (window.autolockDraw) autolockDraw();
+        ov.remove(); redraw();
+      });
+    },
+    lang() {
+      sheet(T("Язык", "Language"), () => box(item("ru", "Русский", { on: lang !== "en" }) + item("en", "English", { on: lang === "en" })), (k, ov) => {
+        ov.remove(); if ((lang === "en" ? "en" : "ru") !== k) toggleLang(); redraw();
+      });
+    },
+    switch() {
+      const me = currentId;
+      sheet(T("Сменить профиль", "Switch profile"), () => box(store.all().map(p => item(p.id, p.name || T("Профиль", "Profile"), { on: p.id === me, sub: p.id === me ? T("открыт сейчас", "open now") : "" })).join("") + item("+", T("Другой или новый профиль", "Another or new profile"), { go: 1 })) + note(T("Текущий сейф закроется, для входа понадобится мастер-пароль.", "This vault will lock. You will need the master password to sign in.")), (k, ov) => {
+        ov.remove(); if (k === me) return;
+        closeProf(); lock(); if (k !== "+") { const b = [...document.querySelectorAll("#profiles [data-pid]")].find(x => x.dataset.pid === k); if (b) b.click(); }
+      });
+    },
+    sync() {
+      const st = () => { const [k, t] = typeof syncIndText === "function" ? syncIndText() : ["ok", "—"]; return `<div class="ps-state" data-st="${k}"><i></i><span>${esc(t)}</span></div>`; };
+      const s = sheet(T("Синхронизация", "Sync"), () => `<div data-ps-st>${st()}</div>` + box(item("now", T("Синхронизировать сейчас", "Sync now")) + item("dev", T("Подключить другое устройство", "Link another device"), { go: 1 }) + item("srv", T("Серверы синхронизации", "Sync servers"), { go: 1 })) + note(T("Сейф уходит в облако уже зашифрованным.", "The vault is encrypted before it leaves this phone.")), (k, ov) => {
+        if (k === "now") { if (typeof syncLive === "function") syncLive("manual"); toast(T("Проверяю облако…", "Checking the cloud…")); return; }
+        ov.remove(); set(k === "dev" ? "dl-pw" : "sync-url");
+      });
+      const t = setInterval(() => { const el = s.ov.isConnected && s.ov.querySelector("[data-ps-st]"); if (!el) { clearInterval(t); redraw(); return; } const h = st(); if (el.innerHTML !== h) el.innerHTML = h; }, 500);
+    },
+    settings() {
+      const rows = [["rename", T("Название профиля", "Profile name"), (store.get() || {}).name || ""], ["cp-old", T("Мастер-пароль", "Master password"), T("сменить пароль входа", "change the sign-in password")], ["set-stay", T("Приложение", "App"), T("вход, Face ID, уведомления", "sign-in, Face ID, notifications")],
+        ["b-export", T("Резервные копии и файлы", "Backups and files"), T("скачать, выгрузить в Excel, импорт", "download, Excel export, import")], ["dl-pw", T("Подключить другое устройство", "Link another device"), T("вход по QR-коду", "sign in with a QR code")], ["sync-url", T("Серверы синхронизации", "Sync servers"), ""]];
+      sheet(T("Настройки и копии", "Settings & backups"), () => box(rows.map(([k, l, sub]) => item(k, l, { sub, go: 1 })).join("")) + box(item("b-wipe", T("Удалить профиль или сейф", "Delete profile or vault"), { danger: 1, go: 1 })), (k, ov) => { ov.remove(); set(k); });
+    },
+    trash() {
+      const list = () => entries.filter(x => x.deletedAt).sort((a, b) => b.deletedAt - a.deletedAt);
+      const left = x => Math.max(1, Math.ceil((x.deletedAt + TRASH_DAYS * 864e5 - Date.now()) / 864e5));
+      const id = currentId, done = async () => { await persist(); renderNav(); render(); redraw(); };
+      sheet(T("Корзина", "Trash"), () => { const l = list(); return l.length ? `<div class="ps-list">${l.map(x => `<div class="ps-row ps-tr"><span class="ps-l"><b>${esc(x.title || T("Без названия", "Untitled"))}</b><small>${T("удалится через ", "deleted in ")}${left(x)} ${T("дн.", "d")}</small></span><button type="button" class="ps-mini" data-ps="r:${esc(x.id)}">${T("Вернуть", "Restore")}</button><button type="button" class="ps-mini ps-del" data-ps="d:${esc(x.id)}" aria-label="${T("Удалить навсегда", "Delete forever")}">✕</button></div>`).join("")}</div>${box(item("all", T("Очистить корзину", "Empty trash"), { danger: 1 }))}` : note(T("Корзина пуста. Удалённые записи хранятся здесь 30 дней.", "Trash is empty. Deleted items stay here for 30 days.")); }, async (k, ov, draw) => {
+        if (k === "all") {
+          const l = list(); if (!await confirmBox(T("Удалить навсегда всё из корзины (", "Delete everything in the trash forever (") + l.length + T(")? Это нельзя отменить.", ")? This cannot be undone."), T("Удалить навсегда", "Delete forever"), true)) return;
+          if (!vaultKey || currentId !== id) return; const ids = new Set(l.map(x => x.id)); entries = entries.filter(x => !(x.deletedAt && ids.has(x.id)));
+        } else {
+          const x = entries.find(y => y.id === k.slice(2) && y.deletedAt); if (!x) return draw();
+          if (k[0] === "r") { delete x.deletedAt; toast(T("Запись восстановлена", "Entry restored")); }
+          else { if (!await confirmBox(T("Удалить «", "Delete “") + (x.title || "") + T("» навсегда? Это нельзя отменить.", "” forever? This cannot be undone."), T("Удалить навсегда", "Delete forever"), true)) return; if (!vaultKey || currentId !== id) return; entries = entries.filter(y => y.id !== x.id); }
+        }
+        if (ov.isConnected) draw(); await done();
+      });
+    },
+    gen() { screen(() => press("#b-generator"), "generator"); },
+    audit() { screen(() => press("#b-audit"), "audit"); },
+    guide() { screen(() => press("aside.side [data-guide]"), "guide"); },
+  };
+  const set = id => screen(() => press("#b-settings"), "settings", id);
+  window.profAct = (act, close, draw) => { if (!Object.prototype.hasOwnProperty.call(A, act)) return false; closeProf = close; redraw = draw; A[act](); return true; };
 })();
