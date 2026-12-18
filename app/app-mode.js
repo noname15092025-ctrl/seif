@@ -400,6 +400,7 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
     globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.5 3.5 5.5 3.5 8.5s-1 6-3.5 8.5c-2.5-2.5-3.5-5.5-3.5-8.5s1-6 3.5-8.5z"/>',
     book: '<path d="M5 4.5h9a3 3 0 0 1 3 3V20H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h9"/>',
     help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.8M12 16.6v.1"/>',
+    grid: '<rect x="4.5" y="4.5" width="15" height="15" rx="4"/><path d="M8.5 9.5h7M8.5 13h4"/>',
     swap: '<path d="M7 7h12l-3-3M17 17H5l3 3"/>',
   };
   const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
@@ -424,6 +425,7 @@ try { if ((document.documentElement.classList.contains("is-app")) && !localStora
         ${row("gen", "key", T("Генератор паролей", "Password generator"))}</div>
       <h2>${T("Данные", "Data")}</h2><div class="pr-grp">
         ${row("sync", "sync", T("Синхронизация", "Sync"), esc(sync.replace(/^Синхронизировано\s*·\s*/, "").replace(/^Synced\s*·\s*/, "")))}
+        ${window.widgetReady ? row("widget", "grid", T("Виджет", "Widget"), widgetOn() ? T("дела видны", "plans shown") : "") : ""}
         ${!window.tgAllowed || tgAllowed() ? row("tg", "sync", T("Telegram-бот", "Telegram bot")) : ""}
         ${window.plusShown && plusShown() ? row("plus", "star", "SHUT Plus", plusActive() ? T("включён", "on") : "") : ""}
         ${row("settings", "gear", T("Настройки и копии", "Settings & backups"))}
@@ -961,6 +963,14 @@ document.addEventListener("click", e => {
           else { if (!await confirmBox(T("Удалить «", "Delete “") + (x.title || "") + T("» навсегда? Это нельзя отменить.", "” forever? This cannot be undone."), T("Удалить навсегда", "Delete forever"), true)) return; if (!vaultKey || currentId !== id) return; entries = entries.filter(y => y.id !== x.id); }
         }
         if (ov.isConnected) draw(); await done();
+      });
+    },
+    widget() {
+      sheet(T("Виджет", "Widget"), () => box(item("on", T("Показывать дела на сегодня", "Show today's plans"), { on: widgetOn() }) + item("off", T("Только кнопки", "Buttons only"), { on: !widgetOn() }))
+        + note(T("Названия и время ближайших дел будут храниться на телефоне отдельно от сейфа. Их увидит любой, кто возьмёт разблокированный телефон. Пароли и заметки в виджет не попадают.", "Titles and times of your upcoming plans will be kept on this phone outside the vault. Anyone holding your unlocked phone will see them. Passwords and notes never go to the widget."))
+        + note(T("Как добавить: удерживайте пустое место на главном экране, нажмите «Изменить», затем «Добавить виджет» и выберите SHUT.", "To add it, hold an empty spot on the Home Screen, tap Edit, then Add Widget, and choose SHUT.")), async (k, ov, again) => {
+        try { await widgetSet(k === "on"); } catch { toast(T("Не удалось передать дела виджету", "Could not update the widget")); }
+        if (ov.isConnected) again(); redraw();
       });
     },
     gen() { screen(() => press("#b-generator"), "generator"); },

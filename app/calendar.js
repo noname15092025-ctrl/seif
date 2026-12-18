@@ -641,6 +641,7 @@ function calTaskChips(day, cls) { return calTasks().filter(t => t.due === day).m
    Перепланируются при каждом сохранении сейфа и при входе. На сайте ничего не делают. */
 let calNativeTimer = null;
 function calScheduleNative() {
+  if (typeof widgetSync === "function") widgetSync(); // список дел для виджета на iPhone
   if (typeof isNative !== "function" || !isNative()) return;
   clearTimeout(calNativeTimer);
   calNativeTimer = setTimeout(async () => {

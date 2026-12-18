@@ -368,5 +368,5 @@ function openVaultView() {
   clearForm(); $("form-card").classList.add("hidden"); $("detail-view").classList.remove("hidden"); $("note-editor").classList.add("hidden"); $("v-vault").classList.remove("show-detail");
   if (purgeTrash()) persist();
   renderNav(); render(); show("vault"); lastAct = Date.now(); hiddenAt = 0; resetIdle();
-  if (pendingDeepView) { const v = pendingDeepView; pendingDeepView = null; setView(v); } // открыли из виджета
+  if (pendingDeepView) { const v = pendingDeepView; pendingDeepView = null; openDeep(v); } // открыли из виджета
 }

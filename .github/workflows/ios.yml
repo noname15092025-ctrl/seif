@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ios
+  group: ios-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -39,6 +39,14 @@ jobs:
           npm run ios:assets
           npx cap sync ios
           node scripts/ios-patch.mjs
+          gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj
+          ruby scripts/ios-widget.rb
+
+      - name: Картинки виджета
+        run: |
+          mkdir -p screens
+          swiftc -o "$RUNNER_TEMP/widget-shot" scripts/widget-shot/main.swift native/ios-widget/ShutWidgetView.swift native/shut-keychain/ios/Sources/ShutKeychainPlugin/ShutWidgetStore.swift
+          "$RUNNER_TEMP/widget-shot" screens
 
       - name: Сборка для симулятора
         run: |
@@ -74,12 +82,27 @@ jobs:
             -sdk iphoneos -destination 'generic/platform=iOS' \
             -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" -quiet
           APP=$(find build/dev -name "App.app" -type d -path "*iphoneos*" | head -1)
+          ls "$APP/PlugIns/ShutWidget.appex"
+          # с виджетом: временная подпись несёт разрешение на общую память, Sideloadly читает его и подписывает заново
           mkdir -p Payload && cp -R "$APP" Payload/
+          for f in Payload/App.app/Frameworks/*; do [ -e "$f" ] && codesign -f -s - "$f"; done
+          codesign -f -s - --entitlements native/ios-widget/groups.entitlements Payload/App.app/PlugIns/ShutWidget.appex
+          codesign -f -s - --entitlements native/ios-widget/groups.entitlements Payload/App.app
+          codesign -d --entitlements - Payload/App.app/PlugIns/ShutWidget.appex
+          zip -qry SHUT-widget.ipa Payload
+          # обычный файл — как раньше, без виджета и без подписи
+          rm -rf Payload && mkdir -p Payload && cp -R "$APP" Payload/ && rm -rf Payload/App.app/PlugIns
           zip -qry SHUT.ipa Payload
 
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHUT-ios-ipa
+          path: SHUT*.ipa
+
       - name: Выложить в Releases (ios-latest)
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view ios-latest >/dev/null 2>&1 || gh release create ios-latest --title "SHUT для iPhone" --notes "Неподписанный SHUT.ipa: установите через Sideloadly или AltStore (подписывают вашим Apple ID). Собран автоматически из main." --prerelease
-          gh release upload ios-latest SHUT.ipa screens/2-start.png --clobber
+          gh release upload ios-latest SHUT.ipa SHUT-widget.ipa screens/2-start.png --clobber

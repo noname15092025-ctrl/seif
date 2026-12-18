@@ -1,65 +1,49 @@
-// Виджет SHUT для главного экрана iPhone (WidgetKit).
-// Три кнопки — Задачи, Календарь, Заметки. Виджет НЕ читает данные сейфа (они зашифрованы),
-// он только открывает приложение ссылкой shut://… на нужном разделе.
-// Как добавить в Xcode — см. SETUP-IOS.md, раздел «Виджет на главном экране».
+// Виджет SHUT для главного экрана iPhone (WidgetKit): дела на сегодня и быстрые кнопки.
+// Сейф виджет не читает: он видит только список, который приложение положило в общую память (ShutWidgetStore.swift).
+// Цель в Xcode-проект добавляет scripts/ios-widget.rb, вид — в ShutWidgetView.swift.
 import WidgetKit
 import SwiftUI
 
-struct ShutEntry: TimelineEntry { let date: Date }
+struct ShutEntry: TimelineEntry { let date: Date; let data: ShutWidgetData? }
 
 struct ShutProvider: TimelineProvider {
-    func placeholder(in context: Context) -> ShutEntry { ShutEntry(date: Date()) }
-    func getSnapshot(in context: Context, completion: @escaping (ShutEntry) -> Void) { completion(ShutEntry(date: Date())) }
+    private var sample: ShutWidgetData {
+        let ru = (Locale.preferredLanguages.first ?? "ru").hasPrefix("ru")
+        let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd"
+        let d = f.string(from: Date())
+        return ShutWidgetData(lang: ru ? "ru" : "en", on: true, items: [ShutWidgetItem(k: "event", d: d, t: "23:30", n: ru ? "Встреча" : "Meeting"), ShutWidgetItem(k: "task", d: d, t: "", n: ru ? "Купить билеты" : "Buy tickets")])
+    }
+    func placeholder(in context: Context) -> ShutEntry { ShutEntry(date: Date(), data: sample) }
+    func getSnapshot(in context: Context, completion: @escaping (ShutEntry) -> Void) { completion(ShutEntry(date: Date(), data: context.isPreview ? sample : ShutWidgetStore.read())) }
+    /// Новый кадр — когда начинается очередное событие (оно уходит из списка) и в полночь.
     func getTimeline(in context: Context, completion: @escaping (Timeline<ShutEntry>) -> Void) {
-        completion(Timeline(entries: [ShutEntry(date: Date())], policy: .never)) // содержимое не меняется
+        let data = ShutWidgetStore.read(), now = Date(), cal = Calendar.current
+        let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd HH:mm"
+        var dates: Set<Date> = [now]
+        for x in data?.items ?? [] where !x.t.isEmpty { if let s = f.date(from: x.d + " " + x.t), s > now { dates.insert(s.addingTimeInterval(60)) } }
+        for i in 1...7 { if let d = cal.date(byAdding: .day, value: i, to: cal.startOfDay(for: now)) { dates.insert(d) } }
+        completion(Timeline(entries: dates.sorted().map { ShutEntry(date: $0, data: data) }, policy: .atEnd))
     }
 }
 
-private let lime = Color(red: 200/255, green: 226/255, blue: 122/255)
-private let bg = Color(red: 26/255, green: 26/255, blue: 29/255)
-private let tile = Color(red: 38/255, green: 38/255, blue: 42/255)
-
-struct ShutButton: View {
-    let title: String, icon: String, view: String
+struct ShutWidgetRoot: View {
+    @Environment(\.widgetFamily) private var family
+    let entry: ShutEntry
     var body: some View {
-        Link(destination: URL(string: "shut://" + view)!) {
-            VStack(spacing: 6) {
-                Image(systemName: icon).font(.system(size: 20, weight: .semibold)).foregroundColor(lime)
-                Text(title).font(.system(size: 12, weight: .medium)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.8)
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(tile))
-        }
-    }
-}
-
-struct ShutWidgetView: View {
-    // Только средний размер: в маленьком виджете iOS разрешает одно касание на весь виджет, а кнопок три
-    var body: some View {
-        HStack(spacing: 8) {
-            ShutButton(title: "Задачи", icon: "checkmark.circle", view: "tasks")
-            ShutButton(title: "Календарь", icon: "calendar", view: "calendar")
-            ShutButton(title: "Заметки", icon: "note.text", view: "notes")
-        }
-        .padding(2)
-        .widgetBackground(bg)
-    }
-}
-
-extension View {
-    // iOS 17 требует containerBackground; на iOS 14–16 — обычный фон
-    @ViewBuilder func widgetBackground(_ color: Color) -> some View {
-        if #available(iOSApplicationExtension 17.0, *) { containerBackground(color, for: .widget) }
-        else { background(color) }
+        let v = ShutWidgetView(data: entry.data, date: entry.date, size: family == .systemSmall ? .small : family == .systemLarge ? .large : .medium)
+            .widgetURL(URL(string: "shut://calendar"))
+        // iOS 17 сама даёт отступы и требует containerBackground; на iOS 15–16 — обычный фон
+        if #available(iOSApplicationExtension 17.0, *) { v.containerBackground(for: .widget) { shutBg } }
+        else { v.padding(16).frame(maxWidth: .infinity, maxHeight: .infinity).background(shutBg) }
     }
 }
 
 @main
 struct ShutWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "ShutWidget", provider: ShutProvider()) { _ in ShutWidgetView() }
+        StaticConfiguration(kind: "ShutWidget", provider: ShutProvider()) { ShutWidgetRoot(entry: $0) }
             .configurationDisplayName("SHUT")
-            .description("Задачи, календарь и заметки в одно касание")
-            .supportedFamilies([.systemMedium])
+            .description("Дела на сегодня и быстрые кнопки")
+            .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
