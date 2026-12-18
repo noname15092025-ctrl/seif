@@ -153,7 +153,7 @@ function calAgendaHtml(a) {
 function calTimeGrid(days) {
   const today = new Date(), from = days[0], to = cAddDays(days[days.length - 1], 1);
   const occ = occInRange(from, to);
-  const head = days.map(d => `<div class="cg-dh${cSameDay(d, today) ? " today" : ""}"><span class="cg-wd">${esc(cWd(d))}</span><button type="button" class="cg-dn" data-cal-day="${cYmd(d)}">${d.getDate()}</button></div>`).join("");
+  const head = days.map(d => `<div class="cg-dh${cSameDay(d, today) ? " today" : ""}" data-cal-day="${cYmd(d)}"><span class="cg-wd">${esc(cWd(d))}</span><button type="button" class="cg-dn" data-cal-day="${cYmd(d)}" aria-label="${esc(d.toLocaleDateString(cLoc(), { weekday: "long", day: "numeric", month: "long" }))}">${d.getDate()}</button></div>`).join("");
   const allday = days.map(d => {
     const ds = cDayStart(d), de = cAddDays(ds, 1);
     const evs = occ.filter(o => (o.e.allDay || o.en - o.s >= 864e5) && o.s < de && o.en > ds);
@@ -331,7 +331,6 @@ function calOpenPop(e, occ) {
       calApplyEdit(x, data, S, S0, scope);
     }
     await persist(); close(); renderNav(); render();
-    { const was = new Set(String(isNew ? "" : e.guests || "").toLowerCase().split(/[,;\s]+/)); const fresh = data.guests.split(/[,;\s]+/).filter(m => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m) && !was.has(m.toLowerCase())); if (fresh.length) setTimeout(() => calInvite(data, fresh), 250); }
     toast(isNew ? T("Событие создано", "Event created") : T("Событие сохранено", "Event saved"));
     if (rem >= 0 && "Notification" in window && Notification.permission === "default") { try { Notification.requestPermission(); } catch {} }
   };

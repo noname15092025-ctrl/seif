@@ -353,6 +353,131 @@ async function supportReply(env, chat, m, text) {
   await tgSend(env, chat, "✓ Ответ отправлен в чат #" + t.slice(0, 4).replace(/-/g, "_"));
   return true;
 }
+// ---------- Письма гостям встречи ----------
+// Приглашение, изменение и отмена уходят через Gmail владельца (скрипт gmail-script.js в script.google.com) или через Brevo.
+// Переменные воркера: MAIL_FROM — адрес отправителя; для Gmail — MAIL_HOOK (адрес скрипта) и MAIL_KEY (секрет), для Brevo — BREVO_KEY (секрет).
+// Отправить может только владелец сейфа. Адреса и встречи не сохраняются: в базе лежат счётчики за день (mq~) и хеши тех, кто отказался от писем (mx~).
+const MAIL_DAY_VAULT = 40, MAIL_DAY_TO = 12;
+const mailHook = env => /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(String(env.MAIL_HOOK || "").trim()) && env.MAIL_KEY ? String(env.MAIL_HOOK).trim() : "";
+const mailDay = env => mailHook(env) ? 95 : 280; // на всех пользователей: у Gmail 100 писем в день, у бесплатного Brevo 300
+const mailOn = env => !!(env.MAIL_FROM && (mailHook(env) || env.BREVO_KEY));
+const mailHtmlEsc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const icsText = s => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+function icsFoldLine(line) { // не длиннее 75 байт в строке, буквы не разрезаем
+  const en = new TextEncoder(), out = []; let cur = "", n = 0;
+  for (const ch of line) { const b = en.encode(ch).length; if (n + b > 73) { out.push(cur); cur = " "; n = 1; } cur += ch; n += b; }
+  out.push(cur); return out.join("\r\n");
+}
+async function mailCount(env, key) {
+  const r = await env.DB.prepare("INSERT INTO vaults (id,a,v,vault,name) VALUES (?,'mq',1,'','') ON CONFLICT(id) DO UPDATE SET v=v+1 RETURNING v").bind("mq~" + new Date().toISOString().slice(0, 10) + "~" + key).first();
+  return r ? r.v : 1;
+}
+async function mailSalt(env) { // случайная соль: по хешу нельзя проверить, чей это адрес
+  const get = () => env.DB.prepare("SELECT vault FROM vaults WHERE id='mx~salt'").first();
+  let r = await get();
+  if (!r) { await env.DB.prepare("INSERT OR IGNORE INTO vaults (id,a,v,vault,name) VALUES ('mx~salt','mx',0,?,'')").bind(b64e(crypto.getRandomValues(new Uint8Array(24)))).run(); r = await get(); }
+  return r.vault;
+}
+// Проверка присланной встречи; null — данные неверные
+function mailEvent(b) {
+  const s = (v, n) => (typeof v === "string" ? v : "").replace(/[\u0000-\u001F\u007F\u2028\u2029\u202A-\u202E\u2066-\u2069]/g, " ").replace(/https?:\/\/\S*/gi, "").replace(/\s+/g, " ").trim().slice(0, n);
+  const day = /^\d{4}-\d\d-\d\d$/, time = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/, ok = v => typeof v === "string" && (b.allDay ? day : time).test(v) && !isNaN(Date.parse(b.allDay ? v : v + ":00Z"));
+  if (!b || typeof b !== "object" || !["invite", "update", "cancel"].includes(b.kind)) return null;
+  if (!ok(b.start) || !ok(b.end) || (b.rid && !ok(b.rid))) return null;
+  if (typeof b.uid !== "string" || !/^[A-Za-z0-9+/=_-]{6,60}$/.test(b.uid)) return null;
+  const tz = typeof b.tz === "string" && /^[A-Za-z0-9_+-]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(b.tz) && b.tz.length < 50 ? b.tz : "UTC";
+  let meet = ""; try { const u = new URL(b.meet); if (u.protocol === "https:" && !u.username && u.href.length < 500) meet = u.href; } catch {}
+  return {
+    kind: b.kind, uid: b.uid + "@shut", seq: Math.max(0, Math.min(99999, Math.floor(+b.seq) || 0)), allDay: !!b.allDay, start: b.start, end: b.end, rid: b.rid || "", tz, off: Math.max(-840, Math.min(840, Math.round(+b.off) || 0)),
+    repeat: ["daily", "weekdays", "weekly", "monthly", "yearly"].includes(b.repeat) ? b.repeat : "", every: Math.max(1, Math.min(99, Math.floor(+b.every) || 1)), until: day.test(b.until || "") ? b.until : "",
+    ex: (Array.isArray(b.ex) ? b.ex : []).filter(d => typeof d === "string" && day.test(d)).slice(0, 200), title: s(b.title, 200) || (b.lang === "en" ? "Event" : "Встреча"), location: s(b.location, 300), meet, name: s(b.name, 40).replace(/[<>"@]/g, ""), en: b.lang === "en"
+  };
+}
+function mailIcs(e, to, from) {
+  const num = v => v.replace(/[-:]/g, ""), off = (e.off < 0 ? "-" : "+") + String(Math.floor(Math.abs(e.off) / 60)).padStart(2, "0") + String(Math.abs(e.off) % 60).padStart(2, "0");
+  const dt = (n, v) => e.allDay ? `${n};VALUE=DATE:${num(v)}` : `${n};TZID=${e.tz}:${num(v)}00`;
+  const L = ["BEGIN:VCALENDAR", "PRODID:-//SHUT//Calendar//RU", "VERSION:2.0", "CALSCALE:GREGORIAN", "METHOD:" + (e.kind === "cancel" ? "CANCEL" : "REQUEST")];
+  if (!e.allDay) L.push("BEGIN:VTIMEZONE", "TZID:" + e.tz, "BEGIN:STANDARD", "DTSTART:19700101T000000", "TZOFFSETFROM:" + off, "TZOFFSETTO:" + off, "END:STANDARD", "END:VTIMEZONE");
+  L.push("BEGIN:VEVENT", "UID:" + e.uid, "SEQUENCE:" + e.seq, "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""), dt("DTSTART", e.start), dt("DTEND", e.end));
+  if (e.rid) L.push(dt("RECURRENCE-ID", e.rid));
+  else if (e.repeat) {
+    const f = { daily: "DAILY", weekdays: "WEEKLY;BYDAY=MO,TU,WE,TH,FR", weekly: "WEEKLY", monthly: "MONTHLY", yearly: "YEARLY" }[e.repeat];
+    const un = e.until ? ";UNTIL=" + (e.allDay ? num(e.until) : new Date(Date.parse(e.until + "T23:59:59Z") - e.off * 6e4).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "")) : "";
+    L.push("RRULE:FREQ=" + f + (e.every > 1 && e.repeat !== "weekdays" ? ";INTERVAL=" + e.every : "") + un);
+    e.ex.forEach(d => L.push(dt("EXDATE", e.allDay ? d : d + e.start.slice(10))));
+  }
+  L.push("SUMMARY:" + icsText(e.title), "STATUS:" + (e.kind === "cancel" ? "CANCELLED" : "CONFIRMED"), `ORGANIZER;CN="${e.name || "SHUT"}":mailto:${from}`, `ATTENDEE;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=FALSE:mailto:${to}`);
+  if (e.location) L.push("LOCATION:" + icsText(e.location));
+  if (e.meet) L.push("URL:" + e.meet, "DESCRIPTION:" + icsText((e.en ? "Video call: " : "Видеовстреча: ") + e.meet));
+  L.push("END:VEVENT", "END:VCALENDAR");
+  return L.map(icsFoldLine).join("\r\n") + "\r\n";
+}
+function mailText(e) {
+  const t = (r, n) => e.en ? n : r, D = v => new Date(v.length > 10 ? v + ":00Z" : v + "T00:00:00Z");
+  const fmt = d => d.toLocaleDateString(e.en ? "en-GB" : "ru-RU", { timeZone: "UTC", weekday: "long", day: "numeric", month: "long", year: "numeric" });
+  const S = D(e.start), E = D(e.end), last = new Date(E - (e.allDay ? 864e5 : 0)), same = S.toISOString().slice(0, 10) === last.toISOString().slice(0, 10);
+  const gmt = "GMT" + (e.off < 0 ? "−" : "+") + Math.floor(Math.abs(e.off) / 60) + (Math.abs(e.off) % 60 ? ":" + String(Math.abs(e.off) % 60).padStart(2, "0") : "");
+  const when = e.allDay ? fmt(S) + (same ? "" : " – " + fmt(last)) : fmt(S) + ", " + e.start.slice(11) + "–" + (same ? "" : fmt(E) + ", ") + e.end.slice(11) + " (" + gmt + ")";
+  const unit = { daily: t("каждый день", "daily"), weekdays: t("по будням", "on weekdays"), weekly: t("каждую неделю", "weekly"), monthly: t("каждый месяц", "monthly"), yearly: t("каждый год", "yearly") }[e.repeat];
+  const step = { daily: t("раз в N дн.", "every N days"), weekly: t("раз в N нед.", "every N weeks"), monthly: t("раз в N мес.", "every N months"), yearly: t("раз в N г.", "every N years") }[e.repeat];
+  const rep = e.repeat && !e.rid ? (e.every > 1 && step ? step.replace("N", e.every) : unit) + (e.until ? t(", до ", ", until ") + D(e.until).toLocaleDateString(e.en ? "en-GB" : "ru-RU", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }) : "") : "";
+  const head = { invite: t("Приглашение на встречу", "Event invitation"), update: t("Встреча изменена", "Event updated"), cancel: t("Встреча отменена", "Event cancelled") }[e.kind];
+  return { head, when, rep, subject: head + ": " + e.title };
+}
+function mailHtml(e, x, stop) {
+  const t = (r, n) => e.en ? n : r, h = mailHtmlEsc, row = (k, v) => v ? `<tr><td style="padding:6px 16px 6px 0;color:#6b7078;vertical-align:top">${k}</td><td style="padding:6px 0;color:#15171a">${v}</td></tr>` : "", off = e.kind === "cancel";
+  return `<!doctype html><html><body style="margin:0;padding:24px;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5"><div style="max-width:520px;margin:0 auto;padding:28px;background:#fff;border-radius:16px">
+<p style="margin:0 0 6px;color:${off ? "#b3261e" : "#6b7078"}">${h(x.head)}</p><h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#15171a${off ? ";text-decoration:line-through" : ""}">${h(e.title)}</h1>
+<table style="border-collapse:collapse;font-size:15px">${row(t("Когда", "When"), h(x.when))}${row(t("Повтор", "Repeats"), h(x.rep))}${row(t("Где", "Where"), h(e.location))}${row(t("Видеовстреча", "Video call"), e.meet && !off ? `<a href="${h(e.meet)}" style="color:#1a56db;word-break:break-all">${h(e.meet)}</a>` : "")}${row(t("Организатор", "Organizer"), h(e.name))}</table>
+<p style="margin:20px 0 0;color:#6b7078;font-size:13px">${off ? t("Откройте вложение, чтобы убрать встречу из календаря.", "Open the attachment to remove the event from your calendar.") : t("Откройте вложение, чтобы добавить встречу в календарь.", "Open the attachment to add the event to your calendar.")} ${t("Чтобы ответить, напишите организатору напрямую: ответы на это письмо он не увидит.", "To reply, contact the organizer directly: they will not see replies to this email.")}</p>
+<p style="margin:16px 0 0;padding-top:16px;border-top:1px solid #e5e7eb;color:#6b7078;font-size:12px">${t("Письмо отправлено из календаря SHUT по просьбе организатора.", "Sent from SHUT calendar at the organizer’s request.")} <a href="${h(stop)}" style="color:#6b7078">${t("Больше не получать такие письма", "Stop receiving these emails")}</a></p></div></body></html>`;
+}
+const mailPage = (body, status) => new Response(`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHUT</title><style>body{font:17px/1.5 sans-serif;max-width:480px;margin:15vh auto;padding:0 20px;color:#15171a}button{font:inherit;padding:12px 22px;border:0;border-radius:99px;background:#15171a;color:#fff}</style>${body}</html>`,
+  { status: status || 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" } });
+async function mailRoute(req, env, url) {
+  if (url.pathname === "/mail/info") return tgJson({ on: mailOn(env) });
+  if (url.pathname === "/mail/stop") { // ссылка из письма; сам отказ — только по кнопке, чтобы почтовые проверки ссылок ничего не отключали
+    const k = url.searchParams.get("k") || "";
+    if (!/^[0-9a-f]{64}$/.test(k)) return mailPage("<p>Ссылка неверна. / The link is invalid.</p>", 400);
+    if (req.method !== "POST") return mailPage(`<h1>SHUT</h1><p>Больше не присылать на этот адрес письма о встречах?<br>Stop sending event emails to this address?</p><form method="post"><button>Не присылать / Stop</button></form>`);
+    if (rateHit("ms:" + clientIp(req), 10, 3600000)) return tooMany();
+    await env.DB.prepare("INSERT OR IGNORE INTO vaults (id,a,v,vault,name) VALUES (?,'mx',?,'','')").bind("mx~" + k, Date.now()).run();
+    return mailPage("<h1>SHUT</h1><p>Готово, писем больше не будет.<br>Done, you will not get these emails again.</p>");
+  }
+  if (url.pathname !== "/mail" || req.method !== "POST") return tgJson({ error: "method" }, 405);
+  const id = url.searchParams.get("id") || "", auth = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (!validIds(id, auth) || !(await shareOwnerOk(env, id, await sha256hex(auth)))) return tgJson({ error: "forbidden" }, 403);
+  if (!mailOn(env)) return tgJson({ error: "off" }, 503);
+  if ((+req.headers.get("Content-Length") || 0) > 40000) return tooBig();
+  const raw = await req.text(); if (raw.length > 20000) return tooBig();
+  let b; try { b = JSON.parse(raw); } catch { return tgJson({ error: "bad body" }, 400); }
+  const e = mailEvent(b), to = [...new Set((Array.isArray(b && b.to) ? b.to : []).map(m => String(m).trim().toLowerCase()))];
+  if (!e || !to.length || to.length > 20 || !to.every(m => m.length < 120 && /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(m))) return tgJson({ error: "bad body" }, 400);
+  if (rateHit("ml:" + clientIp(req), 60, 3600000)) return tooMany();
+  const from = String(env.MAIL_FROM).trim(), salt = await mailSalt(env), x = mailText(e), res = {};
+  for (const m of to) {
+    const k = await sha256hex(salt + "|" + m);
+    if (await env.DB.prepare("SELECT id FROM vaults WHERE id=?").bind("mx~" + k).first()) { res[m] = "stop"; continue; }
+    if (await mailCount(env, "v" + id) > MAIL_DAY_VAULT || await mailCount(env, "t" + k) > MAIL_DAY_TO) { res[m] = "limit"; continue; }
+    const all = await mailCount(env, "all");
+    if (all === 1) await env.DB.prepare("DELETE FROM vaults WHERE a='mq' AND id >= 'mq~' AND id < ?").bind("mq~" + new Date().toISOString().slice(0, 10)).run(); // вчерашние счётчики
+    if (all > mailDay(env)) { res[m] = "limit"; continue; }
+    const html = mailHtml(e, x, url.origin + "/mail/stop?k=" + k), ics = b64e(new TextEncoder().encode(mailIcs(e, m, from))), name = e.name ? e.name + " · SHUT" : "SHUT", hook = mailHook(env);
+    if (hook) { // скрипт отвечает через переадресацию, fetch проходит её сам
+      const g = await fetch(hook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: String(env.MAIL_KEY).trim(), to: m, subject: x.subject, name, html, text: [x.head, e.title, x.when, x.rep, e.location, e.kind === "cancel" ? "" : e.meet].filter(Boolean).join("\n"), ics }) }).catch(() => null);
+      const j = g && g.ok ? await g.json().catch(() => null) : null;
+      res[m] = j && j.ok ? "ok" : j && j.error === "limit" ? "limit" : "fail";
+      if (res[m] === "fail") console.log("mail", g ? g.status : "network", j ? j.error : "ответ не от скрипта: проверьте адрес и доступ «Все»");
+      continue;
+    }
+    const r = await fetch("https://api.brevo.com/v3/smtp/email", { method: "POST", headers: { "api-key": String(env.BREVO_KEY).trim(), "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify({
+      sender: { name, email: from }, to: [{ email: m }], subject: x.subject, htmlContent: html,
+      attachment: [{ name: "invite.ics", content: ics }] }) }).catch(() => null);
+    res[m] = r && r.ok ? "ok" : "fail";
+    if (!r || !r.ok) console.log("mail", r ? r.status : "network", r ? (await r.text().catch(() => "")).slice(0, 300) : ""); // причина видна в журнале воркера, без адреса гостя
+  }
+  return tgJson({ res });
+}
 export default {
   async fetch(req, env) {
     if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
@@ -360,6 +485,7 @@ export default {
     { const u0 = new URL(req.url); if (u0.pathname === "/tg" || u0.pathname.startsWith("/tg/")) { try { return await tgRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
     { const u0 = new URL(req.url); if (u0.pathname === "/s") { try { return await shareRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
     { const u0 = new URL(req.url); if (u0.pathname === "/plus") { try { return await plusRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
+    { const u0 = new URL(req.url); if (u0.pathname === "/mail" || u0.pathname.startsWith("/mail/")) { try { return await mailRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
     { const u0 = new URL(req.url); if (u0.pathname === "/support") { try { return await supportRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
     const url = new URL(req.url);
     const id = (url.searchParams.get("id") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);

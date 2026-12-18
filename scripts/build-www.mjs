@@ -40,6 +40,7 @@ const INCLUDE = [
   "sw.js",
   "site",
   "demo.js",
+  "invite.js",
   "page.js",
   "generator.html",
   "generator.js",

@@ -21,6 +21,7 @@
     const r = await fetch(`${u}${path}?id=${c.id}`, { method: method || "GET", headers: { Authorization: "Bearer " + c.auth, ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined, cache: "no-store", referrerPolicy: "no-referrer" });
     if (!r.ok) throw new Error("http " + r.status); return r.json();
   };
+  window.shutD1 = { url: TGURL, api, seed: seedD1 }; // нужно письмам гостям (invite.js)
   const fmtDay = () => new Date().toLocaleDateString(typeof lang !== "undefined" && lang === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "short" });
 
   // ---------- бесплатный вариант: бот только у тех, кто подключил его раньше ----------
