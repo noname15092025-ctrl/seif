@@ -8,7 +8,7 @@
   const ON = () => !!(window.SHUT_FREE && window.SHUT_PLUS);
   const shop = () => ON() && isNative() && !IS_ANDROID ? capPlugin("ShutStore") : null; // Google Play — отдельным шагом
   const KEY = () => { const s = store.get(); return s ? "vault.plus." + s.id : null; };
-  const until = () => { try { return +localStorage.getItem(KEY()) || 0; } catch { return 0; } };
+  const until = () => { try { return Math.max(0, ...store.all().map(p => +localStorage.getItem("vault.plus." + p.id) || 0)); } catch { return 0; } }; // Plus одного сейфа действует на все профили устройства
   const active = () => ON() && until() > Date.now();
   window.plusActive = active;
   window.shutFree = () => !!window.SHUT_FREE && !active();
@@ -66,16 +66,13 @@
     sheet.firstChild.innerHTML = `
       <div class="cp-top"><span class="cp-grip"></span><button type="button" class="cp-x" data-px aria-label="${T("Закрыть", "Close")}">✕</button></div>
       <h3 class="tg-h">SHUT Plus</h3>
-      <p class="tg-p">${on ? esc(state) : T("Дополнительные удобства для тех, кто пользуется SHUT каждый день.", "Extra convenience for everyday use.")}</p>
-      <ul class="plus-ul">
-        <li><b>${T("Telegram-бот", "Telegram bot")}</b><span>${T("Отправьте боту список, и он появится в Плане", "Send the bot a list and it appears in Plan")}</span></li>
-        <li><b>${T("Одноразовые ссылки", "One-time links")}</b><span>${T("Ссылка на запись сгорает после первого открытия", "A shared entry burns after it is opened once")}</span></li>
-        <li><b>${T("История заметок", "Note history")}</b><span>${T("50 последних версий вместо 5", "The last 50 versions instead of 5")}</span></li></ul>
-      ${on ? "" : items.length ? `<div class="plus-opts" role="radiogroup" aria-label="${T("Вариант оплаты", "Payment option")}">${items.map(i => `<button type="button" role="radio" aria-checked="${i.id === pick}" class="plus-opt${i.id === pick ? " on" : ""}" data-pick="${esc(i.id)}"><b>${name(i)}</b><span>${esc(i.price)}</span><small>${per(i)}</small></button>`).join("")}</div>`
+      ${on ? `<p class="tg-p">${esc(state)}</p>` : ""}
+      ${window.plusList()}
+      ${on ? "" : items.length ? `<div class="plus-opts" role="radiogroup" aria-label="${T("Вариант оплаты", "Payment option")}">${items.map(i => `<button type="button" role="radio" aria-checked="${i.id === pick}" class="plus-opt${i.id === pick ? " on" : ""}" data-pick="${esc(i.id)}"><b>${name(i)}</b><span>${esc(i.price)}</span><small>${i.trial ? i.trial + T(" дней бесплатно", " days free") : per(i)}</small></button>`).join("")}</div>`
         : `<p class="tg-st">${wait ? T("Загружаю цены…", "Loading prices…") : T("App Store сейчас не отвечает. Попробуйте позже.", "The App Store is not responding. Try again later.")}</p>`}
       <p class="tg-st" role="status">${esc(note)}</p>
-      <div class="plus-act">${on ? (forever ? "" : link("https://apps.apple.com/account/subscriptions", T("Управлять подпиской", "Manage subscription"))) : `<button type="button" class="cp-save" data-buy ${wait || !it ? "disabled" : ""}>${wait && items.length ? T("Подождите…", "Please wait…") : T("Купить", "Buy") + (it ? " · " + esc(it.price) : "")}</button><button type="button" class="ghost" data-restore ${wait ? "disabled" : ""}>${T("Восстановить покупки", "Restore purchases")}</button>`}</div>
-      <p class="plus-law">${on ? "" : T("Подписка продлевается сама, пока вы её не отмените в настройках App Store, не позже чем за сутки до конца срока. Пароли и записи доступны и без Plus.", "Subscriptions renew automatically until cancelled in App Store settings at least 24 hours before the period ends. Your passwords and entries stay available without Plus.") + " "}${link("https://www.apple.com/legal/internet-services/itunes/dev/stdeula/", T("Условия", "Terms"))} · ${link("https://noname15092025-ctrl.github.io/seif/privacy.html", T("Конфиденциальность", "Privacy"))}</p>`;
+      <div class="plus-act">${on ? (forever ? "" : link("https://apps.apple.com/account/subscriptions", T("Управлять подпиской", "Manage subscription"))) : `<button type="button" class="cp-save" data-buy ${wait || !it ? "disabled" : ""}>${wait && items.length ? T("Подождите…", "Please wait…") : it && it.trial ? T("Попробовать бесплатно", "Start free trial") : T("Купить", "Buy") + (it ? " · " + esc(it.price) : "")}</button><button type="button" class="ghost" data-restore ${wait ? "disabled" : ""}>${T("Восстановить покупки", "Restore purchases")}</button>`}</div>
+      <p class="plus-law">${on ? "" : (it && it.trial ? it.trial + T(" дн. бесплатно, затем ", " days free, then ") + esc(it.price) + " " + per(it) + ". " : "") + T("Подписка продлевается сама, пока вы её не отмените в настройках App Store, не позже чем за сутки до конца срока. Пароли и записи доступны и без Plus.", "Subscriptions renew automatically until cancelled in App Store settings at least 24 hours before the period ends. Your passwords and entries stay available without Plus.") + " "}${link("https://www.apple.com/legal/internet-services/itunes/dev/stdeula/", T("Условия", "Terms"))} · ${link("https://noname15092025-ctrl.github.io/seif/privacy.html", T("Конфиденциальность", "Privacy"))}</p>`;
   }
   const bodyUntil = jws => { try { const t = JSON.parse(atob(jws.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"))); return t.productId === "shut.plus.forever" ? Date.now() + 7 * 864e5 : +t.expiresDate || 0; } catch { return 0; } };
   async function buy() {

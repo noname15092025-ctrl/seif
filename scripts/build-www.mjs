@@ -30,6 +30,7 @@ const INCLUDE = [
   "app-mode.js",
   "tg-inbox.js",
   "plus.js",
+  "limits.js",
   "date-ico.svg",
   "check-ico.svg",
   "time-ico.svg",
@@ -62,12 +63,12 @@ for (const name of INCLUDE) {
   await cp(src, join(out, name), { recursive: true });
 }
 
-// Бесплатный вариант для магазинов (см. plan.js)
-if (process.env.SHUT_EDITION === "free") {
-  const p = join(out, "plan.js"), s = await readFile(p, "utf8"), f = s.replace("window.SHUT_FREE = false;", "window.SHUT_FREE = true;");
-  if (f === s) { console.error("plan.js: не найдена строка SHUT_FREE"); process.exit(1); }
-  await writeFile(p, process.env.SHUT_PLUS === "1" ? f.replace("window.SHUT_PLUS = false;", "window.SHUT_PLUS = true;") : f);
-  console.log("вариант: бесплатный" + (process.env.SHUT_PLUS === "1" ? " с покупкой Plus" : ""));
+// Экран покупки Plus (см. plan.js)
+if (process.env.SHUT_PLUS === "1") {
+  const p = join(out, "plan.js"), s = await readFile(p, "utf8"), f = s.replace("window.SHUT_PLUS = false;", "window.SHUT_PLUS = true;");
+  if (f === s) { console.error("plan.js: не найдена строка SHUT_PLUS"); process.exit(1); }
+  await writeFile(p, f);
+  console.log("с покупкой Plus");
 }
 
 const copied = await readdir(out);

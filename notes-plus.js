@@ -204,6 +204,7 @@ async function noteOpenByTitle(title) {
   let n = noteByTitle(title);
   if (!n) { // ссылки на несуществующую заметку создают её
     if (!(await confirmBox(T("Заметки «", "Note “") + title + T("» ещё нет. Создать?", "” doesn't exist yet. Create it?"), T("Создать", "Create")))) return;
+    if (window.noteRoom && !noteRoom()) return;
     const now = Date.now(); n = { type: "page", id: b64(rand(9)), title: title.trim(), body: "", created: now, updated: now }; entries.push(n); await persist(); renderNav(); noteMode = "edit";
   } else noteMode = "preview";
   await saveNoteCore();

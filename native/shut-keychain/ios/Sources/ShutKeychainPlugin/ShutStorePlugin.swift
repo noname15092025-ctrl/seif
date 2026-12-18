@@ -33,8 +33,9 @@ public class ShutStorePlugin: CAPPlugin, CAPBridgedPlugin {
         Task {
             do {
                 let list = try await Product.products(for: ids)
-                call.resolve(["items": list.map { p -> [String: Any] in
-                    var unit = ""
+                var items: [[String: Any]] = []
+                for p in list {
+                    var unit = "", trial = 0
                     if let s = p.subscription {
                         switch s.subscriptionPeriod.unit {
                         case .year: unit = "year"
@@ -43,9 +44,21 @@ public class ShutStorePlugin: CAPPlugin, CAPBridgedPlugin {
                         case .day: unit = "day"
                         @unknown default: unit = ""
                         }
+                        // Пробный период: показываем, только если этому Apple ID он ещё положен
+                        if let o = s.introductoryOffer, o.paymentMode == .freeTrial, await s.isEligibleForIntroOffer {
+                            let n = o.period.value * o.periodCount
+                            switch o.period.unit {
+                            case .day: trial = n
+                            case .week: trial = n * 7
+                            case .month: trial = n * 30
+                            case .year: trial = n * 365
+                            @unknown default: trial = 0
+                            }
+                        }
                     }
-                    return ["id": p.id, "price": p.displayPrice, "unit": unit]
-                }])
+                    items.append(["id": p.id, "price": p.displayPrice, "unit": unit, "trial": trial])
+                }
+                call.resolve(["items": items])
             } catch { call.reject("store unavailable", "unavailable") }
         }
     }

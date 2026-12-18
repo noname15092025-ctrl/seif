@@ -897,8 +897,9 @@ async function copyShareLink(link) {
 async function shareFlow(x) {
   const exp = await modal(T("Срок действия ссылки:", "Link expires in:"), [["1 " + T("час", "hour"), 36e5], [T("1 день", "1 day"), 864e5], [T("7 дней", "7 days"), 7 * 864e5, "ghost"], [T("Отмена", "Cancel"), null, "ghost"]]);
   if (!exp) return;
-  const once = shutFree() ? "multi" : await modal(T("Какую ссылку сделать?", "What kind of link?"), [[T("Одноразовая (сгорает после первого открытия)", "One-time (burns after first open)"), "once"], [T("Обычная (до конца срока)", "Regular (until it expires)"), "multi", "ghost"], [T("Отмена", "Cancel"), null, "ghost"]]);
+  const lim = shutFree(), once = lim && !plusTell() ? "multi" : await modal(T("Какую ссылку сделать?", "What kind of link?"), [[T("Одноразовая (сгорает после первого открытия)", "One-time (burns after first open)") + (lim ? " · Plus" : ""), "once"], [T("Обычная (до конца срока)", "Regular (until it expires)"), "multi", "ghost"], [T("Отмена", "Cancel"), null, "ghost"]]);
   if (!once) return;
+  if (once === "once" && lim) return needPlus();
   let link;
   try { link = await makeShareLink(x, exp, once === "once"); }
   catch (e) { alertBox(e && e.message === "nosync" ? T("Для одноразовой ссылки нужна синхронизация: включите её в Настройках.", "One-time links need sync: turn it on in Settings.") : T("Не удалось сохранить ссылку на сервере. Возможно, воркер синхронизации нужно обновить (см. SYNC-SETUP.md).", "Could not store the link on the server. The sync worker may need updating (see SYNC-SETUP.md).")); return; }
@@ -920,6 +921,7 @@ $("b-add").onclick = async () => {
   if (!d.title) { $("form-err").textContent = T("Укажите название", "Enter a name"); return; }
   if (formType === "login" && d.url && !safeUrl(d.url)) { $("form-err").textContent = T("Некорректный адрес сайта", "Invalid website address"); return; }
   if (formType === "login" && d.totp && !parseTotp(d.totp)) { $("form-err").textContent = T("Некорректный ключ 2FA", "Invalid 2FA key"); return; }
+  if (window.limSave && limSave(formType, d.totp)) return;
   const keep = { login: ["title", "login", "url", "pass", "totp"], note: ["title"], card: ["title", "login", "number", "exp", "cvv", "pass"], wifi: ["title", "pass"] }[formType] || ["title"];
   const now = Date.now();
   const base = { type: formType, category: d.category, note: d.note, fav: $("e-fav").checked };
