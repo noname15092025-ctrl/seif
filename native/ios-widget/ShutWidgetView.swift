@@ -44,7 +44,7 @@ struct ShutWidgetView: View {
     var body: some View {
         Group {
             switch size {
-            case .small: list(3)
+            case .small: list(2)
             case .medium: HStack(spacing: 14) { list(3); VStack(spacing: 8) { round("checkmark", "new-task"); round("square.and.pencil", "new-note"); round("key", "new-entry") } }
             case .large: VStack(spacing: 14) { list(6); HStack(spacing: 8) { wide("checkmark", t("Задача", "Task"), "new-task"); wide("square.and.pencil", t("Заметка", "Note"), "new-note"); wide("key", t("Запись", "Item"), "new-entry") } }
             }
@@ -52,7 +52,7 @@ struct ShutWidgetView: View {
     }
 
     private func list(_ max: Int) -> some View {
-        let all = items, shown = Array(all.prefix(all.count > max ? max - 1 : max))
+        let all = items, shown = Array(all.prefix(size == .small || all.count <= max ? max : max - 1))
         return ShutTap("calendar") {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
@@ -68,9 +68,9 @@ struct ShutWidgetView: View {
                 } else {
                     ForEach(Array(shown.enumerated()), id: \.offset) { i, x in
                         if i > 0 { Rectangle().fill(Color.white.opacity(0.08)).frame(height: 1) }
-                        item(x).padding(.vertical, 6)
+                        item(x).padding(.vertical, size == .small ? 4 : 6)
                     }
-                    if all.count > shown.count { Text(t("ещё ", "+") + "\(all.count - shown.count)" + t("", " more")).font(.system(size: 12)).foregroundColor(text2).padding(.top, 4) }
+                    if all.count > shown.count { Text(t("ещё ", "+") + "\(all.count - shown.count)" + t("", " more")).font(.system(size: 12)).foregroundColor(text2).padding(.top, size == .small ? 1 : 4) }
                 }
                 Spacer(minLength: 0)
             }
@@ -79,7 +79,15 @@ struct ShutWidgetView: View {
         }
     }
     private func hint(_ s: String) -> some View { Text(s).font(.system(size: 13)).foregroundColor(text2).multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true) }
-    private func item(_ x: ShutWidgetItem) -> some View {
+    @ViewBuilder private func item(_ x: ShutWidgetItem) -> some View {
+        if size == .small && !x.t.isEmpty { // в маленьком время под названием, иначе название почти не видно
+            VStack(alignment: .leading, spacing: 1) {
+                Text(x.n).font(.system(size: 14)).foregroundColor(text1).lineLimit(1).privacySensitive()
+                Text(x.t).font(.system(size: 12).monospacedDigit()).foregroundColor(text2)
+            }
+        } else { line(x) }
+    }
+    private func line(_ x: ShutWidgetItem) -> some View {
         HStack(spacing: 8) {
             if x.t.isEmpty { Image(systemName: x.k == "task" ? "circle" : "calendar").font(.system(size: 12, weight: .medium)).foregroundColor(text2) }
             Text(x.n).font(.system(size: 14)).foregroundColor(text1).lineLimit(1).privacySensitive()
