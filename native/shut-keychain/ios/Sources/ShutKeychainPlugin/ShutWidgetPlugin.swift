@@ -13,11 +13,17 @@ public class ShutWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "clear", returnType: CAPPluginReturnPromise)
     ]
 
-    /// Есть ли виджет в этой сборке и доступна ли общая с ним память.
+    /// Есть ли виджет в этой установке (widget) и видит ли он то, что передаёт приложение (ok).
+    /// why — короткий код для поддержки: общая папка, группы и Keychain в подписи приложения/виджета, отметка виджета. Личного в нём нет.
     @objc func state(_ call: CAPPluginCall) {
         let ext = Bundle.main.builtInPlugInsURL?.appendingPathComponent("ShutWidget.appex")
         let has = ext.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
-        call.resolve(["ok": has && ShutWidgetStore.file != nil, "widget": has])
+        let a = ShutWidgetStore.entitlements(Bundle.main.url(forResource: "embedded", withExtension: "mobileprovision"))
+        let w = ShutWidgetStore.entitlements(ext?.appendingPathComponent("embedded.mobileprovision"))
+        let n = { (e: [String: Any], k: String) -> String in e.isEmpty ? "-" : String((e[k] as? [String])?.count ?? 0) }
+        let g = "com.apple.security.application-groups", k = "keychain-access-groups"
+        let why = "f\(ShutWidgetStore.file != nil ? 1 : 0) g\(n(a, g))/\(n(w, g)) k\(n(a, k))/\(n(w, k)) h\(ShutWidgetStore.met ? 1 : 0)"
+        call.resolve(["ok": has && ShutWidgetStore.shared, "widget": has, "why": why])
     }
 
     @objc func set(_ call: CAPPluginCall) {

@@ -14,9 +14,9 @@ struct ShutProvider: TimelineProvider {
         return ShutWidgetData(lang: ru ? "ru" : "en", on: true, items: [ShutWidgetItem(k: "event", d: d, t: "23:30", n: ru ? "Встреча" : "Meeting"), ShutWidgetItem(k: "task", d: d, t: "", n: ru ? "Купить билеты" : "Buy tickets")])
     }
     func placeholder(in context: Context) -> ShutEntry { ShutEntry(date: Date(), data: sample) }
-    func getSnapshot(in context: Context, completion: @escaping (ShutEntry) -> Void) { completion(ShutEntry(date: Date(), data: context.isPreview ? sample : ShutWidgetStore.read())) }
+    func getSnapshot(in context: Context, completion: @escaping (ShutEntry) -> Void) { ShutWidgetStore.hello(); completion(ShutEntry(date: Date(), data: context.isPreview ? sample : ShutWidgetStore.read())) }
     /// Новый кадр — когда начинается очередное событие (оно уходит из списка) и в полночь.
-    func getTimeline(in context: Context, completion: @escaping (Timeline<ShutEntry>) -> Void) {
+    func getTimeline(in context: Context, completion: @escaping (Timeline<ShutEntry>) -> Void) { ShutWidgetStore.hello();
         let data = ShutWidgetStore.read(), now = Date(), cal = Calendar.current
         let f = DateFormatter(); f.calendar = Calendar(identifier: .gregorian); f.locale = Locale(identifier: "en_US_POSIX"); f.dateFormat = "yyyy-MM-dd HH:mm"
         var dates: Set<Date> = [now]
@@ -49,9 +49,9 @@ struct ShutNotesProvider: TimelineProvider {
             ShutWidgetNote(id: "b", n: ru ? "Идеи" : "Ideas", b: ru ? "Съездить в горы на выходных" : "A weekend in the mountains")])
     }
     func placeholder(in context: Context) -> ShutEntry { ShutEntry(date: Date(), data: sample) }
-    func getSnapshot(in context: Context, completion: @escaping (ShutEntry) -> Void) { completion(ShutEntry(date: Date(), data: context.isPreview ? sample : ShutWidgetStore.read())) }
+    func getSnapshot(in context: Context, completion: @escaping (ShutEntry) -> Void) { ShutWidgetStore.hello(); completion(ShutEntry(date: Date(), data: context.isPreview ? sample : ShutWidgetStore.read())) }
     /// Заметки меняются только в приложении, а оно само просит обновить виджет.
-    func getTimeline(in context: Context, completion: @escaping (Timeline<ShutEntry>) -> Void) { completion(Timeline(entries: [ShutEntry(date: Date(), data: ShutWidgetStore.read())], policy: .never)) }
+    func getTimeline(in context: Context, completion: @escaping (Timeline<ShutEntry>) -> Void) { ShutWidgetStore.hello(); completion(Timeline(entries: [ShutEntry(date: Date(), data: ShutWidgetStore.read())], policy: .never)) }
 }
 
 struct ShutNotesRoot: View {

@@ -14,7 +14,8 @@
   const owner = () => get(KEY) || (picked() || {}).p || "";
   const pickedIds = () => { const o = picked(); return o && o.p === currentId ? o.ids : []; };
   let timer = 0;
-  window.widgetReady = false; // есть ли виджет в этой сборке и видна ли ему общая память
+  window.widgetReady = false; // виджет есть в этой установке и видит то, что передаёт приложение
+  window.widgetInfo = null; // null — строки «Виджет» в профиле нет: не iPhone или сборка из App Store без виджета
   window.widgetOn = () => !!currentId && get(KEY) === currentId;
   window.widgetMine = () => !!currentId && owner() === currentId; // в виджете есть что-то из этого профиля
 
@@ -50,10 +51,13 @@
     if (on && ids.length >= NOTES) { toast(T("В виджет помещается не больше " + NOTES + " заметок", "The widget holds up to " + NOTES + " notes")); return false; }
     await save(widgetOn(), on ? [...ids, id] : ids); return true;
   };
-  if (W) W.state().then(r => {
-    widgetReady = !!(r && r.ok); if (!widgetReady) return;
-    if (owner() && !store.all().some(p => p.id === owner())) widgetOff(); else widgetSync();
-  }).catch(() => {});
+  // Виджет мог появиться на экране уже после запуска приложения, поэтому спрашиваем снова при возврате и в окне «Виджет»
+  window.widgetCheck = async () => {
+    if (!W) return;
+    try { const r = await W.state(); const why = String(r.why || ""); widgetInfo = r.widget || !why.includes("g-") ? { widget: !!r.widget, why } : null; widgetReady = !!r.ok; } catch { widgetReady = false; return; }
+    if (widgetReady && owner() && !store.all().some(p => p.id === owner())) widgetOff(); else widgetSync();
+  };
+  if (W) { widgetCheck(); document.addEventListener("visibilitychange", () => { if (!document.hidden) widgetCheck(); }); }
 
   // Кнопка в самой заметке
   window.widgetNoteTap = async x => {
