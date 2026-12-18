@@ -60,7 +60,7 @@ struct ShutNotesView: View {
         else { HStack(spacing: 10) { card(notes[0], 4); card(notes[1], 4) } }
     }
     private var large: some View {
-        let shown = Array(notes.prefix(4)), more = notes.count - shown.count, lines = shown.count == 1 ? 12 : shown.count == 2 ? 5 : 4
+        let shown = Array(notes.prefix(4)), more = notes.count - shown.count, lines = shown.count == 1 ? 12 : 5
         return VStack(spacing: 10) {
             HStack(spacing: 10) {
                 title
