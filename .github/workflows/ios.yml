@@ -10,6 +10,11 @@ on:
     branches: [main]
     paths-ignore: ["**.md", "sync-worker*.js", "tests.html", "desktop/**", ".github/workflows/desktop.yml", ".github/workflows/android.yml"]
   workflow_dispatch:
+    inputs:
+      look:
+        description: "Только картинки виджета, без сборки приложения"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -19,7 +24,22 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  widget-look: # вид виджета картинками: быстро и без симулятора
+    runs-on: macos-26
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          mkdir -p screens
+          swiftc -D SHOT -o "$RUNNER_TEMP/widget-shot" scripts/widget-shot/main.swift native/ios-widget/ShutWidgetView.swift native/shut-keychain/ios/Sources/ShutKeychainPlugin/ShutWidgetStore.swift
+          "$RUNNER_TEMP/widget-shot" screens
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SHUT-widget-look
+          path: screens/*.png
+
   build:
+    if: ${{ !inputs.look }}
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -41,12 +61,6 @@ jobs:
           node scripts/ios-patch.mjs
           gem list -i xcodeproj >/dev/null || sudo gem install xcodeproj
           ruby scripts/ios-widget.rb
-
-      - name: Картинки виджета
-        run: |
-          mkdir -p screens
-          swiftc -o "$RUNNER_TEMP/widget-shot" scripts/widget-shot/main.swift native/ios-widget/ShutWidgetView.swift native/shut-keychain/ios/Sources/ShutKeychainPlugin/ShutWidgetStore.swift
-          "$RUNNER_TEMP/widget-shot" screens
 
       - name: Сборка для симулятора
         run: |

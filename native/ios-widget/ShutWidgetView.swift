@@ -9,6 +9,19 @@ private let text2 = Color(red: 160/255, green: 165/255, blue: 174/255)
 private let panel = Color.white.opacity(0.08)
 let shutBg = LinearGradient(colors: [Color(red: 36/255, green: 37/255, blue: 41/255), Color(red: 11/255, green: 12/255, blue: 14/255)], startPoint: .topLeading, endPoint: .bottomTrailing)
 
+/// Нажимаемая область. Для картинок (флаг SHOT) ссылка не нужна: рисовалка на Mac её не показывает.
+struct ShutTap<Content: View>: View {
+    let go: String, content: Content
+    init(_ go: String, @ViewBuilder content: () -> Content) { self.go = go; self.content = content() }
+    var body: some View {
+        #if SHOT
+        content
+        #else
+        Link(destination: URL(string: "shut://" + go)!) { content }
+        #endif
+    }
+}
+
 struct ShutWidgetView: View {
     let data: ShutWidgetData?
     let date: Date
@@ -40,7 +53,7 @@ struct ShutWidgetView: View {
 
     private func list(_ max: Int) -> some View {
         let all = items, shown = Array(all.prefix(all.count > max ? max - 1 : max))
-        return Link(destination: URL(string: "shut://calendar")!) {
+        return ShutTap("calendar") {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(t("Сегодня", "Today")).font(.system(size: 17, weight: .semibold)).foregroundColor(text1)
@@ -76,14 +89,14 @@ struct ShutWidgetView: View {
         }
     }
     private func round(_ icon: String, _ go: String) -> some View {
-        Link(destination: URL(string: "shut://" + go)!) {
+        ShutTap(go) {
             Image(systemName: icon).font(.system(size: 15, weight: .semibold)).foregroundColor(text1)
-                .frame(width: 40, height: 40).background(Circle().fill(panel)).overlay(Circle().stroke(Color.white.opacity(0.1), lineWidth: 1))
+                .frame(width: 36, height: 36).background(Circle().fill(panel)).overlay(Circle().stroke(Color.white.opacity(0.1), lineWidth: 1))
         }
         .accessibilityLabel(go == "new-task" ? t("Новая задача", "New task") : go == "new-note" ? t("Новая заметка", "New note") : t("Новая запись", "New item"))
     }
     private func wide(_ icon: String, _ title: String, _ go: String) -> some View {
-        Link(destination: URL(string: "shut://" + go)!) {
+        ShutTap(go) {
             HStack(spacing: 6) { Image(systemName: icon).font(.system(size: 13, weight: .semibold)); Text(title).font(.system(size: 13, weight: .medium)).lineLimit(1).minimumScaleFactor(0.8) }
                 .foregroundColor(text1).frame(maxWidth: .infinity).frame(height: 44)
                 .background(Capsule().fill(panel)).overlay(Capsule().stroke(Color.white.opacity(0.1), lineWidth: 1))
