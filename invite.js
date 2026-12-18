@@ -11,8 +11,8 @@
   const sigOf = x => JSON.stringify([x.title || "", !!x.allDay, x.start, x.end, x.repeat || "none", +x.every || 1, x.until || "", x.location || "", x.meet || ""]);
   const invOf = x => x.inv && x.inv.id === x.id ? x.inv : { id: x.id, seq: 0, to: [], no: [], sig: "", ex: [] }; // копия серии — новая встреча
   const actual = x => { const [, E] = evBounds(x); return (x.repeat || "none") !== "none" ? !x.until || x.until >= cYmd(new Date()) : E > new Date(); };
-  function jobsOf(x) {
-    if (!x || x.type !== "event" || x.uid || !cParse(x.start) || !actual(x)) return []; // uid — встреча из чужого календаря
+  function jobsOf(x, past) { // past — посмотреть и прошедшие встречи
+    if (!x || x.type !== "event" || x.uid || !cParse(x.start) || (!past && !actual(x))) return []; // uid — встреча из чужого календаря
     const v = invOf(x), cur = x.deletedAt ? [] : mailsOf(x.guests), out = [];
     const gone = v.to.filter(m => !cur.includes(m)), kept = v.to.filter(m => cur.includes(m)), fresh = cur.filter(m => !v.to.includes(m) && !v.no.includes(m));
     if (gone.length) out.push({ kind: "cancel", to: gone });
@@ -97,7 +97,8 @@
   const orig = persist;
   persist = async function () {
     await orig();
-    const now = Date.now(), ids = entries.filter(x => x.type === "event" && now - Math.max(+x.updated || 0, +x.deletedAt || 0) < 5000 && jobsOf(x).length).map(x => x.id);
+    const now = Date.now(), recent = entries.filter(x => x.type === "event" && now - Math.max(+x.updated || 0, +x.deletedAt || 0) < 5000), ids = recent.filter(x => jobsOf(x).length).map(x => x.id);
+    if (!ids.length && recent.some(x => !x.deletedAt && jobsOf(x, true).length)) setTimeout(() => toast(T("Встреча уже прошла, гостям письмо не отправлено", "The event is in the past, guests were not emailed")), 300);
     if (!ids.length || open) return;
     setTimeout(async () => {
       if (!vaultKey) return;
