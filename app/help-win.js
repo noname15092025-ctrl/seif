@@ -1,7 +1,7 @@
 "use strict";
 /* SHUT · Помощь, чат с поддержкой, «Как устроена защита» и «Конфиденциальность» окнами приложения.
    Тексты берём из help.html, security.html и privacy.html: они лежат в самом приложении, и править их нужно только там.
-   На сайте ссылки работают как обычно. */
+   На сайте окна открываются внутри сейфа, а с главной страницы ссылки ведут на сами страницы. */
 (() => {
   const PAGES = { "help.html": ["Помощь и связь", "Help and contact"], "privacy.html": ["Конфиденциальность", "Privacy"], "security.html": ["Как устроена защита", "How protection works"] };
   const own = href => { try { const u = new URL(href, location.href), f = u.pathname.split("/").pop(); return PAGES[f] && (u.origin === location.origin || u.href.startsWith(SITE_URL)) ? f : ""; } catch { return ""; } };
@@ -23,11 +23,12 @@
   }
   // Окна ложатся стопкой: крестик и жест «Назад» закрывают верхнее, под ним остаётся предыдущее
   function win(title, cls) {
+    const from = document.activeElement, close = () => { ov.remove(); if (from && from.isConnected) from.focus({ preventScroll: true }); };
     const ov = document.createElement("div"); ov.className = "cal-pop-ov ps-ov hw-ov";
-    ov.innerHTML = `<div class="cal-pop ps-pop hw-pop ${cls || ""}" role="dialog" aria-modal="true" aria-label="${title}"><div class="hw-top"><h3>${title}</h3><button type="button" class="cp-x" data-hw-x aria-label="${T("Закрыть", "Close")}"></button></div><div class="hw-body"></div></div>`;
-    ov.addEventListener("click", e => { if (e.target === ov || e.target.closest("[data-hw-x]")) { e.stopPropagation(); ov.remove(); } });
-    ov.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); ov.remove(); } });
-    document.body.appendChild(ov); return ov.querySelector(".hw-body");
+    ov.innerHTML = `<div class="cal-pop ps-pop hw-pop ${cls || ""}" tabindex="-1" role="dialog" aria-modal="true" aria-label="${title}"><div class="hw-top"><h3>${title}</h3><button type="button" class="cp-x" data-hw-x aria-label="${T("Закрыть", "Close")}"></button></div><div class="hw-body"></div></div>`;
+    ov.addEventListener("click", e => { if (e.target === ov || e.target.closest("[data-hw-x]")) { e.stopPropagation(); close(); } });
+    ov.addEventListener("keydown", e => { if (e.key === "Escape") { e.stopPropagation(); close(); } });
+    document.body.appendChild(ov); ov.firstChild.focus({ preventScroll: true }); return ov.querySelector(".hw-body");
   }
 
   function drawHelp(body, main) {
@@ -55,7 +56,8 @@
   }
 
   document.addEventListener("click", e => {
-    if (!document.documentElement.classList.contains("is-app")) return;
+    // на сайте окно — только внутри открытого сейфа: с главной и из нового окна (Ctrl, средняя кнопка) открывается страница
+    if (!document.documentElement.classList.contains("is-app") && !vaultKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
     const a = e.target.closest && e.target.closest("a[href]"), p = a && own(a.href); if (!p) return;
     e.preventDefault(); openPage(p);
   });

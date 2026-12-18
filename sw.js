@@ -1,6 +1,6 @@
 "use strict";
 // Офлайн-режим: файлы приложения кешируются. Сначала сеть (чтобы получать обновления), при отсутствии сети — кеш.
-const CACHE = "vault-v313";
+const CACHE = "vault-v314";
 const FILES = ["./", "index.html", "s.html", "s.js", "css/base.css", "css/entry.css", "css/shell.css", "css/auth.css", "css/notes.css", "css/list.css", "css/home.css", "css/calendar.css", "css/landing.css", "css/profile.css", "css/windows.css", "css/tasks.css", "app/demo.js", "app/invite.js", "plan.js", "vault-core.js", "app/core.js", "app/auth.js", "app/passgen.js", "app/types.js", "app/sync.js", "app/entry.js", "app/list.js", "app/home.js", "app/settings.js", "app/transfer.js", "app/start.js", "app/md.js", "app/merge.js", "app/qr.js", "app/loyalty.js", "app/calendar.js", "app/datepicker.js", "app/passkey.js", "app/notes-plus.js", "app/tasks-plus.js", "app/ux-plus.js", "app/devlink.js", "app/app-mode.js", "app/tg-inbox.js", "app/plus.js", "app/limits.js", "app/help-win.js", "support.js", "help.html", "security.html", "privacy.html", "date-ico.svg", "check-ico.svg", "time-ico.svg", "vendor/zxing.min.js", "argon2.js", "xchacha.js", "argon2-worker.js", "wordlist.js",
   "manifest.webmanifest", "shield.svg", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });

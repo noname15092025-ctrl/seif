@@ -187,3 +187,15 @@ html:root body .hw-chat #send { width: 100% !important; height: 50px !important;
 .hw-chat .m.us { align-self: flex-start; border-radius: 18px 18px 18px 5px; background: rgba(255,255,255,.1); color: #F2F2F4; }
 .hw-chat .m small { font-size: 12px; opacity: .7; } .hw-chat .m p { margin: 1px 0 0; white-space: pre-wrap; }
 html:root body .hw-chat #drop { width: auto !important; height: 36px !important; min-height: 0 !important; margin: 10px 0 0 !important; padding: 0 14px !important; border: 0 !important; border-radius: 18px !important; background: rgba(255,255,255,.1) !important; color: #FF8A8A !important; font-size: 14px !important; font-weight: 500 !important; }
+/* …и в сейфе на сайте */
+html:not(.is-ios) .hw-ov { z-index: 140; }
+html:not(.is-ios):root body .cal-pop.hw-pop { display: flex; flex-direction: column; width: min(600px, 100%); max-height: min(760px, calc(100dvh - 40px)); padding: 0 !important; overflow: hidden; background: #1C1D21 !important; }
+html:not(.is-ios) .hw-top { padding: 18px 18px 12px 26px; }
+html:not(.is-ios) .hw-body { padding: 0 26px 24px; }
+html:not(.is-ios) .hw-top .cp-x { position: relative; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.08) !important; }
+html:not(.is-ios) .hw-top .cp-x::before, html:not(.is-ios) .hw-top .cp-x::after { content: ""; position: absolute; left: 12px; top: 19px; width: 16px; height: 2px; border-radius: 1px; background: #F2F2F4; transform: rotate(45deg); }
+html:not(.is-ios) .hw-top .cp-x::after { transform: rotate(-45deg); }
+html:not(.is-ios):root body .hw-pop .ps-row { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; height: auto; min-height: 56px; margin: 0; padding: 9px 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #F2F2F4; font-size: 16px; font-weight: 400; text-align: left; transform: none; }
+html:not(.is-ios):root body .hw-pop .ps-row + .ps-row { border-top: 1px solid rgba(255,255,255,.08); }
+html:not(.is-ios):root body .hw-pop .ps-row:hover b, html:not(.is-ios) .hw-pop summary:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(255,255,255,.35); }
+.hw-pop:focus { outline: none !important; }
