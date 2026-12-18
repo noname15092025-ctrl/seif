@@ -879,10 +879,12 @@ document.addEventListener("click", e => {
   const $id = id => document.getElementById(id), vv = $id("v-vault"); if (!vv) return;
   const tick = '<svg class="ps-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
+  const cross = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>';
+
   // ---------- окно со списком ----------
   const sheet = (title, body, on) => {
     const ov = document.createElement("div"); ov.className = "cal-pop-ov ps-ov";
-    const draw = () => { ov.firstChild.innerHTML = `<div class="cp-top"><span class="cp-grip"></span><button type="button" class="cp-x" data-ps-x aria-label="${T("Закрыть", "Close")}">✕</button></div><h3 class="ps-h">${title}</h3>${body()}`; };
+    const draw = () => { ov.firstChild.innerHTML = `<div class="cp-top"><span class="cp-grip"></span><button type="button" class="cp-x" data-ps-x aria-label="${T("Закрыть", "Close")}">${cross}</button></div><h3 class="ps-h">${title}</h3>${body()}`; };
     ov.innerHTML = `<div class="cal-pop ps-pop" role="dialog" aria-modal="true" aria-label="${title}"></div>`; draw();
     ov.addEventListener("click", e => {
       if (e.target === ov || e.target.closest("[data-ps-x]")) { ov.remove(); return; }
@@ -900,13 +902,18 @@ document.addEventListener("click", e => {
     open(); // обычное открытие: заполняет поля и показывает экран…
     vv.classList.remove("hidden"); s.classList.remove("hidden"); s.classList.add("prof-win"); // …а профиль остаётся под ним
     s.querySelectorAll(".panel").forEach(p => {
-      if (!p.querySelector(":scope > .pw-top")) { const t = document.createElement("div"); t.className = "pw-top"; t.innerHTML = `<button type="button" class="pw-x" aria-label="${T("Закрыть", "Close")}">✕</button>`; p.prepend(t); }
+      let t = p.querySelector(":scope > .pw-top"); if (!t) { t = document.createElement("div"); t.className = "pw-top"; p.prepend(t); }
+      t.innerHTML = `<b></b><button type="button" class="pw-x" aria-label="${T("Закрыть", "Close")}">${cross}</button>`;
+      const own = p.querySelector(":scope > .p-title, :scope > h2"); t.firstChild.textContent = name === "audit" ? T("Аудит паролей", "Password audit") : own ? own.textContent : "";
+      // инструкция: список тем, ответ раскрывается под темой
+      if (name === "guide") p.querySelectorAll(":scope > h3").forEach(h => { h.classList.remove("open"); h.tabIndex = 0; h.setAttribute("role", "button"); h.setAttribute("aria-expanded", "false"); });
       p.scrollTop = 0;
     });
     if (pick) { // из длинной страницы настроек показываем только нужный раздел
       let on = false; const kids = [...s.querySelector(".panel").children].filter(c => !c.classList.contains("pw-top"));
       let start = kids.findIndex(c => c.contains($id(pick))); while (start > 0 && kids[start].tagName !== "H3") start--;
       kids.forEach((c, i) => { if (c.tagName === "H3") on = i === start; c.classList.toggle("pw-off", !on); });
+      if (kids[start]) s.querySelector(".pw-top b").textContent = kids[start].textContent;
     }
   };
   const winOff = s => { s.classList.remove("prof-win"); s.querySelectorAll(".pw-off").forEach(c => c.classList.remove("pw-off")); };
@@ -919,6 +926,7 @@ document.addEventListener("click", e => {
     s.addEventListener("click", e => {
       if (!s.classList.contains("prof-win")) return;
       if (e.target === s || e.target.closest(".pw-x")) { e.stopPropagation(); winClose(); }
+      else if (n === "guide" && e.target.closest("h3")) { const h = e.target.closest("h3"); h.setAttribute("aria-expanded", String(h.classList.toggle("open"))); }
       else if (e.target.closest("[data-audit-edit]")) closeProf(); // «Исправить» ведёт к записи
     }, true);
   });
