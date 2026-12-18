@@ -28,3 +28,10 @@ button:disabled{opacity:.5;cursor:default}
 .trap{position:absolute;left:-9999px}
 #msg{margin:14px 0 0;min-height:1.6em}#msg.err{color:#FF8A8A}#msg.ok{color:#7FD8A4}
 .small{font-size:14px;color:#A4ABB5;margin:12px 0 0}
+#chat{margin-bottom:14px}
+#log{display:grid;gap:10px;max-height:60vh;overflow-y:auto}
+.m{justify-self:end;max-width:86%;background:#2A2D33;border-radius:18px 18px 4px 18px;padding:10px 14px}
+.m.us{justify-self:start;background:#F2F3F5;color:#0B0C0E;border-radius:18px 18px 18px 4px}
+.m small{font-size:12.5px;opacity:.7}.m p{margin:2px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+#drop{margin-top:14px;font-size:14px}
+form.more .first{display:none}

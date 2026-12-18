@@ -132,6 +132,7 @@ async function tgWebhook(req, env) {
   const m = up.message; if (!m || !m.chat) return new Response("ok"); // правку сообщения не добавляем второй раз
   const chat = String(m.chat.id), text = (m.text || m.caption || "").trim();
   if (rateHit("tg:" + chat, 30, 60000)) return new Response("ok");
+  if (await supportReply(env, chat, m, text)) return new Response("ok");
   if (/^\/id(?:@\w+)?$/.test(text)) { await tgSend(env, chat, "Номер этого чата: " + chat); return new Response("ok"); }
   const st = text.match(/^\/start(?:@\w+)?\s+([A-Za-z0-9_-]{16,64})$/);
   if (st) {
@@ -281,10 +282,32 @@ async function plusRoute(req, env, url, root) {
   return tgJson({ until });
 }
 // ---------- Вопросы со страницы «Помощь» ----------
-// Приходят владельцу в Telegram через того же бота; в базе не хранятся. SUPPORT_CHAT (переменная воркера) — номер чата, его подскажет команда /id.
-async function supportRoute(req, env) {
+// Вопрос приходит владельцу в Telegram через того же бота. Владелец нажимает «Ответить» на сообщение — ответ появляется у человека на странице.
+// SUPPORT_CHAT (переменная воркера) — номер чата владельца, его подскажет команда /id.
+// Переписка: ht~<чат> — хеш ключа доступа, hm~<чат>~<время>~<случайное> — сообщения, hr~<номер сообщения в Telegram> — к какому чату оно относится.
+// Ключ чата есть только в браузере человека. Через 90 дней без сообщений переписка удаляется.
+const HELP_TTL = 90 * 864e5, HELP_MAX = 200;
+const helpRange = t => ["hm~" + t + "~", "hm~" + t + "~~"];
+const helpMsgId = t => "hm~" + t + "~" + Date.now() + "~" + b64e(crypto.getRandomValues(new Uint8Array(6))).replace(/[^A-Za-z0-9]/g, "");
+async function helpDrop(env, t) {
+  await env.DB.prepare("DELETE FROM vaults WHERE id >= ? AND id < ? AND a='helpmsg'").bind(...helpRange(t)).run();
+  await env.DB.prepare("DELETE FROM vaults WHERE id >= 'hr~' AND id < 'hr~~' AND a='helpref' AND vault=?").bind(t).run();
+  await env.DB.prepare("DELETE FROM vaults WHERE id=?").bind("ht~" + t).run();
+}
+async function supportRoute(req, env, url) {
   const on = !!(env.TG_TOKEN && env.SUPPORT_CHAT);
-  if (req.method === "GET") return tgJson({ on });
+  const chat = url.searchParams.get("chat") || "", auth = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+  if (req.method === "GET" && !chat) return tgJson({ on, chat: on });
+  if (chat && !validIds(chat, auth)) return tgJson({ error: "forbidden" }, 403);
+  const row = chat ? await env.DB.prepare("SELECT a FROM vaults WHERE id=?").bind("ht~" + chat).first() : null;
+  const hash = chat ? await sha256hex(auth) : "";
+  if (row && row.a !== hash) return tgJson({ error: "forbidden" }, 403);
+  if (req.method === "GET") {
+    if (!row) return tgJson({ items: [] });
+    const r = await env.DB.prepare("SELECT v, vault FROM vaults WHERE id >= ? AND id < ? AND a='helpmsg' ORDER BY v LIMIT 500").bind(...helpRange(chat)).all();
+    return tgJson({ items: (r.results || []).map(x => ({ at: x.v, ...JSON.parse(x.vault) })) });
+  }
+  if (req.method === "DELETE") { if (row) await helpDrop(env, chat); return tgJson({ ok: true }); }
   if (req.method !== "POST") return tgJson({ error: "method" }, 405);
   if (!on) return tgJson({ error: "off" }, 503);
   if ((+req.headers.get("Content-Length") || 0) > 16000) return tooBig();
@@ -293,12 +316,42 @@ async function supportRoute(req, env) {
   const s = (v, n) => (typeof v === "string" ? v : "").replace(/[\u0000-\u0009\u000B-\u001F\u202A-\u202E\u2066-\u2069]/g, " ").trim().slice(0, n);
   const text = s(b && b.text, 2000), contact = s(b && b.contact, 120).replace(/\n/g, " ");
   if (b && b.site) return tgJson({ ok: true }); // скрытое поле заполняют только роботы
-  if (text.length < 5) return tgJson({ error: "bad body" }, 400);
-  if (rateHit("sp:" + clientIp(req), 5, 3600000) || rateHit("sp", 60, 3600000)) return tooMany();
+  if (text.length < (row ? 1 : 5)) return tgJson({ error: "bad body" }, 400);
+  if (rateHit("sp:" + clientIp(req), 12, 3600000) || rateHit("sp", 100, 3600000)) return tooMany();
+  let mid = "";
+  if (chat) {
+    if (row) { const n = await env.DB.prepare("SELECT COUNT(*) AS n FROM vaults WHERE id >= ? AND id < ? AND a='helpmsg'").bind(...helpRange(chat)).first(); if (n && n.n >= HELP_MAX) return tooMany(); }
+    else { // заодно убираем переписки, где давно тихо
+      const old = await env.DB.prepare("SELECT id FROM vaults WHERE id >= 'ht~' AND id < 'ht~~' AND v < ? LIMIT 20").bind(Date.now() - HELP_TTL).all();
+      for (const o of old.results || []) await helpDrop(env, o.id.slice(3));
+    }
+    await env.DB.prepare("INSERT INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET v=excluded.v").bind("ht~" + chat, hash, Date.now(), "", "").run();
+    mid = helpMsgId(chat);
+    await env.DB.prepare("INSERT INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)").bind(mid, "helpmsg", Date.now(), JSON.stringify({ text }), "").run();
+  }
   const topic = { q: "Вопрос", bug: "Не работает", pay: "Plus и оплата", idea: "Предложение" }[b.topic] || "Вопрос";
-  const msg = `📩 SHUT · ${topic} (${b.lang === "en" ? "en" : "ru"})\n\n${text}\n\nОтветить: ${contact || "контакт не указан"}`;
+  const msg = `📩 SHUT · ${row ? "Продолжение" : topic} (${b.lang === "en" ? "en" : "ru"})${chat ? " #" + chat.slice(0, 4).replace(/-/g, "_") : ""}\n\n${text}\n${contact ? "\nКонтакт: " + contact : ""}\n${chat ? "Чтобы ответить, нажмите «Ответить» на это сообщение." : contact ? "" : "Контакт не указан."}`.trim();
   const r = await fetch(`https://api.telegram.org/bot${env.TG_TOKEN}/sendMessage`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chat_id: String(env.SUPPORT_CHAT).trim(), text: msg, disable_web_page_preview: true }) }).catch(() => null);
-  return r && r.ok ? tgJson({ ok: true }) : tgJson({ error: "send" }, 502);
+  if (!r || !r.ok) { if (mid) await env.DB.prepare("DELETE FROM vaults WHERE id=?").bind(mid).run(); return tgJson({ error: "send" }, 502); }
+  if (chat) {
+    const j = await r.json().catch(() => null), n = j && j.result && j.result.message_id;
+    if (n) await env.DB.prepare("INSERT OR REPLACE INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)").bind("hr~" + n, "helpref", Date.now(), chat, "").run();
+  }
+  return tgJson({ ok: true });
+}
+// Ответ владельца: true — сообщение обработано и в список дел не идёт
+async function supportReply(env, chat, m, text) {
+  if (!env.SUPPORT_CHAT || chat !== String(env.SUPPORT_CHAT).trim() || !m.reply_to_message) return false;
+  const to = m.reply_to_message;
+  const ref = await env.DB.prepare("SELECT vault FROM vaults WHERE id=? AND a='helpref'").bind("hr~" + to.message_id).first();
+  if (!ref) { if (!/^(📩 SHUT|✓ Ответ отправлен в чат)/.test(to.text || "")) return false; await tgSend(env, chat, "Не отправлено. Нажмите «Ответить» на сам вопрос. Если не помогло, переписка удалена или вопрос пришёл без чата."); return true; }
+  const t = ref.vault;
+  if (!m.text) { await tgSend(env, chat, "Не отправлено: в чат поддержки можно ответить только текстом."); return true; }
+  await env.DB.prepare("UPDATE vaults SET v=? WHERE id=?").bind(Date.now(), "ht~" + t).run();
+  await env.DB.prepare("INSERT INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)").bind(helpMsgId(t), "helpmsg", Date.now(), JSON.stringify({ text: text.slice(0, 4000), us: 1 }), "").run();
+  await env.DB.prepare("INSERT OR REPLACE INTO vaults (id,a,v,vault,name) VALUES (?,?,?,?,?)").bind("hr~" + m.message_id, "helpref", Date.now(), t, "").run();
+  await tgSend(env, chat, "✓ Ответ отправлен в чат #" + t.slice(0, 4).replace(/-/g, "_"));
+  return true;
 }
 export default {
   async fetch(req, env) {
@@ -307,7 +360,7 @@ export default {
     { const u0 = new URL(req.url); if (u0.pathname === "/tg" || u0.pathname.startsWith("/tg/")) { try { return await tgRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
     { const u0 = new URL(req.url); if (u0.pathname === "/s") { try { return await shareRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
     { const u0 = new URL(req.url); if (u0.pathname === "/plus") { try { return await plusRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
-    { const u0 = new URL(req.url); if (u0.pathname === "/support") { try { return await supportRoute(req, env); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
+    { const u0 = new URL(req.url); if (u0.pathname === "/support") { try { return await supportRoute(req, env, u0); } catch { return new Response("error", { status: 500, headers: CORS }); } } }
     const url = new URL(req.url);
     const id = (url.searchParams.get("id") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
     const auth = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");

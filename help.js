@@ -10,27 +10,58 @@
     document.querySelectorAll("[data-ru]").forEach(o => { o.textContent = en() ? o.dataset.en : o.dataset.ru; });
   };
   setLang(get("vault.lang") || (/^(ru|be|uk|kk|ky|uz|tg|hy|az)\b/i.test(navigator.language || "") ? "ru" : "en"));
-  $("lang").onclick = () => { const l = en() ? "ru" : "en"; try { localStorage.setItem("vault.lang", l); } catch {} setLang(l); };
+  $("lang").onclick = () => { const l = en() ? "ru" : "en"; try { localStorage.setItem("vault.lang", l); } catch {} setLang(l); count = -1; load(); };
 
   // 12 слов подряд из словаря фраз — это секретная фраза: такое не отправляем никогда
   const words = new Set(self.BIP39_WORDS || []);
   const hasPhrase = t => { let n = 0; for (const w of t.toLowerCase().match(/[a-z]+/g) || []) { n = words.has(w) ? n + 1 : 0; if (n >= 10) return true; } return false; };
   const say = (t, cls) => { $("msg").textContent = t; $("msg").className = cls || ""; };
 
+  // Чат: номер и ключ лежат только в этом браузере, по ним сервер отдаёт переписку
+  const CH = "shut.help"; let chatOk = false, count = -1;
+  const thread = () => { try { const c = JSON.parse(get(CH)); return c && c.id && c.key ? c : null; } catch { return null; } };
+  const rnd = n => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=/g, "");
+  const call = (c, method, body) => fetch(API + (c ? "?chat=" + c.id : ""), { method, cache: "no-store", headers: { ...(c ? { Authorization: "Bearer " + c.key } : {}), ...(body ? { "Content-Type": "application/json" } : {}) }, body: body && JSON.stringify(body), referrerPolicy: "no-referrer" });
+  const paint = items => {
+    const has = items.length > 0; $("chat").hidden = !has; $("form").classList.toggle("more", has);
+    $("wait").hidden = !has || !!items[items.length - 1].us;
+    if (items.length === count) return; count = items.length;
+    $("log").replaceChildren(...items.map(m => {
+      const d = document.createElement("div"); d.className = "m" + (m.us ? " us" : "");
+      const w = document.createElement("small"); w.textContent = (m.us ? "SHUT" : T("Вы", "You")) + " · " + new Date(m.at).toLocaleString(en() ? "en-GB" : "ru-RU", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+      const t = document.createElement("p"); t.textContent = m.text; d.append(w, t); return d;
+    }));
+    $("log").scrollTop = $("log").scrollHeight;
+  };
+  const load = async () => { const c = thread(); if (!chatOk || !c) return; try { const r = await call(c, "GET"); if (r.ok) paint((await r.json()).items || []); } catch {} };
+  setInterval(() => { if (!document.hidden) load(); }, 20000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+  $("drop").onclick = async () => {
+    const c = thread(); if (!c || !confirm(T("Удалить переписку? Вернуть её будет нельзя.", "Delete this conversation? It cannot be restored."))) return;
+    try { const r = await call(c, "DELETE"); if (!r.ok) throw 0; localStorage.removeItem(CH); paint([]); say(T("Переписка удалена с сервера.", "The conversation was deleted from the server."), "ok"); }
+    catch { say(T("Не удалось удалить. Попробуйте позже.", "Could not delete. Try again later."), "err"); }
+  };
+
   // Пока сервер не умеет принимать вопросы, вместо формы показываем запасной способ связи
-  fetch(API, { cache: "no-store", referrerPolicy: "no-referrer" }).then(r => r.json()).then(j => { if (!j || j.on !== true) throw 0; $("form").hidden = false; $("other").hidden = true; }).catch(() => {});
+  fetch(API, { cache: "no-store", referrerPolicy: "no-referrer" }).then(r => r.json()).then(j => { if (!j || j.on !== true) throw 0; chatOk = j.chat === true; $("form").hidden = false; $("other").hidden = true; load(); }).catch(() => {});
 
   $("form").onsubmit = async e => {
     e.preventDefault();
-    const text = $("text").value.trim(), contact = $("contact").value.trim();
-    if (text.length < 5) { say(T("Напишите вопрос.", "Please write your question."), "err"); $("text").focus(); return; }
+    const text = $("text").value.trim(), contact = $("contact").value.trim(), more = count > 0;
+    if (text.length < (more ? 1 : 5)) { say(T("Напишите вопрос.", "Please write your question."), "err"); $("text").focus(); return; }
     if (hasPhrase(text + " " + contact)) { say(T("Похоже, в сообщении есть секретная фраза. Мы его не отправили. Уберите слова: никому их не показывайте.", "Your message seems to contain a secret phrase, so it was not sent. Remove the words and never show them to anyone."), "err"); return; }
     $("send").disabled = true; say(T("Отправляю…", "Sending…"));
     try {
-      const r = await fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, contact, topic: $("topic").value, lang: H.lang, site: $("site").value }), referrerPolicy: "no-referrer" });
+      let c = null;
+      if (chatOk) { c = thread(); if (!c) { c = { id: rnd(16), key: rnd(32) }; try { localStorage.setItem(CH, JSON.stringify(c)); } catch { c = null; } } } // без памяти браузера чат не сохранить: уйдёт обычным вопросом
+      const r = await call(c, "POST", { text, contact, topic: $("topic").value, lang: H.lang, site: $("site").value });
       if (r.status === 429) say(T("Слишком много сообщений подряд. Попробуйте через час.", "Too many messages in a row. Try again in an hour."), "err");
       else if (!r.ok) throw 0;
-      else { $("form").reset(); say(contact ? T("Вопрос отправлен. Ответим на указанный контакт.", "Sent. We will reply to the contact you gave.") : T("Вопрос отправлен. Контакта нет, поэтому ответить мы не сможем.", "Sent. There is no contact, so we cannot reply."), "ok"); }
+      else {
+        $("form").reset();
+        say(c ? T("Отправлено.", "Sent.") : contact ? T("Вопрос отправлен. Ответим на указанный контакт.", "Sent. We will reply to the contact you gave.") : T("Вопрос отправлен. Контакта нет, поэтому ответить мы не сможем.", "Sent. There is no contact, so we cannot reply."), "ok");
+        if (c) await load();
+      }
     } catch { say(T("Не удалось отправить. Текст сохранён в поле, попробуйте позже.", "Could not send. Your text is still here, try again later."), "err"); }
     $("send").disabled = false;
   };
