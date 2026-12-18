@@ -2097,3 +2097,13 @@ html:root body .dls a.dl:hover{background:rgba(255,255,255,.1)}
 .dls .dl b{font-size:18px}.dls .dl span{font-size:14px;color:#B4B9C1}.dls .off{opacity:.65}
 .l-foot .foot-meta a{color:inherit;text-decoration:underline}
 @media(max-width:860px){.shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin:0 -22px;padding:0 22px 8px}.shots figure{flex:0 0 62%;scroll-snap-align:center}.dls{grid-template-columns:1fr 1fr}}
+
+/* v307 демо-сейф и ссылки на новые страницы */
+html:is(.is-native,.is-app) .demo-link{display:none!important}
+html:root body a.pill.demo-link{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+html:root body .sec-more{margin:20px 0 0}.sec-more a{color:#C9CCD2;text-decoration:underline}
+html:root body .demo-bar{position:fixed;z-index:60;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 24px);padding:9px 9px 9px 18px;border-radius:22px;background:#F2F3F5;color:#0B0C0E;font-size:14px;line-height:1.35;box-shadow:0 12px 40px rgba(0,0,0,.5)}
+html:root body .demo-bar b{color:inherit}
+html:root body .demo-bar a{flex:none;padding:9px 16px;border-radius:999px;background:#0B0C0E;color:#F2F3F5;font-weight:600;text-decoration:none}
+html:root body .demo-bar button{flex:none;width:34px;height:34px;min-height:0;padding:0;border:0;border-radius:50%;background:none;color:#0B0C0E;box-shadow:none}
+@media(max-width:640px){html:root body .demo-bar{gap:8px;padding-left:14px;font-size:13px}html:root body .demo-bar a{padding:9px 12px}}

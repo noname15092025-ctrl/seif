@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ru" data-ru="Генератор надёжных паролей — SHUT" data-en="Strong password generator — SHUT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#060708">
+<title>Генератор надёжных паролей — SHUT</title>
+<meta name="description" content="Бесплатный генератор паролей: случайные символы, слова или PIN. Пароль создаётся в браузере и никуда не отправляется.">
+<link rel="canonical" href="https://noname15092025-ctrl.github.io/seif/generator.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SHUT">
+<meta property="og:url" content="https://noname15092025-ctrl.github.io/seif/generator.html">
+<meta property="og:title" content="Генератор надёжных паролей — SHUT">
+<meta property="og:description" content="Бесплатный генератор паролей: случайные символы, слова или PIN. Пароль создаётся в браузере и никуда не отправляется.">
+<meta property="og:image" content="https://noname15092025-ctrl.github.io/seif/site/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="shield.svg" type="image/svg+xml">
+<link rel="stylesheet" href="help.css?v=307">
+<script src="wordlist.js" defer></script>
+<script src="generator.js?v=307" defer></script>
+<script src="page.js?v=307" defer></script>
+</head>
+<body><main>
+<header><a href="./">SHUT</a><button type="button" id="lang">EN</button></header>
+<h1><span lang="ru">Генератор паролей</span><span lang="en">Password generator</span></h1>
+<p class="sub"><span lang="ru">Пароль создаётся в вашем браузере и никуда не отправляется.</span><span lang="en">The password is created in your browser and is not sent anywhere.</span></p>
+<fieldset class="pick"><label><input type="radio" name="mode" value="chars" checked><span lang="ru">Символы</span><span lang="en">Characters</span></label><label><input type="radio" name="mode" value="words"><span lang="ru">Слова</span><span lang="en">Words</span></label><label><input type="radio" name="mode" value="pin">PIN</label></fieldset>
+<div class="card"><output id="out"></output><p id="str" class="small"></p>
+<div class="row"><button type="button" class="fill" id="copy"><span lang="ru">Скопировать</span><span lang="en">Copy</span></button><button type="button" id="new"><span lang="ru">Другой</span><span lang="en">Another one</span></button></div>
+<label for="len"><span lang="ru">Длина</span><span lang="en">Length</span>: <b id="len-v"></b></label><input type="range" id="len">
+<div class="pick" id="sets"><label><input type="checkbox" id="up" checked>A–Z</label><label><input type="checkbox" id="low" checked>a–z</label><label><input type="checkbox" id="dig" checked>2–9</label><label><input type="checkbox" id="sym" checked>!@#</label></div>
+<p id="msg" role="status"></p></div>
+<section lang="ru"><h2>Какой пароль считать надёжным</h2><ul><li>Для сайтов: от 16 случайных символов, для каждого сайта свой.</li><li>Для пароля, который нужно помнить: 6 случайных слов. Их легче запомнить, а подобрать так же трудно.</li><li>PIN подходит только там, где число попыток ограничено: телефон, банковская карта.</li></ul><h2>Где хранить такие пароли</h2><p>Запомнить десятки случайных паролей невозможно. SHUT хранит их зашифрованными, и открыть сейф можете только вы.</p></section>
+<section lang="en"><h2>What makes a password strong</h2><ul><li>For websites: at least 16 random characters, different for every site.</li><li>For a password you must remember: 6 random words. They are easier to remember and just as hard to guess.</li><li>A PIN only fits where attempts are limited: a phone or a bank card.</li></ul><h2>Where to keep them</h2><p>Nobody can remember dozens of random passwords. SHUT keeps them encrypted, and only you can open the vault.</p></section><p class="row"><a class="fill" href="./"><span lang="ru">Создать сейф бесплатно</span><span lang="en">Create a free vault</span></a></p>
+<nav class="foot"><a href="./"><span lang="ru">На главную</span><span lang="en">Home</span></a><a href="generator.html"><span lang="ru">Генератор паролей</span><span lang="en">Password generator</span></a><a href="security.html"><span lang="ru">Как устроена защита</span><span lang="en">How protection works</span></a><a href="help.html"><span lang="ru">Помощь</span><span lang="en">Help</span></a></nav>
+</main></body></html>

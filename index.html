@@ -12,31 +12,43 @@
 <meta name="format-detection" content="telephone=no">
 <meta name="theme-color" content="#0A0A0A">
 <title>SHUT — хранилище</title>
-<link rel="icon" href="shield.svg?v=306" type="image/svg+xml">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=306">
+<meta name="description" content="Пароли, карты, задачи и заметки под замком из 12 слов. Всё шифруется на вашем устройстве. Бесплатно, без почты и рекламы.">
+<link rel="canonical" href="https://noname15092025-ctrl.github.io/seif/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SHUT">
+<meta property="og:url" content="https://noname15092025-ctrl.github.io/seif/">
+<meta property="og:title" content="SHUT — менеджер паролей, ключ от которого только у вас">
+<meta property="og:description" content="Пароли, карты, задачи и заметки под замком из 12 слов. Всё шифруется на вашем устройстве. Бесплатно, без почты и рекламы.">
+<meta property="og:image" content="https://noname15092025-ctrl.github.io/seif/site/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="shield.svg?v=307" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=307">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=306">
-<link rel="stylesheet" href="g2.css?v=306">
-<script src="plan.js?v=306" defer></script>
+<link rel="stylesheet" href="style.css?v=307">
+<link rel="stylesheet" href="g2.css?v=307">
+<script src="demo.js?v=307" defer></script>
+<script src="plan.js?v=307" defer></script>
 <script src="wordlist.js" defer></script>
 <script src="argon2.js" defer></script>
-<script src="xchacha.js?v=306" defer></script>
-<script src="md.js?v=306" defer></script>
-<script src="merge.js?v=306" defer></script>
-<script src="qr.js?v=306" defer></script>
-<script src="loyalty.js?v=306" defer></script>
-<script src="calendar.js?v=306" defer></script>
-<script src="datepicker.js?v=306" defer></script>
-<script src="app.js?v=306" defer></script>
-<script src="passkey.js?v=306" defer></script>
-<script src="notes-plus.js?v=306" defer></script>
-<script src="tasks-plus.js?v=306" defer></script>
-<script src="ux-plus.js?v=306" defer></script>
-<script src="devlink.js?v=306" defer></script>
-<script src="app-mode.js?v=306" defer></script>
-<script src="tg-inbox.js?v=306" defer></script>
-<script src="plus.js?v=306" defer></script>
-<script src="limits.js?v=306" defer></script>
+<script src="xchacha.js?v=307" defer></script>
+<script src="md.js?v=307" defer></script>
+<script src="merge.js?v=307" defer></script>
+<script src="qr.js?v=307" defer></script>
+<script src="loyalty.js?v=307" defer></script>
+<script src="calendar.js?v=307" defer></script>
+<script src="datepicker.js?v=307" defer></script>
+<script src="app.js?v=307" defer></script>
+<script src="passkey.js?v=307" defer></script>
+<script src="notes-plus.js?v=307" defer></script>
+<script src="tasks-plus.js?v=307" defer></script>
+<script src="ux-plus.js?v=307" defer></script>
+<script src="devlink.js?v=307" defer></script>
+<script src="app-mode.js?v=307" defer></script>
+<script src="tg-inbox.js?v=307" defer></script>
+<script src="plus.js?v=307" defer></script>
+<script src="limits.js?v=307" defer></script>
 </head>
 <body>
 <svg width="0" height="0" class="sprite" aria-hidden="true">
@@ -82,6 +94,7 @@
         <button class="pill big dark-btn" id="b-new" data-en="Create vault free">Создать сейф бесплатно</button>
         <button class="pill big outline" id="b-restore" data-en="Sign in with phrase">Войти по фразе</button>
         <button class="pill big outline" data-dl-start data-en="Sign in with QR code">Войти по QR-коду</button>
+        <a class="pill big outline demo-link" href="?demo=1" data-en="Try without signing up">Посмотреть без регистрации</a>
       </div>
     </div>
     <div class="hero-art rise d2" aria-hidden="true">
@@ -166,12 +179,13 @@
       <p class="eyebrow accent-eye" data-en="AN HONEST WARNING">ЧЕСТНОЕ ПРЕДУПРЕЖДЕНИЕ</p>
       <h2 class="l-h2 big" data-en-html="Forgot the phrase and password? The data is gone. <span class=&quot;muted2&quot;>Not a bug — it's protection.</span>">Забыли фразу и пароль? Данные не вернуть. <span class="muted2">Это не баг — это защита.</span></h2>
       <button class="pill big accent-btn" id="b-new3" data-en="Got it, let's create a safe">Понятно, создаём сейф</button>
+      <p class="sec-more"><a href="security.html" data-en="How protection works">Как устроена защита</a></p>
     </div>
   </section>
 
   <footer class="l-foot">
     <span class="wordmark">SHUT</span>
-    <span class="foot-meta"><a href="help.html" data-en="Help and contact">Помощь и связь</a> · <a href="privacy.html" data-en="Privacy">Конфиденциальность</a></span>
+    <span class="foot-meta"><a href="generator.html" data-en="Password generator">Генератор паролей</a> · <a href="security.html" data-en="How protection works">Как устроена защита</a> · <a href="help.html" data-en="Help and contact">Помощь и связь</a> · <a href="privacy.html" data-en="Privacy">Конфиденциальность</a></span>
     <span class="foot-meta" data-en="Open source · AES-256 · © SHUT">Открытый код · AES-256 · © SHUT</span>
   </footer>
 </section>
