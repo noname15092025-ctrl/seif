@@ -113,6 +113,7 @@ function renderNotes() {
   const preview = x => esc(notePlain(x.body).slice(0, 70)) || T("Пустая заметка", "Empty note");
   $("list").classList.toggle("tiles-mode", notesViewMode === "tiles");
   if (!list.length) { $("list").innerHTML = `<div class="empty">${all.length ? T("Ничего не найдено", "Nothing found") : T("Заметок пока нет. Нажмите «+ Заметка».", "No notes yet. Click “+ Note”.")}</div>`; renderNoteEditor(); return; }
+  if (notesViewMode === "tiles" && typeof iosNoteCard === "function" && iosNoteCard(list, $("list"), preview)) { renderNoteEditor(); return; }
   if (notesViewMode === "tiles") {
     $("list").innerHTML = list.map(x => `<a class="tile${x.id === selectedId ? " active" : ""}" data-id="${esc(x.id)}"><span class="tile-glow"></span><span class="tile-top"><span class="tile-ava">${esc(initial(x.title || "?"))}</span><span class="tile-type">${T("Заметка", "Note")}</span></span><span class="tile-mid"><span class="tile-n">${esc(x.title || T("Без названия", "Untitled"))}</span><span class="tile-u">${preview(x)}</span></span><span class="tile-bot"><span></span><span class="tile-d">${esc(relTime(x.updated))}</span></span></a>`).join("") + `<button class="tile tile-new" data-new-note><span class="tile-plus">+</span>${T("Новая заметка", "New note")}</button>`;
   } else {
@@ -159,7 +160,7 @@ const saveNote = debounce(saveNoteCore, 400);
 let noteSnap = null;
 async function noteDismiss() {
   const x = curNote();
-  const close = async () => { noteSnap = null; $("v-vault").classList.remove("show-detail"); await dropBlankNotes(); renderNav(); renderNotes(); };
+  const close = async () => { noteSnap = null; $("v-vault").classList.remove("show-detail"); await dropBlankNotes(); renderNav(); if (view === "notes") renderNotes(); };
   if (!x) return close();
   const nt = $("note-title") ? $("note-title").value : x.title, nb = $("note-body") ? $("note-body").value : x.body;
   const s = noteSnap && noteSnap.id === x.id ? noteSnap : { title: x.title || "", body: x.body || "" };
@@ -215,7 +216,7 @@ $("note-editor").addEventListener("click", async e => {
   const adl = e.target.closest("[data-note-att-dl]"); if (adl) { const x = curNote(); if (x && x.att) attDownload(x.att[+adl.dataset.noteAttDl]); return; }
   const adel = e.target.closest("[data-note-att-del]"); if (adel) { const x = curNote(); if (x && x.att) { x.att.splice(+adel.dataset.noteAttDel, 1); x.updated = Date.now(); await persist(); renderNoteEditor(); } return; }
   if (e.target.closest("[data-note-cancel]")) return noteDismiss();
-  if (e.target.closest("[data-note-back],[data-note-done]")) { await saveNoteCore(); const x = curNote(); if (x && x.draft && !isBlankDraft(x)) { delete x.draft; x.updated = Date.now(); await persist(); } noteSnap = null; $("v-vault").classList.remove("show-detail"); await dropBlankNotes(); renderNav(); renderNotes(); return; }
+  if (e.target.closest("[data-note-back],[data-note-done]")) { await saveNoteCore(); const x = curNote(); if (x && x.draft && !isBlankDraft(x)) { delete x.draft; x.updated = Date.now(); await persist(); } noteSnap = null; $("v-vault").classList.remove("show-detail"); await dropBlankNotes(); renderNav(); if (view === "notes") renderNotes(); return; }
   const mb = e.target.closest("[data-note-mode]"); if (mb) { noteMode = mb.dataset.noteMode; renderNoteEditor(); return; }
   const box = e.target.closest(".md-box"); // клик по чекбоксу в режиме просмотра — переключает в тексте
   if (box) {

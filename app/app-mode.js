@@ -607,6 +607,27 @@ function iosWallet(list, el, subline) {
       <button type="button" class="wl-add" data-act-new>+ ${loy ? T("Добавить карту", "Add card") : bank ? T("Добавить банковскую карту", "Add bank card") : T("Добавить", "Add")}</button></div></div>`;
   if (!gen && typeof paintBrands === "function") paintBrands(el);
 }
+/* Заметки: выбранная карточка крупно сверху, остальные стопкой внизу — те же классы и жесты, что в Сейфе */
+function iosNoteCard(list, el, preview) {
+  if (!document.documentElement.classList.contains("is-ios")) return false;
+  const x = list.find(y => y.id === wlSel); if (!x) return false;
+  const name = y => esc(y.title || T("Без названия", "Untitled"));
+  const text = String(x.body || "").split("\n").map(notePlain).join("\n").trim();
+  el.classList.remove("tiles-mode");
+  el.innerHTML = `<div class="wl wl-gen wl-notes has-sel"><div class="wl-sel">
+      <div class="wl-card big" data-wl-close><span class="wl-n">${name(x)}</span><span class="wl-date">${esc(relTime(x.updated))}</span><div class="wl-text">${esc(text) || T("Пустая заметка", "Empty note")}</div></div>
+      <div class="wl-acts">${text ? `<button type="button" class="wl-b" data-wl-note="${esc(x.id)}">${T("Копировать текст", "Copy text")}</button>` : ""}<button type="button" class="wl-b" data-id="${esc(x.id)}">${T("Открыть", "Open")}</button></div></div>
+    <div class="wl-stack">${list.filter(y => y !== x).map(y => `<button type="button" class="wl-card" data-wl="${esc(y.id)}"><span class="wl-n">${name(y)}</span><span class="wl-u">${preview(y)}</span></button>`).join("")}</div></div>`;
+  return true;
+}
+// Нажали на заметку в стопке — поднимаем её карточку; «Открыть» на карточке показывает заметку целиком
+document.addEventListener("click", e => {
+  if (!document.documentElement.classList.contains("is-ios") || view !== "notes") return;
+  const t = e.target.closest("#list.nstack > .tile[data-id]");
+  if (t) { e.stopPropagation(); wlSel = t.dataset.id; try { navigator.vibrate && navigator.vibrate(6); } catch {} render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+  const c = e.target.closest("[data-wl-note]"), x = c && entries.find(y => y.id === c.dataset.wlNote);
+  if (x) { e.stopPropagation(); copySecret(x.body); }
+}, true);
 document.addEventListener("click", e => {
   if (!document.documentElement.classList.contains("is-ios")) return;
   const c = e.target.closest("[data-wl]"); if (c) { e.stopPropagation(); wlSel = c.dataset.wl; try { navigator.vibrate && navigator.vibrate(6); } catch {} render(); window.scrollTo({ top: 0, behavior: "smooth" }); return; }
@@ -655,7 +676,7 @@ try { if (document.documentElement.classList.contains("is-ios") && !localStorage
 document.addEventListener("click", e => {
   if (!document.documentElement.classList.contains("is-ios")) return;
   const b = e.target.closest("[data-wl-cp]"); if (b) { e.stopPropagation(); const x = entries.find(y => y.id === b.dataset.wlId); const v = x && x[b.dataset.wlCp]; if (v) { copySecret(v); if (typeof markUsed === "function") markUsed(x); } return; }
-  const d = e.target.closest(".wl-acts .wl-b[data-id]"); if (d) { e.stopPropagation(); selectedId = d.dataset.id; clearForm(); showDetail(); document.getElementById("v-vault").classList.add("show-detail"); document.getElementById("detail").scrollTop = 0; }
+  const d = e.target.closest(".wl-acts .wl-b[data-id]"); if (d) { e.stopPropagation(); selectedId = d.dataset.id; if (view === "notes") { noteMode = "preview"; renderNotes(); document.getElementById("v-vault").classList.add("show-detail"); document.getElementById("detail").scrollTop = 0; return; } clearForm(); showDetail(); document.getElementById("v-vault").classList.add("show-detail"); document.getElementById("detail").scrollTop = 0; }
 }, true);
 /* v256: поиск-лупа раскрывается по нажатию */
 (() => {
@@ -796,7 +817,7 @@ document.addEventListener("click", e => {
   }, { capture: true });
   document.addEventListener("click", e => {
     if (!open()) return;
-    if (e.target.closest(".wl-card, .wl-acts, button, a, input, .bnav, .tabbar, nav, .app-mode-btn, .app-vsearch")) return;
+    if (e.target.closest(".wl-card, .wl-acts, button, a, input, .bnav, .tabbar, nav, .app-mode-btn, .app-vsearch, .cal-pop-ov, #modal")) return;
     close();
   });
 })();

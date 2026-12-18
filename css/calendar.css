@@ -410,6 +410,10 @@ html.is-ios:root body #v-vault .ag-h.ag-h span small { font-size: 12px !importan
 html.is-ios:root body #v-vault .ag-ev .ag-t.ag-t { color: #B8BEC6 !important; opacity: 1 !important; }
 html.is-ios:root body #v-vault .cm-wd.cm-wd { font-size: 12px !important; color: #A4ABB5 !important; }
 html.is-ios:root body #v-vault .cm-cell.out .cm-dn.cm-dn { color: #8B929C !important; opacity: 1 !important; }
+html.is-ios:root body #v-vault #list .wl-notes .wl-card.big.big { height: auto !important; min-height: 224px !important; max-height: max(224px, calc(100dvh - 430px)) !important; aspect-ratio: auto !important; justify-content: flex-start !important; gap: 4px !important; }
+.wl-notes .wl-date { font-size: 13px; color: #A4ABB5; }
+.wl-notes .wl-text { flex: 1 1 auto; min-height: 0; width: 100%; margin-top: 10px; overflow-y: auto; overscroll-behavior: contain; font-size: 15px; line-height: 1.5; color: #D3D6DB; white-space: pre-wrap; overflow-wrap: anywhere; }
+html.is-ios:root body #v-vault #list .wl-notes .wl-acts .wl-b[data-id]:not(:only-child) { grid-column: auto; }
 html.is-ios:root body .wl-card.big .wl-pw { display: flex; align-items: center; gap: 10px; margin-top: 6px; padding: 0; background: none; border: 0; color: rgba(255,255,255,.92); font: 600 15px/1.3 ui-monospace,SFMono-Regular,Menlo,monospace; letter-spacing: .06em; text-align: left; max-width: 100%; cursor: pointer; position: relative; z-index: 2; }
 html.is-ios:root body .wl-card.big .wl-pw .wl-pw-v { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 html.is-ios:root body .wl-card.big .wl-pw svg { flex: 0 0 18px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; opacity: .75; }

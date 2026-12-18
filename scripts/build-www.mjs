@@ -30,6 +30,7 @@ const INCLUDE = [
   "security.html",
   "help.html",
   "help.js",
+  "support.js",
   "help.css",
   "privacy.html",
   "manifest.webmanifest",
