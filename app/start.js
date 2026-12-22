@@ -18,6 +18,7 @@ function closeOverlays() {
 function lock() {
   clearSession(); closeOverlays();
   vaultKey = null; entries = []; selectedId = null; view = "vault"; breached = new Map(); totpKeys.clear();
+  const cp = $("copied"); $("detail").appendChild(cp); cp.classList.add("hidden"); // плашка «Скопировано» живёт внутри карточки: спасаем её до очистки, иначе после входа записи не откроются
   $("list").innerHTML = ""; $("detail-view").innerHTML = ""; $("search").value = ""; $("audit-body").innerHTML = ""; $("import-body").innerHTML = ""; importRows = [];
   clearForm();
   // замок: сразу экран ввода мастер-пароля этого профиля (и на сайте, и в приложении), а не стартовая страница

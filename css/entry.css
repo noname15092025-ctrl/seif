@@ -84,7 +84,7 @@ html:root body #detail-view .d-title { font-size: 32px !important; font-weight: 
 .totp-code { font-size: 22px; font-weight: 600; letter-spacing: .08em; }
 .totp-left { font-size: 12px; color: var(--muted); margin-right: 6px; }
 .totp-code { font-family: ui-monospace,"SF Mono",Menlo,Consolas,monospace !important; }
-.totp-code { color: #111; }
+.totp-code { color: #F2F3F5; }
 #form-card .d-head { margin-bottom: 24px; }
 html:root body #form-card input:focus, html:root body #form-card textarea:focus { border-color: rgba(255,255,255,.35) !important; outline: none !important; }
 html:root body #form-card #type-tabs { display: flex !important; flex-wrap: wrap !important; gap: 6px !important; background: transparent !important; border: 0 !important; padding: 0 !important; box-shadow: none !important; }
