@@ -3,8 +3,8 @@
    Новое правило пишите в файл своего раздела, рядом с похожими; старое правьте на месте, а не перекрывайте новым. */
 
 /* ---------- Для всех экранов ---------- */
-:root, [data-theme="dark"] { --bg: #0A0A0A; --side: #0f0f0f; --panel: #111; --panel2: #141414; --hover: #151515; --line: #1f1f1f; --line2: #262626; --line3: #2a2a2a; --text: #F5F5F4; --soft: #A8A29E; --muted: #78716C; --faint: #57534E; --inv: #0A0A0A; --accent: #FF3B2F; --accent-soft: rgba(255,59,47,.30); --ring: rgba(255,59,47,.20); --block: #F5F5F4; --block-text: #0A0A0A; --block-soft: #44403C; --block-line: #D6D3D1; }
-[data-theme="light"] { --bg: #ffffff; --side: #f7f7f5; --panel: #ffffff; --panel2: #f7f7f5; --hover: rgba(55,53,47,.06); --line: #ededec; --line2: #e4e3e0; --line3: #d9d8d4; --text: #37352f; --soft: #6b6a65; --muted: #9b9a97; --faint: #b6b5b1; --inv: #ffffff; --accent: #FF3B2F; --accent-soft: rgba(255,59,47,.14); --ring: rgba(255,59,47,.18); --block: #37352f; --block-text: #ffffff; --block-soft: #d3d2ce; --block-line: #4a4844; }
+:root, [data-theme="dark"] { --bg: #0A0A0A; --side: #0f0f0f; --panel: #111; --panel2: #141414; --hover: #151515; --line: #1f1f1f; --line2: #262626; --line3: #2a2a2a; --text: #F5F5F4; --soft: #A8A29E; --muted: #78716C; --faint: #57534E; --inv: #0A0A0A; --accent: #FF3B2F; --ring: rgba(255,59,47,.20); }
+[data-theme="light"] { --bg: #ffffff; --side: #f7f7f5; --panel: #ffffff; --panel2: #f7f7f5; --hover: rgba(55,53,47,.06); --line: #ededec; --line2: #e4e3e0; --line3: #d9d8d4; --text: #37352f; --soft: #6b6a65; --muted: #9b9a97; --faint: #b6b5b1; --inv: #ffffff; --accent: #FF3B2F; --ring: rgba(255,59,47,.18); }
 * { box-sizing: border-box; }
 body { margin: 0; min-height: 100vh; font: 15px/1.55 Inter, "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
 [hidden], .hidden { display: none !important; }
@@ -60,7 +60,7 @@ html.is-app *::-webkit-scrollbar { display: none; width: 0; height: 0; }
 html.is-app, html.is-app body { overscroll-behavior: none; }
 html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
 html.is-ios, html.is-ios body, html.is-ios .app-prof { -webkit-overflow-scrolling: touch; overscroll-behavior-y: contain; }
-:root { --display: "Unbounded","Arial Black","Segoe UI Black",system-ui,sans-serif; --cream: #F2F1EC; --ink: #0B0B0C; --d-bg: #0B0B0C; --d-olive: #0B0C0E; --d-paper: #F1F1F3; --d-card: #FFFFFF; --d-ink: #111111; --d-soft: #6E6E74; --d-faint: #8A8A90; --d-line: #E2E2E6; --d-line2: #EEEEF1; --lime: #F2F3F5; --d-dim: #A7A7AD; --d-chip: #1C1C1E; --d-font: "Urbanist","Gabarito","Manrope","Plus Jakarta Sans","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif; --beige: #2A2A2E; --beige2: #202023; --beige-row: #2D2D31; --beige-line: #3A3A40; --pri1: #8FA3B8; --pri2: #E8B64A; --pri3: #E5484D; }
+:root { --display: "Unbounded","Arial Black","Segoe UI Black",system-ui,sans-serif; --cream: #F2F1EC; --ink: #0B0B0C; --d-bg: #0B0B0C; --d-olive: #0B0C0E; --d-paper: #F1F1F3; --d-card: #FFFFFF; --d-ink: #111111; --d-soft: #6E6E74; --d-faint: #8A8A90; --d-line: #E2E2E6; --d-line2: #EEEEF1; --lime: #F2F3F5; --d-chip: #1C1C1E; --d-font: "Urbanist","Gabarito","Manrope","Plus Jakarta Sans","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,"Helvetica Neue",Arial,sans-serif; --beige: #2A2A2E; --beige2: #202023; --beige-line: #3A3A40; --pri1: #8FA3B8; --pri2: #E8B64A; --pri3: #E5484D; }
 html.is-ios:root body { zoom: .94; }
 html.is-ios:root { background: #000 !important; }
 html.is-ios:root body, html.is-ios:root body>section:not(.hidden):not(.prof-win):not(#v-vault) { min-height: calc(100vh / .94) !important; min-height: calc(100dvh / .94) !important; }

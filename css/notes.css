@@ -182,7 +182,7 @@ html:root body .nf-chip { background: rgba(255,255,255,.04) !important; border: 
 .nh-diff .add { color: var(--lime); }
 .nh-diff .del { color: #E5706F; }
 .nh-title { margin: 0 0 8px; font-size: 20px; }
-html:root body .app { --lime: #F2F3F5; --accent: #F2F3F5; --accent-soft: rgba(255,255,255,.1); --ring: rgba(255,255,255,.25); color: #F2F3F5; }
+html:root body .app { --lime: #F2F3F5; --accent: #F2F3F5; --ring: rgba(255,255,255,.25); color: #F2F3F5; }
 .app-prof h2 { margin: 26px 6px 8px; font-size: 13px; font-weight: 500; color: #7D848D; letter-spacing: .02em; }
 html.is-glass .landing .pill.outline { background-color: rgba(255,255,255,.06) !important; border: 1px solid rgba(255,255,255,.10) !important; -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
 html.is-glass #v-vault .detail>#note-editor { -webkit-backdrop-filter: blur(24px) saturate(1.5); padding: 18px 22px 16px !important; box-shadow: 0 24px 70px rgba(0,0,0,.4) !important; }
