@@ -45,7 +45,7 @@ async function taskToggle(x) {
     await persist(); renderNav(); renderTasks();
     toast(T("Выполнено. Следующий раз: ", "Done. Next: ") + new Date(x.due + "T12:00").toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", { weekday: "short", day: "numeric", month: "short" }));
   } else {
-    x.done = !x.done; x.updated = Date.now(); await persist(); renderNav(); renderTasks();
+    x.done = !x.done; x.updated = Date.now(); await persist(); renderNav(); renderTasks(); if (x.done) mxDone(x.id);
   }
   if (typeof calScheduleNative === "function") calScheduleNative();
 }

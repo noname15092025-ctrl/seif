@@ -131,7 +131,7 @@ $("b-setpw").onclick = async e => {
     const bioRaw = raw.slice(); raw.fill(0); pendingKey = null;
     entries = JSON.parse(dec.decode(await open(vaultKey, store.get().vault))).map(migrateEntry);
     $("pw1").value = $("pw2").value = $("p-name").value = ""; meterPw1();
-    openVaultView();
+    openVaultView(); mxWin(T("Сейф готов", "Your vault is ready"));
     bioOffer(bioRaw, currentId).finally(() => bioRaw.fill(0));
   } catch (err) { $("setpw-err").textContent = T("Ошибка: ", "Error: ") + err.message; }
   busy(e.target, false, "");

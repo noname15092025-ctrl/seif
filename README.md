@@ -27,6 +27,7 @@ Zero-knowledge менеджер паролей в браузере. Всё ши�
   - основа: `core` (язык, окна, хранилище), `auth`, `sync`, `merge`, `start` (запуск и автоблокировка)
   - записи: `types`, `entry` (форма), `list`, `home`, `passgen`, `loyalty`, `transfer` (импорт и выгрузка), `settings`
   - заметки, задачи, календарь: `md`, `notes-plus`, `tasks-plus`, `calendar`, `datepicker`, `invite`
+  - движение и отклик на сайте: `motion` (стили `css/motion.css`; `?motion=0` — без него)
   - телефон: `app-mode` (вид приложения; дополняет `setView`, `setViewChrome`, `renderNotes`, `renderTasks`, `renderCalendar`)
   - прочее: `ux-plus` (голос, подсказки; дополняет `persist`, `syncPush`, `renderHome`, `openVaultView`), `passkey`, `devlink`, `qr`, `tg-inbox`, `plus`, `limits`, `demo`, `widget` (дела и выбранные заметки для виджетов iPhone), `help-win` (помощь внутри приложения; чат — `support.js`, общий со страницей помощи)
 - `plan.js` — переключатели бесплатной версии и Plus

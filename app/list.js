@@ -302,10 +302,11 @@ function renderDetail() {
 }
 function decryptInto(el, text) {
   el.innerHTML = ""; el.classList.add("revealed");
-  [...text].forEach((ch, i) => { const sp = document.createElement("span"); sp.className = "dc"; sp.textContent = ch; sp.style.animationDelay = Math.min(i, 24) * 0.05 + "s"; el.appendChild(sp); });
+  [...text].forEach((ch, i) => { const sp = document.createElement("span"); sp.className = "dc"; sp.textContent = ch; sp.style.animationDelay = Math.min(i, 24) * 0.012 + "s"; el.appendChild(sp); });
 }
 async function copySecret(text) {
   try { await navigator.clipboard.writeText(text); } catch { toast(T("Не удалось скопировать", "Copy failed")); return; }
+  mxCopied();
   const box = $("copied"), tm = $("copy-timer");
   if (!$("v-vault").classList.contains("hidden") && !$("detail-view").classList.contains("hidden")) {
     // плашка с таймером над карточкой
@@ -367,6 +368,6 @@ function openVaultView() {
   if (typeof calScheduleNative === "function") calScheduleNative();
   clearForm(); $("form-card").classList.add("hidden"); $("detail-view").classList.remove("hidden"); $("note-editor").classList.add("hidden"); $("v-vault").classList.remove("show-detail");
   if (purgeTrash()) persist();
-  renderNav(); render(); show("vault"); lastAct = Date.now(); hiddenAt = 0; resetIdle();
+  renderNav(); render(); show("vault"); mxOpen(); lastAct = Date.now(); hiddenAt = 0; resetIdle();
   if (pendingDeepView) { const v = pendingDeepView; pendingDeepView = null; openDeep(v); } // открыли из виджета
 }

@@ -1,0 +1,66 @@
+/* SHUT · Движение и отклик на сайте. Включается классом mx (app/motion.js); в приложениях из магазинов не действует.
+   Одно и то же движение — одна длительность и кривая. Двигаем только transform/scale/translate и opacity. */
+:root {
+  --dur-instant: 80ms;  /* частое: наведение */
+  --dur-fast: 150ms;    /* нажатие, переключатель */
+  --dur-base: 220ms;    /* окна, списки, подсказки */
+  --dur-slow: 320ms;    /* появление крупных блоков */
+  --ease-out: cubic-bezier(.22,1,.36,1);
+  --ease-in-out: cubic-bezier(.65,0,.35,1);
+}
+
+/* ---------- Исправления вида (не зависят от mx) ---------- */
+@media (min-width:1100px) {
+  html:root body #detail-view .d-head { flex-wrap: wrap; }
+  html:root body #detail-view .d-head>div:not(.d-hact) { min-width: 180px; }
+}
+
+/* ---------- Нажатие: кнопка чуть сжимается (на телефоне это уже есть) ---------- */
+html.mx:not(.is-app) button, html.mx:not(.is-app) :is(.pill,.g2-pill,.g2-tile,.dl,.nav-item) { transition: scale var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out), filter var(--dur-fast), background-color var(--dur-instant), border-color var(--dur-fast), color var(--dur-instant), opacity var(--dur-fast); }
+html.mx:not(.is-app) button:active:not(:disabled), html.mx:not(.is-app) :is(.pill,.g2-pill,.dl):active { scale: .97; }
+html.mx:not(.is-app) .g2-tile:active { scale: .985; }
+html.mx:not(.is-app) :is(.ib,.task-check,.cal-nav):active:not(:disabled) { scale: .9; }
+
+/* ---------- Окна растут из того места, куда нажали (--ox/--oy ставит motion.js) ---------- */
+html.mx:not(.is-app) :is(.cal-pop,.modal-box,.dp-pop,.sub-sheet) { transform-origin: var(--ox,50%) var(--oy,50%); animation: mxPop var(--dur-base) var(--ease-out) both; }
+html.mx:not(.is-app) :is(.cal-pop-ov,.modal) { animation: mxFade var(--dur-fast) ease-out both; }
+html.mx:not(.is-app) :is(.hs-pop,.wiki-pop):not(.hidden) { transform-origin: 50% 0; animation: mxPop var(--dur-fast) var(--ease-out) both; }
+
+/* ---------- Сообщение внизу: прежняя анимация сбивала его вправо от середины ---------- */
+html .toast { animation: mxToast var(--dur-base) var(--ease-out) both; }
+
+/* ---------- Быстрее: первый экран и показ пароля ---------- */
+html.mx .rise { animation-duration: var(--dur-slow); animation-timing-function: var(--ease-out); }
+html.mx .dc { animation-duration: var(--dur-fast); }
+
+/* ---------- Кнопка ждёт ответа: кружок рядом с текстом ---------- */
+html.mx:not(.is-ios) button[data-l]:disabled::before { content: ""; flex: none; width: 14px; height: 14px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: ulSpin .7s linear infinite; }
+
+/* ---------- Область нажатия больше самой кнопки, вид не меняется ---------- */
+html.mx:not(.is-app) :is(.task-check:not(.sm),.task-pri,.task-cal,.task-rep,.task-subs-b,.g2-link,.l-foot a,.sec-more a) { position: relative; }
+html.mx:not(.is-app) :is(.task-check:not(.sm),.task-pri,.task-cal,.task-rep,.task-subs-b,.g2-link,.l-foot a,.sec-more a)::before { content: ""; position: absolute; inset: -8px -6px; }
+html.mx:not(.is-app) #b-switch { position: relative; }
+html.mx:not(.is-app) #b-switch::before { content: ""; position: absolute; inset: -8px -6px; }
+html.mx:not(.is-app) .task-check:not(.sm)::before { inset: -11px -7px -11px -15px; }
+html.mx:not(.is-app) :is(.l-foot a,.sec-more a)::before { inset: -12px -3px; }
+
+/* ---------- Глубина карточек на главной: лёгкий наклон к курсору ---------- */
+@media (hover:hover) and (pointer:fine) {
+  html.mx .bento .tile { transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) !important; transition: transform var(--dur-base) var(--ease-out), box-shadow var(--dur-base) var(--ease-out) !important; }
+  html.mx .bento .tile:hover { box-shadow: 0 2px 6px rgba(0,0,0,.35), 0 22px 44px rgba(0,0,0,.45) !important; }
+}
+
+/* ---------- Сейф готов: одна отметка в конце пути ---------- */
+.mx-win { position: fixed; left: 50%; top: 50%; translate: -50% -50%; z-index: 90; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 28px 36px; border-radius: 28px; background: #1C1C1F; border: 1px solid rgba(255,255,255,.12); box-shadow: 0 30px 80px rgba(0,0,0,.6); color: #F2F3F5; font-size: 17px; font-weight: 600; }
+.mx-win svg { width: 64px; height: 64px; fill: none; stroke: #F2F3F5; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+
+@keyframes mxPop { from { opacity: 0; transform: scale(.95); } to { opacity: 1; transform: none; } }
+@keyframes mxToast { from { opacity: 0; translate: 0 12px; } to { opacity: 1; translate: 0 0; } }
+@keyframes mxFade { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---------- Меньше движения: оставляем только проявление ---------- */
+@media (prefers-reduced-motion:reduce) {
+  html.mx:not(.is-app) :is(.cal-pop,.modal-box,.dp-pop,.sub-sheet,.hs-pop,.wiki-pop):not(.hidden) { animation-name: mxFade; }
+  html.mx:not(.is-app) :is(button,.pill,.g2-pill,.g2-tile,.dl):active { scale: none !important; }
+  html.mx .bento .tile { transform: none !important; transition: none !important; }
+}
