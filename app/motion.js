@@ -1,9 +1,9 @@
 "use strict";
-/* SHUT · Движение и отклик на сайте (стили — css/motion.css). Только вид: данные и логика здесь не меняются.
+/* SHUT · Движение и отклик (стили — css/motion.css). Только вид: данные и логика здесь не меняются.
    Сравнить с прежним видом: ?motion=0 в адресе. Системная настройка «меньше движения» отключает всё, кроме проявления. */
 (() => {
   window.mxCopied = window.mxOpen = window.mxDone = window.mxWin = () => {};
-  if (window.Capacitor || /[?&]motion=0\b/.test(location.search)) return;
+  if (/[?&]motion=0\b/.test(location.search)) return;
   const root = document.documentElement, EASE = "cubic-bezier(.22,1,.36,1)", mq = matchMedia("(prefers-reduced-motion: reduce)");
   root.classList.add("mx");
   const go = (el, frames, o) => el && el.animate && !mq.matches ? el.animate(frames, { easing: EASE, ...o }) : null;

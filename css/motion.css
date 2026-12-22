@@ -1,4 +1,4 @@
-/* SHUT · Движение и отклик на сайте. Включается классом mx (app/motion.js); в приложениях из магазинов не действует.
+/* SHUT · Движение и отклик на сайте. Включается классом mx (app/motion.js).
    Одно и то же движение — одна длительность и кривая. Двигаем только transform/scale/translate и opacity. */
 :root {
   --dur-instant: 80ms;  /* частое: наведение */
@@ -22,9 +22,12 @@ html.mx:not(.is-app) .g2-tile:active { scale: .985; }
 html.mx:not(.is-app) :is(.ib,.task-check,.cal-nav):active:not(:disabled) { scale: .9; }
 
 /* ---------- Окна растут из того места, куда нажали (--ox/--oy ставит motion.js) ---------- */
-html.mx:not(.is-app) :is(.cal-pop,.modal-box,.dp-pop,.sub-sheet) { transform-origin: var(--ox,50%) var(--oy,50%); animation: mxPop var(--dur-base) var(--ease-out) both; }
-html.mx:not(.is-app) :is(.cal-pop-ov,.modal) { animation: mxFade var(--dur-fast) ease-out both; }
-html.mx:not(.is-app) :is(.hs-pop,.wiki-pop):not(.hidden) { transform-origin: 50% 0; animation: mxPop var(--dur-fast) var(--ease-out) both; }
+html.mx:not(.is-app) :is(.cal-pop,.modal-box,.dp-pop,.sub-sheet) { transform-origin: var(--ox,50%) var(--oy,50%); animation: mxPop var(--dur-base) var(--ease-out) backwards; }
+html.mx:not(.is-app) :is(.cal-pop-ov,.modal) { animation: mxFade var(--dur-fast) ease-out backwards; }
+html.mx:not(.is-app) :is(.hs-pop,.wiki-pop):not(.hidden) { transform-origin: 50% 0; animation: mxPop var(--dur-fast) var(--ease-out) backwards; }
+
+/* Фон окон плотный: пока окно проявляется, размытие под ним не работает, и страница просвечивала насквозь */
+html:root:not(.is-ios) body :is(.cal-pop,.modal-box,.dp-pop,.sub-sheet) { background: #1C1D21 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 
 /* ---------- Сообщение внизу: прежняя анимация сбивала его вправо от середины ---------- */
 html .toast { animation: mxToast var(--dur-base) var(--ease-out) both; }

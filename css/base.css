@@ -35,7 +35,7 @@ input[type=date], input[type=time] { color-scheme: dark; -webkit-appearance: non
 button, a, [role=button], label, .ib { touch-action: manipulation; }
 body { -webkit-tap-highlight-color: transparent; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 html, body { background: var(--d-bg) !important; color: #EDEDED; font-family: var(--d-font); overflow-x: hidden; }
-.app input[type=checkbox]:checked { background-color: var(--lime); border-color: var(--lime); background-image: url("check-ico.svg"); }
+.app input[type=checkbox]:checked { background-color: var(--lime); border-color: var(--lime); background-image: url("../check-ico.svg"); }
 .app input[type=checkbox]:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(242,243,245,.25); }
 html.is-app, html.is-app body { overscroll-behavior-y: none; }
 html.is-native body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
