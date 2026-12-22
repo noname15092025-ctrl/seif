@@ -45,7 +45,6 @@ html:root body .art-dial .g-door-in { width: min(100%,300px); }
 .auth-foot { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 12px; color: rgba(255,255,255,.45); }
 .accent-btn, .outline { border-radius: 999px; }
 .l-nav { gap: 4px; font-weight: 600; border-radius: 999px; padding: 6px; }
-.t-mut .lockbig { width: 52px; height: 52px; stroke: var(--lime); }
 .sec-block { padding: 72px; border-radius: 44px; display: block; text-align: center; grid-template-columns: none; position: relative; overflow: hidden; }
 .ap-bg { fill: none; stroke-width: 6; stroke: rgba(255,255,255,.14); }
 .ap-ticks { fill: none; stroke-width: 2; stroke-dasharray: 2 7; stroke: #1C1E22; }

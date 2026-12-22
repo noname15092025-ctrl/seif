@@ -83,7 +83,7 @@ html:root body .app .aw-d b { color: #F2F3F5 !important; font-weight: 400 !impor
 html:root body .app .aw-d.on { background: #F2F3F5 !important; }
 html:root body .app .aw-d.today b { color: #F2F3F5 !important; }
 html:root body .app .aw-d.on.today b, html:root body .app .aw-d.on b { color: #000 !important; }
-html.is-glass .landing .tile.t-dark, html.is-glass .landing .tile.t-mut { background-color: rgba(255,255,255,.05) !important; border: 1px solid rgba(255,255,255,.09) !important; border-top-color: rgba(255,255,255,.15) !important; -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); box-shadow: 0 20px 60px rgba(0,0,0,.35) !important; }
+html.is-glass .landing .tile.t-dark { background-color: rgba(255,255,255,.05) !important; border: 1px solid rgba(255,255,255,.09) !important; border-top-color: rgba(255,255,255,.15) !important; -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); box-shadow: 0 20px 60px rgba(0,0,0,.35) !important; }
 html.is-glass .landing .tile { border: 0 !important; outline: 0 !important; box-shadow: 0 20px 60px rgba(0,0,0,.30) !important; }
 html body .app .side .nav-item.ws.active .wsico { color: #000 !important; }
 .sv { --u: calc(100cqw / 320); container-type: inline-size; position: relative; display: block; aspect-ratio: 1; width: 320px; pointer-events: none; }
