@@ -226,10 +226,12 @@ $("list").onclick = async e => {
   if (e.target.closest("[data-copy-login]")) { const xi = entries.find(y => y.id === r.dataset.id); if (xi && xi.login) { copySecret(xi.login); markUsed(xi); } return; }
   if (e.target.closest("[data-copy-pass]")) { const xp = entries.find(y => y.id === r.dataset.id); if (xp && xp.pass) { copySecret(xp.pass); markUsed(xp); } return; }
   if (e.target.closest("[data-fav]")) { const xf = entries.find(y => y.id === r.dataset.id); if (xf) { xf.fav = !xf.fav; xf.updated = Date.now(); await persist(); renderNav(); render(); } return; }
-  selectedId = r.dataset.id; clearForm(); showDetail();
-  { const xs = entries.find(y => y.id === selectedId); if (xs && xs.type === "loyalty") markUsed(xs); } // карту открыли — значит, пользуются
-  $("list").querySelectorAll(".g2-row, .rrow, .tile, .lc-tile").forEach(x => x.classList.toggle("active", x.dataset.id === selectedId));
-  $("v-vault").classList.add("show-detail"); $("detail").scrollTop = 0;
+  mxMorph(r.dataset.id, true, () => {
+    selectedId = r.dataset.id; clearForm(); showDetail();
+    { const xs = entries.find(y => y.id === selectedId); if (xs && xs.type === "loyalty") markUsed(xs); } // карту открыли — значит, пользуются
+    $("list").querySelectorAll(".g2-row, .rrow, .tile, .lc-tile").forEach(x => x.classList.toggle("active", x.dataset.id === selectedId));
+    $("v-vault").classList.add("show-detail"); $("detail").scrollTop = 0;
+  });
 };
 const ib = (act, icon, label) => `<button type="button" class="ib" data-act="${act}" aria-label="${esc(label)}" title="${esc(label)}"><svg class="ic"><use href="#${icon}"/></svg></button>`;
 function field(label, valueHtml, actions = "", cls = "") { return `<div class="d-pair ${cls}"><p class="d-label">${label}</p><div class="d-field ${cls}"><span>${valueHtml}</span>${actions}</div></div>`; }

@@ -2,7 +2,8 @@
 /* SHUT · Движение и отклик (стили — css/motion.css). Только вид: данные и логика здесь не меняются.
    Сравнить с прежним видом: ?motion=0 в адресе. Системная настройка «меньше движения» отключает всё, кроме проявления. */
 (() => {
-  window.mxCopied = window.mxOpen = window.mxDone = window.mxWin = () => {};
+  window.mxCopied = window.mxOpen = window.mxDone = window.mxWin = window.mxMenu = () => {};
+  window.mxMorph = (id, open, update) => update();
   if (/[?&]motion=0\b/.test(location.search)) return;
   const root = document.documentElement, EASE = "cubic-bezier(.22,1,.36,1)", mq = matchMedia("(prefers-reduced-motion: reduce)");
   root.classList.add("mx");
@@ -30,6 +31,28 @@
   }))).observe(document.body, { childList: true });
   const modalEl = document.getElementById("modal");
   if (modalEl) new MutationObserver(() => { if (!modalEl.classList.contains("hidden")) origin(modalEl.firstElementChild); }).observe(modalEl, { attributes: true, attributeFilter: ["class"] });
+
+  // Карточка записи превращается в её страницу и обратно: у карточки, значка и названия одинаковые view-transition-name с двух сторон
+  let vt = null, named = [];
+  const unname = () => { named.forEach(el => { el.style.viewTransitionName = ""; }); named = []; };
+  const name = (box, ava, title) => [[box, "mx-card"], [box && box.querySelector(ava), "mx-ava"], [box && box.querySelector(title), "mx-title"]].forEach(([el, n]) => { if (el) { el.style.viewTransitionName = n; named.push(el); } });
+  window.mxMorph = (id, open, update) => {
+    if (!document.startViewTransition || mq.matches || root.classList.contains("is-app")) return update();
+    if (vt) vt.skipTransition();
+    const card = () => name(document.querySelector(`#list [data-id="${CSS.escape(id || "")}"]`), ".g2-ava, .tile-ava", ".g2-n, .tile-n, .lc-name");
+    const page = () => name(document.getElementById("detail-view"), ".d-head .ava", ".d-title");
+    unname(); open ? card() : page();
+    const t = vt = document.startViewTransition(() => { unname(); update(); open ? page() : card(); });
+    t.ready.catch(() => {}); t.finished.finally(() => { if (vt === t) { vt = null; unname(); } });
+  };
+  // Меню растёт из своей кнопки, пункты появляются по очереди
+  window.mxMenu = () => {
+    const side = document.querySelector("#v-vault .side"), b = document.getElementById("b-menu").getBoundingClientRect();
+    side.style.setProperty("--mx", Math.round(b.left + b.width / 2 - side.offsetLeft) + "px"); side.style.setProperty("--my", Math.round(b.top + b.height / 2 - side.offsetTop) + "px");
+    if (root.classList.contains("is-app") || !document.getElementById("v-vault").classList.contains("nav-open")) return;
+    [...side.querySelectorAll(".side-brand, .side-foot, .nav-item")].filter(el => el.offsetHeight).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top)
+      .forEach((el, i) => go(el, { opacity: [0, 1], translate: ["0 14px", "0 0"] }, { duration: 260, delay: 140 + i * 35, fill: "backwards" }));
+  };
 
   // Скопировали: значок на секунду становится галочкой
   window.mxCopied = () => {

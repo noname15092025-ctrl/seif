@@ -139,7 +139,7 @@ if ($("set-stay")) {
 addEventListener("keydown", e => {
   const ae = document.activeElement, inField = ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable);
   const inVault = !$("v-vault").classList.contains("hidden");
-  if (e.key === "Escape") { if (!$("form-card").classList.contains("hidden")) { closeForm(); } else if ($("v-vault").classList.contains("show-detail")) { if (noteBackBtn()) noteDismiss(); else $("v-vault").classList.remove("show-detail"); } return; }
+  if (e.key === "Escape") { if (!$("form-card").classList.contains("hidden")) { closeForm(); } else if ($("v-vault").classList.contains("show-detail")) { if (noteBackBtn()) noteDismiss(); else closeDetail(); } return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k" && inVault) { e.preventDefault(); setView("home"); $("search").value = ""; $("search").focus(); return; }
   if (inField) return;
   if (e.key === "/" && inVault) { e.preventDefault(); $("search").focus(); }

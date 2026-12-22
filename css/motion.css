@@ -9,7 +9,7 @@
 }
 
 /* ---------- Исправления вида (не зависят от mx) ---------- */
-@media (min-width:1100px) {
+@media (min-width:761px) {
   html:root body #detail-view .d-head { flex-wrap: wrap; }
   html:root body #detail-view .d-head>div:not(.d-hact) { min-width: 180px; }
 }
@@ -27,6 +27,24 @@ html.mx:not(.is-app) :is(.hs-pop,.wiki-pop):not(.hidden) { transform-origin: 50%
 
 /* Фон окон плотный: пока окно проявляется, размытие под ним не работает, и страница просвечивала насквозь */
 html:root:not(.is-ios) body :is(.cal-pop,.modal-box,.dp-pop,.sub-sheet) { background: #1C1D21 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ---------- Карточка записи ↔ её страница (имена ставит mxMorph) ---------- */
+::view-transition { pointer-events: none; }
+::view-transition-group(*) { animation-duration: .42s; animation-timing-function: var(--ease-out); }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .3s; }
+::view-transition-group(mx-card) { overflow: clip; border-radius: 24px; }
+::view-transition-old(mx-card), ::view-transition-new(mx-card) { height: 100%; object-fit: none; object-position: 0 0; }
+::view-transition-group(mx-ava), ::view-transition-group(mx-title) { z-index: 1; }
+::view-transition-old(mx-title), ::view-transition-new(mx-title) { width: auto; height: 100%; }
+
+/* ---------- Меню на узком окне: растёт из своей кнопки (--mx/--my ставит mxMenu) ---------- */
+@media (max-width:1099px) {
+  html:root:not(.is-app) body #v-vault.ws-vault #detail :is(#detail-view,#form-card):not(.hidden) { background: #1C1D21 !important; border-radius: 24px !important; }
+  ::view-transition-group(mx-card) { background: #1C1D21; }
+  html:root:not(.is-app) body .app aside.side { background: #1C1D21 !important; border: 1px solid rgba(255,255,255,.10) !important; border-radius: 28px !important; }
+  html.mx:root:not(.is-app) body .app aside.side { transform: none; transform-origin: var(--mx,0) var(--my,0); scale: .1; opacity: 0; visibility: hidden; transition: scale .3s var(--ease-out), opacity .2s ease-out, visibility 0s .3s; }
+  html.mx:root:not(.is-app) body .app.nav-open aside.side { scale: 1; opacity: 1; visibility: visible; transition: scale .45s var(--ease-out), opacity .15s ease-out; }
+}
 
 /* ---------- Сообщение внизу: прежняя анимация сбивала его вправо от середины ---------- */
 html .toast { animation: mxToast var(--dur-base) var(--ease-out) both; }
@@ -65,4 +83,5 @@ html.mx:not(.is-app) :is(.l-foot a,.sec-more a)::before { inset: -12px -3px; }
   html.mx:not(.is-app) :is(.cal-pop,.modal-box,.dp-pop,.sub-sheet,.hs-pop,.wiki-pop):not(.hidden) { animation-name: mxFade; }
   html.mx:not(.is-app) :is(button,.pill,.g2-pill,.g2-tile,.dl):active { scale: none !important; }
   html.mx .bento .tile { transform: none !important; transition: none !important; }
+  html.mx:root:not(.is-app) body .app aside.side.side { scale: none; transition: none; }
 }

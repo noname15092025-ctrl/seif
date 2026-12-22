@@ -181,13 +181,14 @@ async function closeForm() {
 }
 function showDetail() { $("form-card").classList.add("hidden"); $("detail-view").classList.remove("hidden"); renderDetail(); }
 $("b-new-entry").onclick = () => { if (view === "notes") return newNote(); if (view === "tasks") return taskNewPop(); if (view === "calendar") return calNew(); if (view !== "vault") { view = "vault"; filter = "all"; setViewChrome("vault"); renderNav(); render(); } clearForm(); showForm(); };
-if ($("b-menu")) $("b-menu").onclick = () => $("v-vault").classList.toggle("nav-open");
+if ($("b-menu")) $("b-menu").onclick = () => { $("v-vault").classList.toggle("nav-open"); mxMenu(); };
 $("v-vault").addEventListener("click", e => { if (e.target.classList.contains("nav-backdrop")) $("v-vault").classList.remove("nav-open"); });
 
-$("detail").addEventListener("click", e => { if (e.target === $("detail")) { if (!$("form-card").classList.contains("hidden")) closeForm(); else if (noteBackBtn()) noteDismiss(); else { $("detail-view").classList.remove("hidden"); $("v-vault").classList.remove("show-detail"); } } });
+$("detail").addEventListener("click", e => { if (e.target === $("detail")) { if (!$("form-card").classList.contains("hidden")) closeForm(); else if (noteBackBtn()) noteDismiss(); else closeDetail(); } });
+function closeDetail() { mxMorph(selectedId, false, () => { $("detail-view").classList.remove("hidden"); $("v-vault").classList.remove("show-detail"); }); }
 // Окно заметки закрываем так же, как кнопкой «Назад»: сохраняем написанное, а пустой черновик убираем
 function noteBackBtn() { return view === "notes" && $("v-vault").classList.contains("show-detail") ? document.querySelector("#note-editor [data-note-back]") : null; }
-document.addEventListener("click", e => { if (e.target.closest("[data-detail-back]")) { closeForm(); } });
+document.addEventListener("click", e => { if (e.target.closest("[data-detail-back]")) { $("form-card").classList.contains("hidden") ? closeDetail() : closeForm(); } });
 function startEdit(x) {
   editingId = x.id; formType = x.type;
   pwTrailInit(x);
