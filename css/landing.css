@@ -280,3 +280,13 @@ html:root body .dls a.dl.mine:hover { background: #fff; }
 .cf-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
 html:root body .cf-links .pill { display: inline-flex; align-items: center; height: 46px; padding: 0 20px; border-radius: 999px; font-size: 15px; text-decoration: none; }
 #b-new3 { margin-top: 32px; }
+
+/* ---------- Живая главная (app/landing.js) ---------- */
+html.live:root body #v-start .wordmark { color: transparent; background: radial-gradient(circle 220px at var(--gx,30%) var(--gy,50%),#fff,rgba(255,255,255,.16) 100%); -webkit-background-clip: text; background-clip: text; }
+@media (min-width:861px) {
+  .live #look .shots { perspective: 1500px; }
+  .live #look figure { transform: translateX(calc((1 - var(--p,1))*var(--i)*-88%)) translateY(calc(var(--i)*var(--i)*12px)) rotateY(calc(var(--i)*(4deg + 7deg*var(--p,1)))) rotateZ(calc(var(--i)*(1 - var(--p,1))*5deg)); }
+  .live #look figure img { transition: transform .5s cubic-bezier(.22,1,.36,1), box-shadow .5s; }
+  .live #look figure:hover { z-index: 2; }
+  .live #look figure:hover img { transform: translateY(-12px) scale(1.04); box-shadow: 0 40px 80px #000; }
+}
