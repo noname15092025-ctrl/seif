@@ -32,7 +32,7 @@
   }
   function bar() {
     const b = document.createElement("div"); b.className = "demo-bar"; b.setAttribute("role", "note");
-    b.innerHTML = `<span>${T("Это демо с выдуманными записями, ничего не сохраняется. Пароль: <b>demo</b>", "This is a demo with made-up entries, nothing is saved. Password: <b>demo</b>")}</span><a href="./">${T("Создать свой сейф", "Create my vault")}</a><button type="button" aria-label="${T("Скрыть", "Hide")}">✕</button>`;
+    b.innerHTML = `<span>${T("Демо: записи выдуманы, пароль <b>demo</b>", "Demo: made-up entries, password <b>demo</b>")}</span><a href="./">${T("Создать свой сейф", "Create my vault")}</a><button type="button" aria-label="${T("Скрыть", "Hide")}">✕</button>`;
     b.querySelector("button").onclick = () => b.remove(); document.body.appendChild(b);
   }
   addEventListener("DOMContentLoaded", async () => {

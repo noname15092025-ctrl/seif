@@ -179,8 +179,6 @@ html.lim-hide:root body .qa-mic:not(#_) { display: none !important; }
   html:root body .app.ws-home .g2-home-grid { grid-template-columns: minmax(290px,1.08fr) minmax(270px,.88fr) minmax(260px,.84fr); gap: 18px; }
   html:root body .app.ws-home .g2-vaultcard, html:root body .app.ws-home .g2-today, html:root body .app.ws-home .g2-calendar { min-height: 430px; }
   html:root body .app.ws-home .g2-calendar { display: flex; flex-direction: column; gap: 12px; }
-  html:root body .app.ws-home .g2-vaultcard .sv.g2-door-in { width: min(330px,58%) !important; right: -4% !important; }
-  html:root body .app.ws-home .g2-vc-txt { max-width: 62% !important; }
   html:root body .app.ws-home .g2-tiles { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 18px; }
   html:root body .app.ws-home .g2-tile { min-height: 150px; padding: 20px; border-radius: 22px; }
   html:root body .app:not(.ws-vault) .ws-head { max-width: none !important; width: auto !important; }
@@ -372,4 +370,12 @@ html.is-ios:root body #v-vault #list.nstack>.tile .tile-d.tile-d { font-size: 12
 @keyframes qaMic{0%,100%{box-shadow:0 0 0 0 rgba(255,255,255,.35)}50%{box-shadow:0 0 0 8px rgba(255,255,255,0)}}
 @supports (animation-timeline:view()) {
   @keyframes wlFlip{from{transform:perspective(900px) rotateX(-28deg) translateY(30px) scale(.94)}to{transform:none}}
+}
+@media (max-width:640px) {
+  html:not(.is-app) #b-qa { display: none !important; }
+}
+@media (min-width:641px) {
+  html:not(.is-app):root body .app.ws-home .g2-vaultcard .sv.g2-door-in { width: min(46%,184px) !important; right: 24px !important; top: 24px; transform: none; }
+  html:not(.is-app):root body .app.ws-home .g2-vaultcard .g2-vc-txt { max-width: none !important; }
+  html:not(.is-app) .app.ws-home :is(.g2-vc-badge,.g2-vc-main) { max-width: 44%; box-sizing: border-box; }
 }

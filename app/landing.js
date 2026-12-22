@@ -1,5 +1,5 @@
 "use strict";
-/* SHUT · Главная страница сайта: кнопка «Войти» и «шифрование на глазах» */
+/* SHUT · Главная страница сайта: «Войти», меню, «шифрование на глазах», клавиатура */
 (() => {
   $("b-login").onclick = () => store.all().length ? gotoUnlock() : $("b-restore").click();
 
@@ -13,4 +13,18 @@
     if (n === run) out.textContent = b64(iv) + b64(c);
   };
   inp.addEventListener("input", encrypt); encrypt();
+
+  // Меню на узком экране
+  const nav = document.querySelector(".l-nav"), bn = $("b-nav");
+  const menu = on => { nav.classList.toggle("open", on); bn.setAttribute("aria-expanded", on); };
+  document.addEventListener("click", e => menu(!!e.target.closest("#b-nav") && !nav.classList.contains("open")));
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { menu(false); bn.focus(); } });
+
+  // Ссылки-кнопки без адреса («Назад», «Отмена»…) доступны с клавиатуры
+  document.querySelectorAll("a:not([href])").forEach(a => { a.tabIndex = 0; a.setAttribute("role", "button"); });
+  document.addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("a[role=button]:not([href])")) { e.preventDefault(); e.target.click(); } });
+  // «Скачать»: своё устройство — первым и ярче
+  const ua = navigator.userAgent, os = /Android/.test(ua) ? "android" : /Windows/.test(ua) ? "windows" : /Macintosh/.test(ua) && navigator.maxTouchPoints < 2 ? "mac" : "";
+  const mine = os && document.querySelector(`.dl[data-os=${os}]`);
+  if (mine) { mine.classList.add("mine"); mine.parentElement.prepend(mine); }
 })();

@@ -262,3 +262,20 @@ html:root body .cipher input { width: 100%; padding: 0; border: 0; border-radius
   .cipher { grid-template-columns: 1fr; }
   .cipher>* { min-height: 0; }
 }
+
+/* ---------- Меню на узком экране ---------- */
+#b-nav { display: none; }
+@media (max-width:860px) {
+  #b-nav { display: inline-flex; align-items: center; order: 9; }
+  .landing .l-head { position: relative; z-index: 5; }
+  html:root body .l-nav.open { display: grid; position: absolute; top: calc(100% - 8px); left: 20px; right: 20px; padding: 10px; border-radius: 24px; background: #1C1D21 !important; box-shadow: 0 24px 60px #000, inset 0 0 0 1px rgba(255,255,255,.1) !important; }
+  .l-nav.open a { padding: 14px 16px; font-size: 17px; }
+}
+
+/* ---------- «Скачать» и ссылки доверия ---------- */
+.dl svg { width: 28px; height: 28px; margin-bottom: 10px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+html:root body .dls .dl.mine { background: #F2F3F5; color: #0B0C0E; }
+html:root body .dls a.dl.mine:hover { background: #fff; }
+.dls .dl.mine span { color: #4A4F57; }
+.compare-note a { color: #F2F3F5; text-decoration: underline; text-underline-offset: 3px; }
+#b-new3 { margin-top: 32px; }
