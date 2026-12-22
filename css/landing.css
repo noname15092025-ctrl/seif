@@ -277,5 +277,6 @@ html:root body .cipher input { width: 100%; padding: 0; border: 0; border-radius
 html:root body .dls .dl.mine { background: #F2F3F5; color: #0B0C0E; }
 html:root body .dls a.dl.mine:hover { background: #fff; }
 .dls .dl.mine span { color: #4A4F57; }
-.compare-note a { color: #F2F3F5; text-decoration: underline; text-underline-offset: 3px; }
+.cf-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+html:root body .cf-links .pill { display: inline-flex; align-items: center; height: 46px; padding: 0 20px; border-radius: 999px; font-size: 15px; text-decoration: none; }
 #b-new3 { margin-top: 32px; }
