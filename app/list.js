@@ -70,6 +70,23 @@ const subline = x => {
     default: return x.login || (x.url || "").replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") || TYPE_NAME(x.type);
   }
 };
+/* Записи одного сервиса стоят рядом: сервис — по адресу сайта, а без адреса — по названию («Instagram рабочий», «Мой инстаграм») */
+const SERVICE_RU = { "инстаграм": "instagram", "инстаграмм": "instagram", "инста": "instagram", "гугл": "google", "яндекс": "yandex", "ya": "yandex", "вконтакте": "vk", "вк": "vk", "фейсбук": "facebook", "телеграм": "telegram", "телеграмм": "telegram", "мейл": "mail", "майл": "mail", "ютуб": "youtube" };
+function groupByService(list) {
+  const site = s => { // mail.ru, e.mail.ru, https://e.mail.ru/login → mail
+    const m = /(?:^|[\s/@(])((?:[a-zа-я0-9-]+\.)+[a-zа-я]{2,})(?=$|[\s/:?#),])/i.exec(String(s || "").toLowerCase()); if (!m) return "";
+    const p = m[1].split("."), n = p.length > 2 && p[p.length - 1].length === 2 && /^(com?|org|net|gov|edu|ac)$/.test(p[p.length - 2]) ? 3 : 2;
+    return SERVICE_RU[p[p.length - n]] || p[p.length - n];
+  };
+  const byUrl = new Map(list.map(x => [x, site(x.url) || site(x.title)])), known = new Set([...byUrl.values(), ...Object.values(SERVICE_RU)]);
+  const groups = new Map();
+  for (const x of list) {
+    const words = (String(x.title || "").toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).map(w => SERVICE_RU[w] || w);
+    const k = byUrl.get(x) || words.find(w => known.has(w)) || words[0] || x.id;
+    if (!groups.has(k)) groups.set(k, []); groups.get(k).push(x);
+  }
+  return [...groups.values()].flat(); // порядок групп — по первой записи
+}
 function visibleList() {
   const q = $("search").value.toLowerCase(), sort = $("sort").value;
   const searchable = x => [x.title, x.login, x.note, x.category, x.url, ...Object.entries(x.f || {}).filter(([k]) => !["seed", "wpass", "key", "account", "number"].includes(k)).map(e => e[1]), ...(x.custom || []).filter(c => !c.s).flatMap(c => [c.k, c.v])].join(" ").toLowerCase();
@@ -83,8 +100,9 @@ function visibleList() {
   else if (filter === "trash") return list.sort((a, b) => b.deletedAt - a.deletedAt);
   else if (filter.startsWith("t:")) list = list.filter(x => x.type === filter.slice(2));
   else if (filter.startsWith("c:")) list = list.filter(x => x.category === filter.slice(2));
-  const cmp = { title: (a, b) => a.title.localeCompare(b.title), updated: (a, b) => b.updated - a.updated, used: (a, b) => (b.used || 0) - (a.used || 0), created: (a, b) => b.created - a.created }[sort];
-  return list.sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || cmp(a, b));
+  const cmp = { title: (a, b) => a.title.localeCompare(b.title, undefined, { numeric: true }), updated: (a, b) => b.updated - a.updated, used: (a, b) => (b.used || 0) - (a.used || 0), created: (a, b) => b.created - a.created }[sort];
+  list.sort((a, b) => (b.fav ? 1 : 0) - (a.fav ? 1 : 0) || cmp(a, b));
+  return sort === "title" ? groupByService(list) : list;
 }
 function render() {
   if (view === "home") return renderHome();

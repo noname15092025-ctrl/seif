@@ -589,7 +589,7 @@ let wlSel = null;
 function iosWallet(list, el, subline) {
   el.classList.remove("tiles-mode");
   const loy = filter === "t:loyalty", bank = filter === "t:card", gen = !loy && !bank;
-  const items = list.slice().sort((a, b) => (b.used || 0) - (a.used || 0) || String(a.title).localeCompare(String(b.title)));
+  const items = gen ? list : list.slice().sort((a, b) => (b.used || 0) - (a.used || 0) || String(a.title).localeCompare(String(b.title))); // пароли — в порядке, выбранном в списке «А → Я»
   if (wlSel && !items.some(x => x.id === wlSel)) wlSel = null;
   const num = x => String((x.f || {}).num || x.num || x.number || "");
   const last4 = x => num(x).replace(/\s/g, "").slice(-4);

@@ -85,3 +85,16 @@ html.mx:not(.is-app) :is(.l-foot a,.sec-more a)::before { inset: -12px -3px; }
   html.mx .bento .tile { transform: none !important; transition: none !important; }
   html.mx:root:not(.is-app) body .app aside.side.side { scale: none; transition: none; }
 }
+
+/* ---------- Блик по карточке (app/live.js) ---------- */
+.lv-glint { position: absolute; inset: 0; z-index: 3; overflow: hidden; border-radius: inherit; pointer-events: none; }
+.lv-glint::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg,transparent 35%,rgba(255,255,255,.17) 50%,transparent 65%); animation: lvGlint .8s ease-in-out var(--d,0ms) both; }
+#list :is(.g2-row,.tile,.lc-tile):has(>.lv-glint) { position: relative; }
+@keyframes lvGlint { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+
+/* ---------- Телефон: карточки «Заметок» — те же, что в «Сейфе» (общее «стекло» делало их прозрачными) ---------- */
+html.is-ios:root body #v-vault#v-vault #list#list.nstack>.tile { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.is-ios:root body #v-vault#v-vault #list#list.nstack>.tile:not(.tile-new) { background: linear-gradient(160deg,rgba(255,255,255,.16),rgba(255,255,255,0) 45%,rgba(0,0,0,.18)) #1c1d20 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.1),inset 0 1px 0 rgba(255,255,255,.08),0 -6px 14px rgba(0,0,0,.35) !important; }
+html.is-ios:root body #v-vault#v-vault #list#list.nstack>.tile.tile-new { background: rgba(255,255,255,.03) !important; box-shadow: none !important; }
+html.is-ios:root body #v-vault#v-vault #list#list.nstack>.tile .tile-n { font-size: 17px !important; line-height: 1.55 !important; }
+html.is-ios:root body #v-vault#v-vault #list#list.nstack>.tile .tile-u { color: #A4ABB5 !important; line-height: 1.3 !important; }
