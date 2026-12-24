@@ -7,14 +7,15 @@ if (self !== top) { try { top.location = self.location.href; } catch { document.
    - энтропия 128 бит → 12 слов (BIP39)
    - фраза → seed (PBKDF2-SHA512, 2048 итераций, стандарт BIP39) → vaultKey (HKDF-SHA256)
    - vaultKey шифрует все записи (AES-256-GCM)
-   - мастер-пароль → wrapKey (Argon2id: 19 МиБ, 2 прохода) → шифрует vaultKey на устройстве
+   - мастер-пароль → wrapKey (Argon2id: 46 МиБ, 2 прохода) → шифрует vaultKey на устройстве
    В localStorage лежат только зашифрованные данные. Ключи живут лишь в памяти вкладки.
+   Исключение — настройка «Оставаться в сейфе после обновления страницы» (по умолчанию выключена): тогда ключ сейфа до блокировки лежит в sessionStorage.
    ===================================================================== */
 
 const STORE = "seif.v2";
 let LOCK_IDLE_MS = 5 * 60 * 1000; const LOCK_HIDDEN_MS = 60 * 1000;
 try { const _al = localStorage.getItem("vault.autolock"); if (_al != null) LOCK_IDLE_MS = +_al; } catch {}
-const stayOn = () => { try { return (localStorage.getItem("vault.stay") ?? "1") === "1"; } catch { return true; } }; // по умолчанию обновление страницы не выкидывает из сейфа; просроченную вкладку закрывает tryResume
+const stayOn = () => { try { return (localStorage.getItem("vault.stay") ?? "0") === "1"; } catch { return false; } }; // по умолчанию выключено: ключ сейфа не должен лежать в sessionStorage. Если включено — просроченную вкладку закрывает tryResume
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 

@@ -147,6 +147,12 @@ let vaultKey = null;
   ok("Сноски: номер и список внизу", (() => { const h = H("Факт[^a] и ещё[^b].\n\n[^a]: Источник 1\n[^b]: Источник 2"); return h.includes('data-fn="1"') && h.includes('data-fn="2"') && h.includes("md-fns") && h.includes("Источник 2"); })());
   ok("HTML в тексте экранируется", !H("<script>alert(1)<\/script> <img src=x onerror=1>").includes("<script") && !H("<img src=x>").includes("<img"));
   ok("Опасная ссылка javascript: не превращается в ссылку", !H("[x](javascript:alert(1))").includes("href=\"javascript"));
+  ok("Ссылки не смешиваются с разметкой: атрибуты не добавить", ["[[[a](https://x) [b](https://x/onmouseover=window.x=1//)]]", "[[||x||]]", "[[`x`]]", "[a](https://x/(#тег)", "[a](https://x/[^1])", "[a](https://x/==b==)", "[a](https://x/[[onmouseover=window.x=1//]])", "[a](https://x/`onclick=1`)"].every(s => {
+    const t = document.createElement("template"); t.innerHTML = H(s);
+    return [...t.content.querySelectorAll("*")].every(e => e.getAttributeNames().every(n => ["class", "href", "target", "rel", "data-wiki", "data-tag", "data-fn", "tabindex", "title", "id"].includes(n)));
+  }));
+  ok("Адрес ссылки с == и ** не портится", H("[a](https://x/==b==?q=**c**)").includes('href="https://x/==b==?q=**c**"'));
+  ok("Оформление подписи и код рядом со ссылкой", H("**[[План|==мой==]]** `==к==`").includes("<mark>мой</mark></a></strong> <code>==к==</code>") && H("[**ж**](https://x)").includes("<strong>ж</strong></a>"));
   ok("Теги #работа", H("задача #работа").includes('data-tag="работа"'));
   eq("Теги собираются (без заголовков и кода)", mdTags("# Заголовок\nтекст #Дом и #работа\n```\n#нет\n```"), ["дом", "работа"]);
   eq("Ссылки собираются", mdLinks("[[A]] и [[b|подпись]] и [[A]]"), ["a", "b"]);

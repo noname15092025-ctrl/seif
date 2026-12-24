@@ -12,25 +12,28 @@ const mdEsc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").
 
 function mdInline(s, ctx) {
   ctx = ctx || {};
-  const code = [];
-  s = mdEsc(s).replace(/`([^`]+)`/g, (m, c) => { code.push(c); return "\u0000" + (code.length - 1) + "\u0000"; });
+  // Код и открывающие теги ссылок сразу прячем за метками \0n\0: иначе следующие замены вставят свои кавычки внутрь атрибута,
+  // и текст заметки сможет дописать к ссылке обработчик (onmouseover=…). В атрибуты попадает только исходный экранированный текст.
+  const kept = [], keep = h => "\u0000" + (kept.push(h) - 1) + "\u0000";
+  const plain = t => t.replace(/\u0000(\d+)\u0000/g, (m, i) => kept[+i].startsWith("<code>") ? kept[+i].slice(6, -7) : "").replace(/<\/a>/g, "");
+  s = mdEsc(s).replace(/\u0000/g, "").replace(/`([^`]+)`/g, (m, c) => keep(`<code>${c}</code>`));
+  s = s.replace(/\[\[([^\]|\n]+)(?:\|([^\]\n]+))?\]\]/g, (m, t, label) => {
+    const title = plain(t).trim(), exists = ctx.noteExists ? ctx.noteExists(title.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&")) : true;
+    return keep(`<a class="md-wiki${exists ? "" : " missing"}" data-wiki="${title}" href="#">`) + (label || t).trim() + "</a>";
+  });
+  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, t, u) => keep(`<a href="${plain(u)}" target="_blank" rel="noopener noreferrer">`) + t + "</a>");
   s = s.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
   s = s.replace(/(^|[^*\w])\*([^*\n]+)\*/g, "$1<em>$2</em>");
   s = s.replace(/~~([^~]+)~~/g, "<del>$1</del>");
   s = s.replace(/==([^=\n]+)==/g, "<mark>$1</mark>");
   s = s.replace(/\|\|([^|\n]+)\|\|/g, '<span class="md-spoiler" tabindex="0" title="Показать">$1</span>');
-  s = s.replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, t, u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>`);
-  s = s.replace(/\[\[([^\]|\n]+)(?:\|([^\]\n]+))?\]\]/g, (m, t, label) => {
-    const title = t.trim(), exists = ctx.noteExists ? ctx.noteExists(title.replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"')) : true;
-    return `<a class="md-wiki${exists ? "" : " missing"}" data-wiki="${title}" href="#">${(label || t).trim()}</a>`;
-  });
   s = s.replace(/\[\^([^\]\s]+)\]/g, (m, id) => {
     if (!ctx.fn) return m;
     let n = ctx.fn.order.indexOf(id); if (n < 0) { ctx.fn.order.push(id); n = ctx.fn.order.length - 1; }
     return `<sup class="md-fn"><a href="#fn-${ctx.fn.uid}-${n + 1}" data-fn="${n + 1}">${n + 1}</a></sup>`;
   });
   s = s.replace(/(^|[\s(])#([\p{L}\p{N}_][\p{L}\p{N}_\-/]*)/gu, '$1<span class="md-tag" data-tag="$2">#$2</span>');
-  return s.replace(/\u0000(\d+)\u0000/g, (m, i) => `<code>${code[+i]}</code>`);
+  return s.replace(/\u0000(\d+)\u0000/g, (m, i) => kept[+i]);
 }
 
 /* ---------- формулы в таблицах ---------- */
