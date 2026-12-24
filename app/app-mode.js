@@ -17,6 +17,8 @@
   const H = document.documentElement;
   const applyMode = () => H.classList.toggle("is-app", !!native); // вид приложения — только в нативной сборке (или ?app=1), в браузере телефона — обычный сайт
   H.classList.toggle("is-native", native);
+  // На сайте страницу можно увеличить пальцами (WCAG 1.4.4), в приложении масштаб закреплён
+  if (native) { const vp = document.querySelector("meta[name=viewport]"); if (vp) vp.content += ", maximum-scale=1, user-scalable=no"; }
   try { const plat = window.Capacitor && Capacitor.getPlatform ? Capacitor.getPlatform() : ""; H.classList.toggle("is-ios", plat === "ios" || plat === "android" || /[?&](ios|android)=1\b/.test(location.search)); H.classList.toggle("is-android", plat === "android" || /[?&]android=1\b/.test(location.search)); } catch {}
   H.classList.add("is-glass"); // стеклянный стиль — и в приложении, и на сайте (на компьютере тоже)
   applyMode();
