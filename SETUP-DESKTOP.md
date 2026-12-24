@@ -30,7 +30,7 @@ https://github.com/noname15092025-ctrl/seif/releases/tag/desktop-latest
 
 ## Сборка на своём компьютере (необязательно)
 
-Нужен Node.js (LTS).
+Нужен Node.js 22.12 или новее. Приложение для Mac работает на macOS 13 и новее (требование Electron 45).
 ```bash
 node scripts/build-www.mjs
 cp -R www desktop/www && cp assets/icon-only.png desktop/icon.png

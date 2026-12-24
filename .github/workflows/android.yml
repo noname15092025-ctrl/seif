@@ -84,6 +84,7 @@ jobs:
   # Отдельно от сборки: право записи есть только здесь, пакеты npm тут не запускаются
   release:
     needs: build
+    if: github.ref == 'refs/heads/main' # проверочная сборка из другой ветки ничего не публикует
     runs-on: ubuntu-latest
     permissions:
       contents: write

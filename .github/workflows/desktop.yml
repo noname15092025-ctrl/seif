@@ -34,7 +34,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Файлы сайта → desktop/www
         shell: bash
@@ -64,6 +64,7 @@ jobs:
 
   release: # право записи есть только здесь, пакеты npm тут не запускаются
     needs: build
+    if: github.ref == 'refs/heads/main' # проверочная сборка из другой ветки ничего не публикует
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -87,7 +88,7 @@ jobs:
           ls -la out
           NOTES="Сборка ${{ github.run_number }} от $(date -u +'%Y-%m-%d %H:%M') UTC.
           Windows: SHUT-Setup.exe — установщик, SHUT-Portable.exe — без установки.
-          macOS: SHUT-mac.dmg (Intel и Apple Silicon). Первый запуск: правый клик по SHUT → «Открыть».
+          macOS 13 и новее: SHUT-mac.dmg (Intel и Apple Silicon). Первый запуск: правый клик по SHUT → «Открыть».
           Браузер: SHUT-extension.zip — расширение для Chrome, Edge и Brave."
           if gh release view desktop-latest >/dev/null 2>&1; then
             gh release upload desktop-latest out/* --clobber

@@ -13,8 +13,8 @@
     "dist:mac": "electron-builder --mac --publish never"
   },
   "devDependencies": {
-    "electron": "^33.2.0",
-    "electron-builder": "^25.1.8"
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
   },
   "build": {
     "appId": "app.shut.wallet",
@@ -38,7 +38,8 @@
       "target": [{ "target": "dmg", "arch": ["universal"] }],
       "icon": "icon.png",
       "category": "public.app-category.productivity",
-      "identity": null
+      "identity": null,
+      "minimumSystemVersion": "13.0"
     },
     "dmg": { "artifactName": "SHUT-mac.${ext}" }
   }
