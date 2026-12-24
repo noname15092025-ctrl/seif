@@ -24,7 +24,7 @@ jobs:
         include:
           - os: windows-latest
             target: win
-          - os: macos-latest
+          - os: macos-26-intel # на Apple Silicon не хватает машин
             target: mac
     runs-on: ${{ matrix.os }}
     steps:

@@ -85,7 +85,13 @@ jobs:
           mkdir -p screens
           xcrun simctl launch "$UDID" app.shut.wallet
           sleep 2;  xcrun simctl io "$UDID" screenshot screens/1-launch.png
-          sleep 10; xcrun simctl io "$UDID" screenshot screens/2-start.png
+          # симулятор бывает медленным: ждём, пока экран действительно появится (пустой снимок — около 70 КБ, готовый — больше 500)
+          loaded() { for i in $(seq 40); do sleep 5; xcrun simctl io "$UDID" screenshot "$1"; [ "$(wc -c < "$1")" -gt 200000 ] && return 0; done; return 1; }
+          loaded screens/2-start.png || { echo "::error::Приложение не показало стартовый экран за 3 минуты"; exit 1; }
+          # ушли в другое приложение и вернулись: защитная шторка должна исчезнуть
+          xcrun simctl launch "$UDID" com.apple.Preferences; sleep 10
+          xcrun simctl launch "$UDID" app.shut.wallet
+          loaded screens/4-return.png || { echo "::error::После возврата экран остался закрытым"; exit 1; }
           xcrun simctl openurl "$UDID" "shut://notes" || true
           sleep 4;  xcrun simctl io "$UDID" screenshot screens/3-after-link.png
 
