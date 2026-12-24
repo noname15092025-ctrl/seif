@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: desktop
@@ -29,6 +29,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # пакеты npm не должны видеть токен репозитория
 
       - uses: actions/setup-node@v4
         with:
@@ -48,7 +50,7 @@ jobs:
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
         run: |
-          npm install --no-audit --no-fund
+          npm ci --no-audit --no-fund
           npm run dist:${{ matrix.target }}
 
       - uses: actions/upload-artifact@v4
@@ -60,11 +62,15 @@ jobs:
             desktop/dist/SHUT-mac.dmg
           if-no-files-found: ignore
 
-  release:
+  release: # право записи есть только здесь, пакеты npm тут не запускаются
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # пакеты npm не должны видеть токен репозитория
       - uses: actions/download-artifact@v4
         with:
           path: out

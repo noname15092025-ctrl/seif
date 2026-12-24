@@ -17,7 +17,7 @@ on:
         default: false
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ios-${{ github.ref }}
@@ -29,6 +29,8 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # пакеты npm не должны видеть токен репозитория
       - run: |
           mkdir -p screens
           swiftc -D SHOT -o "$RUNNER_TEMP/widget-shot" scripts/widget-shot/main.swift native/ios-widget/ShutWidgetView.swift native/ios-widget/ShutNotesView.swift native/shut-keychain/ios/Sources/ShutKeychainPlugin/ShutWidgetStore.swift
@@ -44,13 +46,15 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # пакеты npm не должны видеть токен репозитория
 
       - uses: actions/setup-node@v4
         with:
           node-version: 22
 
       - name: Зависимости
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: iOS-проект из сайта
         run: |
@@ -113,10 +117,22 @@ jobs:
           name: SHUT-ios-ipa
           path: SHUT*.ipa
 
+  # Отдельно от сборки: право записи есть только здесь, пакеты npm тут не запускаются
+  release:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: SHUT-ios-*
+          merge-multiple: true
       - name: Выложить в Releases (ios-latest)
-        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           gh release view ios-latest >/dev/null 2>&1 || gh release create ios-latest --title "SHUT для iPhone" --notes "Неподписанный SHUT.ipa: установите через Sideloadly или AltStore (подписывают вашим Apple ID). Собран автоматически из main." --prerelease
-          gh release upload ios-latest SHUT.ipa SHUT-widget.ipa screens/2-start.png --clobber
+          gh release upload ios-latest SHUT.ipa SHUT-widget.ipa 2-start.png --clobber

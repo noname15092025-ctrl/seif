@@ -36,6 +36,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # пакеты npm не должны видеть токен репозитория
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -43,7 +45,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - name: Android-проект из сайта
         env:
           SHUT_RUN: ${{ github.run_number }}
@@ -142,11 +144,13 @@ jobs:
     timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # пакеты npm не должны видеть токен репозитория
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: xcodebuild -version
-      - run: npm install --no-audit --no-fund
+      - run: npm ci --no-audit --no-fund
       - name: iOS-проект из сайта
         env:
           SHUT_BUILD: ${{ github.run_number }}

@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: android-apk
@@ -21,6 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false # пакеты npm не должны видеть токен репозитория
 
       - uses: actions/setup-node@v4
         with:
@@ -32,7 +34,7 @@ jobs:
           java-version: 21
 
       - name: Зависимости
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Android-проект из сайта
         env:
@@ -79,9 +81,20 @@ jobs:
           name: SHUT-android
           path: SHUT.apk
 
+  # Отдельно от сборки: право записи есть только здесь, пакеты npm тут не запускаются
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: SHUT-android
       - name: Выложить в Releases
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
         run: |
           NOTES="Сборка ${{ github.run_number }} от $(date -u +'%Y-%m-%d %H:%M') UTC. Скачайте SHUT.apk на Android-телефоне и установите (разрешите установку из этого источника)."
           if gh release view android-latest >/dev/null 2>&1; then
