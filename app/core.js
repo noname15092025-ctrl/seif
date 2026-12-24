@@ -39,7 +39,7 @@ function applyLang() {
   document.querySelectorAll("[data-lang-toggle]").forEach(b => b.textContent = lang === "en" ? "RU" : "EN");
   $("guide-ru").classList.toggle("hidden", lang === "en");
   $("guide-en").classList.toggle("hidden", lang !== "en");
-  document.title = T("SHUT — хранилище", "SHUT — storage");
+  document.title = T("SHUT — менеджер паролей с шифрованием на устройстве", "SHUT — zero-knowledge password manager");
   applyTypeLabels();
   if (vaultKey) { renderNav(); render(); }
   if (!$("v-unlock").classList.contains("hidden")) renderProfiles();
