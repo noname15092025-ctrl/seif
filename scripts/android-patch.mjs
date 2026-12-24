@@ -71,6 +71,7 @@ import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
+import android.view.WindowManager;
 
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -83,6 +84,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle state) {
         super.onCreate(state);
+        // Защита экрана: сейф нельзя снять на скриншот или запись, в списке недавних приложений вместо него пустая карточка
+        getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
         View content = findViewById(android.R.id.content);
         content.setBackgroundColor(Color.parseColor("#050506"));
         if (Build.VERSION.SDK_INT < 35) return;
@@ -101,7 +104,7 @@ public class MainActivity extends BridgeActivity {
 }
 `;
     await writeFile(mainAct, ma);
-    added.push("textZoom=100");
+    added.push("textZoom=100", "FLAG_SECURE");
   }
 }
 

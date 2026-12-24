@@ -4,7 +4,8 @@ import UIKit
 
 /// Файлы и печать. WKWebView в приложении не умеет ни скачивать файлы, ни печатать, поэтому:
 ///  - save: системное окно «Поделиться» (там же «Сохранить в Файлы»);
-///  - print: системное окно печати.
+///  - print: системное окно печати;
+///  - шторка: когда приложение уходит с экрана, закрывает его, чтобы записи не попали в снимок для переключателя приложений.
 /// Временный файл удаляется сразу после закрытия окна.
 @objc(ShutFilePlugin)
 public class ShutFilePlugin: CAPPlugin, CAPBridgedPlugin {
@@ -14,6 +15,35 @@ public class ShutFilePlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "print", returnType: CAPPluginReturnPromise)
     ]
+
+    private var shade: UIView?
+
+    override public func load() {
+        let nc = NotificationCenter.default
+        nc.addObserver(self, selector: #selector(shadeOn), name: UIApplication.willResignActiveNotification, object: nil)
+        nc.addObserver(self, selector: #selector(shadeOff), name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
+
+    @objc private func shadeOn() {
+        guard shade == nil, let win = bridge?.viewController?.view.window else { return }
+        let v = UIView(frame: win.bounds)
+        v.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        v.backgroundColor = UIColor(red: 11 / 255, green: 12 / 255, blue: 14 / 255, alpha: 1)
+        let t = UILabel()
+        t.text = "SHUT"
+        t.font = .systemFont(ofSize: 28, weight: .semibold)
+        t.textColor = UIColor(white: 1, alpha: 0.5)
+        t.translatesAutoresizingMaskIntoConstraints = false
+        v.addSubview(t)
+        NSLayoutConstraint.activate([t.centerXAnchor.constraint(equalTo: v.centerXAnchor), t.centerYAnchor.constraint(equalTo: v.centerYAnchor)])
+        win.addSubview(v)
+        shade = v
+    }
+
+    @objc private func shadeOff() {
+        shade?.removeFromSuperview()
+        shade = nil
+    }
 
     @objc func save(_ call: CAPPluginCall) {
         guard let b64 = call.getString("data"), let data = Data(base64Encoded: b64) else { call.reject("bad arguments", "args"); return }
