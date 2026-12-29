@@ -236,7 +236,7 @@
     const ov = document.createElement("div"); ov.className = "cal-pop-ov";
     ov.innerHTML = `<div class="cal-pop es-pop" role="dialog" aria-modal="true">
       <div class="cp-top"><span></span><button type="button" class="cp-x" data-es-x aria-label="${T("Закрыть", "Close")}">✕</button></div>
-      <div class="es-head"><i class="es-dot c-${e.color || 0}"></i><h2>${esc(e.title || T("Без названия", "(No title)"))}</h2></div>
+      <div class="es-head"><i class="es-dot c-${+e.color || 0}"></i><h2>${esc(e.title || T("Без названия", "(No title)"))}</h2></div>
       ${row(ico('<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>'), esc(when))}
       ${e.repeat && e.repeat !== "none" ? row(ico('<path d="M4 12a8 8 0 0 1 13.7-5.6L20 9M20 4v5h-5M20 12a8 8 0 0 1-13.7 5.6L4 15M4 20v-5h5"/>'), esc(REP[e.repeat] || e.repeat) + (e.until ? T(" до ", " until ") + esc(e.until) : "")) : ""}
       ${e.location ? row(ico('<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'), esc(e.location)) : ""}

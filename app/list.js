@@ -263,7 +263,7 @@ function renderDetail() {
   const show = T("Показать", "Show"), copy = T("Скопировать", "Copy"), dots = '<span class="dots">••••••••••••</span>';
   const changed = new Date(x.updated || x.created).toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long", year: "numeric" });
   let h = `<div class="d-head"><button class="ib back" data-detail-back aria-label="${T("Назад", "Back")}"><svg class="ic"><use href="#i-back"/></svg></button>
-    <span class="ava">${esc(initial(x.title))}</span><div><h2 class="d-title">${esc(x.title)}</h2><span class="d-meta">${TYPE_NAME(x.type)} · ${T("Изменено ", "Changed ")}${changed}</span></div><!--dhact--></div>`;
+    <span class="ava">${esc(initial(x.title))}</span><div><h2 class="d-title">${esc(x.title)}</h2><span class="d-meta">${esc(TYPE_NAME(x.type))} · ${T("Изменено ", "Changed ")}${changed}</span></div><!--dhact--></div>`;
   if (x.type === "loyalty" && x.f && x.f.num) {
     const svg = barcodeSvg(x.f.num, x.f.fmt);
     h += `<div class="lc-card" data-brand="${esc(x.title)}"><span class="lc-card-n">${esc(x.title)}</span>${x.f.holder ? `<span class="lc-card-h">${esc(x.f.holder)}</span>` : ""}</div>
@@ -332,10 +332,19 @@ async function copySecret(text) {
     // плашка с таймером над карточкой
     $("detail-view").querySelector(".d-head")?.after(box);
     box.classList.remove("hidden"); tm.classList.remove("run"); void tm.getBoundingClientRect(); tm.classList.add("run");
-  } else toast(T("Скопировано. Буфер очистится через 30 с", "Copied. Clipboard clears in 30 s"));
+  } else toast(T("Скопировано. Сотрём через 30 с или когда вернётесь сюда", "Copied. Cleared in 30 s or when you come back here"));
   clearTimeout(copySecret.t);
-  copySecret.t = setTimeout(() => { navigator.clipboard.writeText("").catch(() => {}); box.classList.add("hidden"); tm.classList.remove("run"); }, 30000);
+  clipDue = false;
+  copySecret.t = setTimeout(() => { clipClear(); box.classList.add("hidden"); tm.classList.remove("run"); }, 30000);
 }
+// Браузер не даёт менять буфер, пока человек в другой вкладке или программе. Тогда стираем сразу, как он вернётся.
+let clipDue = false;
+async function clipClear() {
+  clipDue = true;
+  try { await navigator.clipboard.writeText(""); clipDue = false; } catch {}
+}
+addEventListener("focus", () => { if (clipDue) clipClear(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden && clipDue) clipClear(); });
 async function markUsed(x) { x.used = Date.now(); await persist(); }
 $("detail-view").onclick = async e => {
   const btn = e.target.closest("[data-act]"); if (!btn) return;

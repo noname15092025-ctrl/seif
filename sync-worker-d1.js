@@ -56,7 +56,7 @@ const newVaultLimited = req => rateHit("n:" + clientIp(req), 10, 3600000);
 
 // Одноразовые ссылки «Поделиться»: зашифрованная запись лежит здесь, пока её не откроют один раз.
 // Ключ расшифровки остаётся в ссылке после «#» и сюда не попадает. Положить может только владелец сейфа.
-const SHARE_MAX = 200 * 1024, SHARE_TTL_MAX = 7 * 86400;
+const SHARE_MAX = 100 * 1024, SHARE_DAY = 40, SHARE_TTL_MAX = 7 * 86400;
 const shareJson = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 async function shareRoute(req, env, url) {
   const sid = (url.searchParams.get("s") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
@@ -74,6 +74,7 @@ async function shareRoute(req, env, url) {
     let body; try { body = JSON.parse(text); } catch { return shareJson({ error: "bad body" }, 400); }
     if (!body || !body.data) return shareJson({ error: "bad body" }, 400);
     const ttl = Math.max(60, Math.min(SHARE_TTL_MAX, Math.floor(+body.ttl || 86400)));
+    if (await dayCount(env, "s" + id) > SHARE_DAY || await dayCount(env, "si" + await ipHash(env, req)) > SHARE_DAY * 2) return tooMany(); // чтобы ссылками нельзя было заполнить базу
     await sharePut(env, sid, { data: body.data, exp: Date.now() + ttl * 1000 }, ttl);
     return shareJson({ ok: true });
   }
@@ -357,7 +358,7 @@ async function supportReply(env, chat, m, text) {
 // Приглашение, изменение и отмена уходят через Gmail владельца (скрипт gmail-script.js в script.google.com) или через Brevo.
 // Переменные воркера: MAIL_FROM — адрес отправителя; для Gmail — MAIL_HOOK (адрес скрипта) и MAIL_KEY (секрет), для Brevo — BREVO_KEY (секрет).
 // Отправить может только владелец сейфа. Адреса и встречи не сохраняются: в базе лежат счётчики за день (mq~) и хеши тех, кто отказался от писем (mx~).
-const MAIL_DAY_VAULT = 40, MAIL_DAY_TO = 12;
+const MAIL_DAY_VAULT = 30, MAIL_DAY_TO = 12, MAIL_DAY_IP = 30;
 const mailHook = env => /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(String(env.MAIL_HOOK || "").trim()) && env.MAIL_KEY ? String(env.MAIL_HOOK).trim() : "";
 const mailDay = env => mailHook(env) ? 95 : 280; // на всех пользователей: у Gmail 100 писем в день, у бесплатного Brevo 300
 const mailOn = env => !!(env.MAIL_FROM && (mailHook(env) || env.BREVO_KEY));
@@ -368,25 +369,40 @@ function icsFoldLine(line) { // не длиннее 75 байт в строке,
   for (const ch of line) { const b = en.encode(ch).length; if (n + b > 73) { out.push(cur); cur = " "; n = 1; } cur += ch; n += b; }
   out.push(cur); return out.join("\r\n");
 }
-async function mailCount(env, key) {
+async function dayCount(env, key) { // счётчик за день; общий для всех копий воркера, в отличие от RL
   const r = await env.DB.prepare("INSERT INTO vaults (id,a,v,vault,name) VALUES (?,'mq',1,'','') ON CONFLICT(id) DO UPDATE SET v=v+1 RETURNING v").bind("mq~" + new Date().toISOString().slice(0, 10) + "~" + key).first();
   return r ? r.v : 1;
 }
+// Адрес в сети храним только хешем с солью и только до конца дня
+const ipHash = async (env, req) => (await sha256hex(await mailSalt(env) + "|ip|" + clientIp(req))).slice(0, 32);
+// Новый сейф: отметка о времени создания. Первые сутки он не может отправлять письма — иначе сейфы создают ради рассылки.
+// У сейфов, созданных до появления отметки, её нет: они считаются старыми.
+const NEW_DAY = 20, NEW_WAIT = 864e5;
+async function newVault(env, req, id) { // false — с этого адреса сегодня создали слишком много сейфов
+  if (await dayCount(env, "n" + await ipHash(env, req)) > NEW_DAY) return false;
+  await env.DB.prepare("DELETE FROM vaults WHERE a='mq' AND id >= 'mq~' AND id < ?").bind("mq~" + new Date().toISOString().slice(0, 10)).run();
+  await env.DB.prepare("DELETE FROM vaults WHERE a='new' AND id >= 'n~' AND id < 'n~~' AND v < ?").bind(Date.now() - NEW_WAIT).run();
+  await env.DB.prepare("INSERT OR IGNORE INTO vaults (id,a,v,vault,name) VALUES (?,'new',?,'','')").bind("n~" + id, Date.now()).run();
+  return true;
+}
+const isNew = async (env, id) => { const r = await env.DB.prepare("SELECT v FROM vaults WHERE id=? AND a='new'").bind("n~" + id).first(); return !!r && Date.now() - r.v < NEW_WAIT; };
 async function mailSalt(env) { // случайная соль: по хешу нельзя проверить, чей это адрес
   const get = () => env.DB.prepare("SELECT vault FROM vaults WHERE id='mx~salt'").first();
   let r = await get();
   if (!r) { await env.DB.prepare("INSERT OR IGNORE INTO vaults (id,a,v,vault,name) VALUES ('mx~salt','mx',0,?,'')").bind(b64e(crypto.getRandomValues(new Uint8Array(24)))).run(); r = await get(); }
   return r.vault;
 }
+// Нажимаемой в письме бывает только ссылка на известный сервис видеозвонков: иначе письмом от SHUT заманивали бы на чужой сайт
+const MEET = /^(meet\.google\.com|([a-z0-9-]+\.)?zoom\.us|teams\.(microsoft|live)\.com|telemost\.yandex\.ru|telemost\.360\.yandex\.ru|meet\.jit\.si|([a-z0-9-]+\.)?webex\.com|whereby\.com|facetime\.apple\.com|([a-z0-9-]+\.)?ktalk\.ru|jazz\.sber\.ru|salutejazz\.ru)$/;
 // Проверка присланной встречи; null — данные неверные
 function mailEvent(b) {
-  const s = (v, n) => (typeof v === "string" ? v : "").replace(/[\u0000-\u001F\u007F\u2028\u2029\u202A-\u202E\u2066-\u2069]/g, " ").replace(/https?:\/\/\S*/gi, "").replace(/\s+/g, " ").trim().slice(0, n);
+  const s = (v, n) => (typeof v === "string" ? v : "").replace(/[\u0000-\u001F\u007F\u2028\u2029\u202A-\u202E\u2066-\u2069]/g, " ").replace(/https?:\/\/\S*/gi, "").replace(/([\p{L}\d-])[.\u3002\uFF0E\uFF61](?=\p{L}{2})/gu, "$1. ").replace(/\s+/g, " ").trim().slice(0, n);
   const day = /^\d{4}-\d\d-\d\d$/, time = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/, ok = v => typeof v === "string" && (b.allDay ? day : time).test(v) && !isNaN(Date.parse(b.allDay ? v : v + ":00Z"));
   if (!b || typeof b !== "object" || !["invite", "update", "cancel"].includes(b.kind)) return null;
   if (!ok(b.start) || !ok(b.end) || (b.rid && !ok(b.rid))) return null;
   if (typeof b.uid !== "string" || !/^[A-Za-z0-9+/=_-]{6,60}$/.test(b.uid)) return null;
   const tz = typeof b.tz === "string" && /^[A-Za-z0-9_+-]+(\/[A-Za-z0-9_+-]+){0,2}$/.test(b.tz) && b.tz.length < 50 ? b.tz : "UTC";
-  let meet = ""; try { const u = new URL(b.meet); if (u.protocol === "https:" && !u.username && u.href.length < 500) meet = u.href; } catch {}
+  let meet = ""; try { const u = new URL(b.meet); if (u.protocol === "https:" && !u.username && !u.port && u.href.length < 500 && MEET.test(u.hostname) && !/redirect/i.test(u.pathname)) meet = u.href; } catch {}
   return {
     kind: b.kind, uid: b.uid + "@shut", seq: Math.max(0, Math.min(99999, Math.floor(+b.seq) || 0)), allDay: !!b.allDay, start: b.start, end: b.end, rid: b.rid || "", tz, off: Math.max(-840, Math.min(840, Math.round(+b.off) || 0)),
     repeat: ["daily", "weekdays", "weekly", "monthly", "yearly"].includes(b.repeat) ? b.repeat : "", every: Math.max(1, Math.min(99, Math.floor(+b.every) || 1)), until: day.test(b.until || "") ? b.until : "",
@@ -428,9 +444,9 @@ function mailHtml(e, x, stop) {
   const t = (r, n) => e.en ? n : r, h = mailHtmlEsc, row = (k, v) => v ? `<tr><td style="padding:6px 16px 6px 0;color:#6b7078;vertical-align:top">${k}</td><td style="padding:6px 0;color:#15171a">${v}</td></tr>` : "", off = e.kind === "cancel";
   return `<!doctype html><html><body style="margin:0;padding:24px;background:#f3f4f6;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:1.5"><div style="max-width:520px;margin:0 auto;padding:28px;background:#fff;border-radius:16px">
 <p style="margin:0 0 6px;color:${off ? "#b3261e" : "#6b7078"}">${h(x.head)}</p><h1 style="margin:0 0 16px;font-size:22px;line-height:1.3;color:#15171a${off ? ";text-decoration:line-through" : ""}">${h(e.title)}</h1>
-<table style="border-collapse:collapse;font-size:15px">${row(t("Когда", "When"), h(x.when))}${row(t("Повтор", "Repeats"), h(x.rep))}${row(t("Где", "Where"), h(e.location))}${row(t("Видеовстреча", "Video call"), e.meet && !off ? `<a href="${h(e.meet)}" style="color:#1a56db;word-break:break-all">${h(e.meet)}</a>` : "")}${row(t("Организатор", "Organizer"), h(e.name))}</table>
+<table style="border-collapse:collapse;font-size:15px">${row(t("Когда", "When"), h(x.when))}${row(t("Повтор", "Repeats"), h(x.rep))}${row(t("Где", "Where"), h(e.location))}${row(t("Видеовстреча", "Video call"), e.meet && !off ? `<a href="${h(e.meet)}" style="color:#1a56db;word-break:break-all">${h(e.meet)}</a>` : "")}${row(t("Организатор", "Organizer"), e.name ? h(e.name) + `<br><span style="color:#6b7078;font-size:12px">${t("имя указал отправитель, SHUT его не проверяет", "name given by the sender, not verified by SHUT")}</span>` : "")}</table>
 <p style="margin:20px 0 0;color:#6b7078;font-size:13px">${off ? t("Откройте вложение, чтобы убрать встречу из календаря.", "Open the attachment to remove the event from your calendar.") : t("Откройте вложение, чтобы добавить встречу в календарь.", "Open the attachment to add the event to your calendar.")} ${t("Чтобы ответить, напишите организатору напрямую: ответы на это письмо он не увидит.", "To reply, contact the organizer directly: they will not see replies to this email.")}</p>
-<p style="margin:16px 0 0;padding-top:16px;border-top:1px solid #e5e7eb;color:#6b7078;font-size:12px">${t("Письмо отправлено из календаря SHUT по просьбе организатора.", "Sent from SHUT calendar at the organizer’s request.")} <a href="${h(stop)}" style="color:#6b7078">${t("Больше не получать такие письма", "Stop receiving these emails")}</a></p></div></body></html>`;
+<p style="margin:16px 0 0;padding-top:16px;border-top:1px solid #e5e7eb;color:#6b7078;font-size:12px">${t("Письмо отправлено из календаря SHUT по просьбе организатора. SHUT не просит в письмах пароли и секретную фразу.", "Sent from SHUT calendar at the organizer’s request. SHUT never asks for passwords or your secret phrase by email.")} <a href="${h(stop)}" style="color:#6b7078">${t("Больше не получать такие письма", "Stop receiving these emails")}</a></p></div></body></html>`;
 }
 const mailPage = (body, status) => new Response(`<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SHUT</title><style>body{font:17px/1.5 sans-serif;max-width:480px;margin:15vh auto;padding:0 20px;color:#15171a}button{font:inherit;padding:12px 22px;border:0;border-radius:99px;background:#15171a;color:#fff}</style>${body}</html>`,
   { status: status || 200, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer", "X-Robots-Tag": "noindex", "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" } });
@@ -454,15 +470,16 @@ async function mailRoute(req, env, url) {
   const e = mailEvent(b), to = [...new Set((Array.isArray(b && b.to) ? b.to : []).map(m => String(m).trim().toLowerCase()))];
   if (!e || !to.length || to.length > 20 || !to.every(m => m.length < 120 && /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(m))) return tgJson({ error: "bad body" }, 400);
   if (rateHit("ml:" + clientIp(req), 60, 3600000)) return tooMany();
-  const from = String(env.MAIL_FROM).trim(), salt = await mailSalt(env), x = mailText(e), res = {};
+  if (await isNew(env, id)) return tgJson({ res: Object.fromEntries(to.map(m => [m, "limit"])), wait: 1 }); // прежние версии приложения поймут как «лимит, попробуйте завтра»
+  const from = String(env.MAIL_FROM).trim(), who = await ipHash(env, req), salt = await mailSalt(env), x = mailText(e), res = {};
   for (const m of to) {
     const k = await sha256hex(salt + "|" + m);
     if (await env.DB.prepare("SELECT id FROM vaults WHERE id=?").bind("mx~" + k).first()) { res[m] = "stop"; continue; }
-    if (await mailCount(env, "v" + id) > MAIL_DAY_VAULT || await mailCount(env, "t" + k) > MAIL_DAY_TO) { res[m] = "limit"; continue; }
-    const all = await mailCount(env, "all");
+    if (await dayCount(env, "v" + id) > MAIL_DAY_VAULT || await dayCount(env, "mi" + who) > MAIL_DAY_IP || await dayCount(env, "t" + k) > MAIL_DAY_TO) { res[m] = "limit"; continue; }
+    const all = await dayCount(env, "all");
     if (all === 1) await env.DB.prepare("DELETE FROM vaults WHERE a='mq' AND id >= 'mq~' AND id < ?").bind("mq~" + new Date().toISOString().slice(0, 10)).run(); // вчерашние счётчики
     if (all > mailDay(env)) { res[m] = "limit"; continue; }
-    const html = mailHtml(e, x, url.origin + "/mail/stop?k=" + k), ics = b64e(new TextEncoder().encode(mailIcs(e, m, from))), name = e.name ? e.name + " · SHUT" : "SHUT", hook = mailHook(env);
+    const html = mailHtml(e, x, url.origin + "/mail/stop?k=" + k), ics = b64e(new TextEncoder().encode(mailIcs(e, m, from))), name = e.en ? "SHUT Calendar" : "Календарь SHUT", hook = mailHook(env);
     if (hook) { // скрипт отвечает через переадресацию, fetch проходит её сам
       const g = await fetch(hook, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key: String(env.MAIL_KEY).trim(), to: m, subject: x.subject, name, html, text: [x.head, e.title, x.when, x.rep, e.location, e.kind === "cancel" ? "" : e.meet].filter(Boolean).join("\n"), ics }) }).catch(() => null);
       const j = g && g.ok ? await g.json().catch(() => null) : null;
@@ -504,6 +521,7 @@ export default {
         const existing = await env.DB.prepare("SELECT a,v FROM vaults WHERE id=?").bind(id).first();
         if (!existing && newVaultLimited(req)) return tooMany(); // много новых сейфов с одного адреса — похоже на скрипт
         if (existing && existing.a !== authHash) return new Response("forbidden", { status: 403, headers: CORS });
+        if (!existing && !await newVault(env, req, id)) return tooMany();
         if (existing && typeof body.v === "number" && typeof existing.v === "number" && body.v < existing.v)
           return new Response(JSON.stringify({ conflict: true, v: existing.v }), { status: 409, headers: { ...CORS, "Content-Type": "application/json" } });
         await env.DB.prepare(
@@ -521,6 +539,7 @@ export default {
           await env.DB.prepare("DELETE FROM vaults WHERE id >= 'o~' AND id < 'o~~' AND a='plusown' AND vault=? AND v > 0").bind(id).run(); // покупки освобождаются для другого сейфа
           await env.DB.prepare("UPDATE vaults SET vault='' WHERE id >= 'o~' AND id < 'o~~' AND a='plusown' AND vault=?").bind(id).run(); // от возвращённых остаётся только отметка о возврате, без номера сейфа
           await env.DB.prepare("DELETE FROM vaults WHERE id=? AND a='plus'").bind("p~" + id).run();
+          await env.DB.prepare("DELETE FROM vaults WHERE id=? AND a='new'").bind("n~" + id).run();
           await env.DB.prepare("DELETE FROM vaults WHERE id=? AND a=?").bind(id, authHash).run();
         }
         return new Response("ok", { headers: CORS });

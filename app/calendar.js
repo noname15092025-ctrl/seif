@@ -145,7 +145,7 @@ function calAgendaHtml(a) {
     if (!occ.length && !tasks) continue;
     const head = cSameDay(d, today) ? T("Сегодня", "Today") : cSameDay(d, cAddDays(today, 1)) ? T("Завтра", "Tomorrow") : d.toLocaleDateString(cLoc(), { weekday: "long" });
     out.push(`<section class="ag-day${cSameDay(d, today) ? " today" : ""}"><header class="ag-h"><b>${d.getDate()}</b><span>${esc(head)}<small>${esc(d.toLocaleDateString(cLoc(), { month: "long" }))}</small></span></header>
-      <div class="ag-list">${occ.map(o => `<button type="button" class="ag-ev" data-occ="${esc(occKey(o))}"><span class="cal-dot c-${o.e.color || 0}"></span><span class="ag-t">${o.e.allDay ? T("весь день", "all day") : esc(cTimeLabel(o.s))}</span><span class="ag-n">${esc(o.e.title || T("Без названия", "(No title)"))}</span></button>`).join("")}${tasks}</div></section>`);
+      <div class="ag-list">${occ.map(o => `<button type="button" class="ag-ev" data-occ="${esc(occKey(o))}"><span class="cal-dot c-${+o.e.color || 0}"></span><span class="ag-t">${o.e.allDay ? T("весь день", "all day") : esc(cTimeLabel(o.s))}</span><span class="ag-n">${esc(o.e.title || T("Без названия", "(No title)"))}</span></button>`).join("")}${tasks}</div></section>`);
   }
   return `<div class="ag">${out.length ? out.join("") : `<p class="ag-empty">${T("В ближайшие 30 дней ничего не запланировано", "Nothing planned for the next 30 days")}</p>`}</div>`;
 }
@@ -157,7 +157,7 @@ function calTimeGrid(days) {
   const allday = days.map(d => {
     const ds = cDayStart(d), de = cAddDays(ds, 1);
     const evs = occ.filter(o => (o.e.allDay || o.en - o.s >= 864e5) && o.s < de && o.en > ds);
-    return `<div class="cg-ad" data-cal-allday="${cYmd(d)}">${evs.map(o => `<button type="button" class="cg-chip c-${o.e.color || 0}" data-occ="${esc(occKey(o))}">${esc(o.e.title || T("Без названия", "(No title)"))}</button>`).join("")}${calTaskChips(cYmd(d), "cg-chip")}</div>`;
+    return `<div class="cg-ad" data-cal-allday="${cYmd(d)}">${evs.map(o => `<button type="button" class="cg-chip c-${+o.e.color || 0}" data-occ="${esc(occKey(o))}">${esc(o.e.title || T("Без названия", "(No title)"))}</button>`).join("")}${calTaskChips(cYmd(d), "cg-chip")}</div>`;
   }).join("");
   const hours = Array.from({ length: 24 }, (_, h) => `<div class="cg-h"><span>${h ? cTimeLabel(new Date(2000, 0, 1, h)) : ""}</span></div>`).join("");
   const cols = days.map(d => {
@@ -175,7 +175,7 @@ function calTimeGrid(days) {
     const evHtml = placed.map(it => {
       const top = (it.s - ds) / 36e5 * CAL_HOUR_PX, h = Math.max(20, (it.en - it.s) / 36e5 * CAL_HOUR_PX - 2);
       const short = it.en - it.s <= 45 * 6e4;
-      return `<button type="button" class="cg-ev c-${it.o.e.color || 0}${short ? " short" : ""}" data-occ="${esc(occKey(it.o))}" data-top="${top}" data-h="${h}" data-col="${it.col}" data-n="${it.n}">
+      return `<button type="button" class="cg-ev c-${+it.o.e.color || 0}${short ? " short" : ""}" data-occ="${esc(occKey(it.o))}" data-top="${top}" data-h="${h}" data-col="${it.col}" data-n="${it.n}">
         <b>${esc(it.o.e.title || T("Без названия", "(No title)"))}</b><span class="cg-t">${esc(cTimeLabel(it.o.s) + " – " + cTimeLabel(it.o.en))}${it.o.e.meet ? " · " + T("видео", "video") : ""}</span><i class="cg-rs" data-rs aria-hidden="true"></i></button>`;
     }).join("");
     const nowLine = cSameDay(d, today) ? `<span class="cg-now" data-top="${(today - ds) / 36e5 * CAL_HOUR_PX}"></span>` : "";
@@ -197,7 +197,7 @@ function calMonthGrid(gs) {
     const more = evs.length > 3 ? `<button type="button" class="cm-more" data-cal-day="${cYmd(d)}">${T("ещё ", "+")}${evs.length - 3}</button>` : "";
     return `<div class="cm-cell${d.getMonth() !== calDate.getMonth() ? " out" : ""}${cSameDay(d, today) ? " today" : ""}" data-cal-cell="${cYmd(d)}">
       <button type="button" class="cm-dn" data-cal-day="${cYmd(d)}">${d.getDate()}</button>
-      ${evs.slice(0, 3).map(o => `<button type="button" class="cm-ev c-${o.e.color || 0}${o.e.allDay ? " ad" : ""}" data-occ="${esc(occKey(o))}">${o.e.allDay ? "" : `<i>${esc(cTimeLabel(o.s))}</i> `}${esc(o.e.title || T("Без названия", "(No title)"))}</button>`).join("")}${calTaskChips(cYmd(d), "cm-ev")}${more}</div>`;
+      ${evs.slice(0, 3).map(o => `<button type="button" class="cm-ev c-${+o.e.color || 0}${o.e.allDay ? " ad" : ""}" data-occ="${esc(occKey(o))}">${o.e.allDay ? "" : `<i>${esc(cTimeLabel(o.s))}</i> `}${esc(o.e.title || T("Без названия", "(No title)"))}</button>`).join("")}${calTaskChips(cYmd(d), "cm-ev")}${more}</div>`;
   }).join("");
   return `<div class="cm"><div class="cm-head">${wds}</div><div class="cm-grid">${cells}</div></div>`;
 }
@@ -216,7 +216,7 @@ function calMiniHtml() {
 }
 function calUpcomingHtml() {
   const now = new Date(), occ = occInRange(now, cAddDays(now, 60)).slice(0, 6);
-  return `<div class="cal-up"><p class="cal-up-h">${T("Ближайшие", "Upcoming")}</p>${occ.length ? occ.map(o => `<button type="button" class="cal-up-i" data-occ="${esc(occKey(o))}"><span class="cal-dot c-${o.e.color || 0}"></span><span><b>${esc(o.e.title || T("Без названия", "(No title)"))}</b><small>${esc(o.s.toLocaleDateString(cLoc(), { day: "numeric", month: "short" }) + ", " + (o.e.allDay ? T("весь день", "all day") : cTimeLabel(o.s)))}</small></span></button>`).join("") : `<p class="cal-up-empty">${T("Событий нет", "No events")}</p>`}</div>`;
+  return `<div class="cal-up"><p class="cal-up-h">${T("Ближайшие", "Upcoming")}</p>${occ.length ? occ.map(o => `<button type="button" class="cal-up-i" data-occ="${esc(occKey(o))}"><span class="cal-dot c-${+o.e.color || 0}"></span><span><b>${esc(o.e.title || T("Без названия", "(No title)"))}</b><small>${esc(o.s.toLocaleDateString(cLoc(), { day: "numeric", month: "short" }) + ", " + (o.e.allDay ? T("весь день", "all day") : cTimeLabel(o.s)))}</small></span></button>`).join("") : `<p class="cal-up-empty">${T("Событий нет", "No events")}</p>`}</div>`;
 }
 
 // Позиции событий ставим через CSSOM (CSP запрещает style="" в разметке)
@@ -633,7 +633,7 @@ document.addEventListener("change", e => { const f = e.target.closest && e.targe
 
 // Задачи со сроком — в календаре (в полосе «весь день» и в месяце)
 function calTasks() { const q = ($("search").value || "").trim().toLowerCase(); return tasksList().filter(t => t.due && (!q || (t.title || "").toLowerCase().includes(q))); }
-function calTaskChips(day, cls) { return calTasks().filter(t => t.due === day).map(t => `<div role="button" tabindex="0" class="${cls} cal-task pri-${t.priority || 0}${t.done ? " done" : ""}" data-plan-task="${esc(t.id)}" title="${T("Открыть задачу", "Open task")}"><span class="cal-tchk" data-cal-task="${esc(t.id)}" title="${T("Отметить выполненной", "Mark done")}">${ci("task")}</span><span>${esc(t.title || T("Задача", "Task"))}</span></div>`).join(""); }
+function calTaskChips(day, cls) { return calTasks().filter(t => t.due === day).map(t => `<div role="button" tabindex="0" class="${cls} cal-task pri-${+t.priority || 0}${t.done ? " done" : ""}" data-plan-task="${esc(t.id)}" title="${T("Открыть задачу", "Open task")}"><span class="cal-tchk" data-cal-task="${esc(t.id)}" title="${T("Отметить выполненной", "Mark done")}">${ci("task")}</span><span>${esc(t.title || T("Задача", "Task"))}</span></div>`).join(""); }
 
 
 /* ---------- iOS-приложение: локальные уведомления о событиях ----------
@@ -757,8 +757,8 @@ function calPlanTodayHtml() {
   const done = tasksList().filter(t => t.done && t.due === ymd);
   const pr = ["", "!", "!!", "!!!"];
   const task = x => { const s = x.subs || [], k = s.filter(i => i.done).length;
-    return `<div class="pl-row pl-task pri-${x.priority || 0}${x.done ? " done" : ""}" data-plan-task="${esc(x.id)}"><button type="button" class="pl-chk" data-cal-task="${esc(x.id)}" aria-label="${T("Отметить", "Toggle")}">${x.done ? "✓" : ""}</button><span class="pl-t">${esc(x.title || T("Без названия", "Untitled"))}</span>${s.length ? `<span class="pl-b">${k}/${s.length}</span>` : ""}${x.priority ? `<span class="pl-p">${pr[x.priority]}</span>` : ""}${x.due && x.due < ymd ? `<span class="pl-b warn">${esc(cParse(x.due).toLocaleDateString(cLoc(), { day: "numeric", month: "short" }))}</span>` : ""}</div>`; };
-  const ev = o => `<button type="button" class="pl-row pl-ev" data-occ="${esc(occKey(o))}"><span class="pl-time">${o.e.allDay ? T("весь день", "all day") : esc(cTimeLabel(o.s))}</span><span class="cal-dot c-${o.e.color || 0}"></span><span class="pl-t">${esc(o.e.title || T("Без названия", "Untitled"))}</span></button>`;
+    return `<div class="pl-row pl-task pri-${+x.priority || 0}${x.done ? " done" : ""}" data-plan-task="${esc(x.id)}"><button type="button" class="pl-chk" data-cal-task="${esc(x.id)}" aria-label="${T("Отметить", "Toggle")}">${x.done ? "✓" : ""}</button><span class="pl-t">${esc(x.title || T("Без названия", "Untitled"))}</span>${s.length ? `<span class="pl-b">${k}/${s.length}</span>` : ""}${x.priority ? `<span class="pl-p">${pr[x.priority]}</span>` : ""}${x.due && x.due < ymd ? `<span class="pl-b warn">${esc(cParse(x.due).toLocaleDateString(cLoc(), { day: "numeric", month: "short" }))}</span>` : ""}</div>`; };
+  const ev = o => `<button type="button" class="pl-row pl-ev" data-occ="${esc(occKey(o))}"><span class="pl-time">${o.e.allDay ? T("весь день", "all day") : esc(cTimeLabel(o.s))}</span><span class="cal-dot c-${+o.e.color || 0}"></span><span class="pl-t">${esc(o.e.title || T("Без названия", "Untitled"))}</span></button>`;
   const sec = (h, rows) => rows ? `<div class="pl-sec"><div class="pl-h">${h}</div><div class="pl-card">${rows}</div></div>` : "";
   const body = sec(T("Просрочено", "Overdue"), over.map(task).join("")) + sec(T("Сегодня", "Today"), occ.map(ev).join("") + today.map(task).join("") + done.map(task).join("")) + sec(T("Без срока", "No date"), none.map(task).join(""));
   return `<div class="plan"><div class="pl-qa"><input id="plan-qa" class="field" maxlength="200" autocomplete="off" placeholder="${T("Добавить… «встреча пт 15:00»", "Add… “lunch fri 1pm”")}"><div class="pl-hint"></div></div>${body || `<div class="pl-empty">${T("На сегодня пусто. Добавьте задачу или событие выше.", "Nothing today. Add a task or event above.")}</div>`}</div>`;

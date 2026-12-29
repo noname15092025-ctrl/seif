@@ -54,7 +54,7 @@ const newVaultLimited = req => rateHit("n:" + clientIp(req), 10, 3600000);
 
 // Одноразовые ссылки «Поделиться»: зашифрованная запись лежит здесь, пока её не откроют один раз.
 // Ключ расшифровки остаётся в ссылке после «#» и сюда не попадает. Положить может только владелец сейфа.
-const SHARE_MAX = 200 * 1024, SHARE_TTL_MAX = 7 * 86400;
+const SHARE_MAX = 100 * 1024, SHARE_TTL_MAX = 7 * 86400;
 const shareJson = (o, status) => new Response(JSON.stringify(o), { status: status || 200, headers: { ...CORS, "Content-Type": "application/json", "Cache-Control": "no-store" } });
 async function shareRoute(req, env, url) {
   const sid = (url.searchParams.get("s") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
@@ -68,6 +68,7 @@ async function shareRoute(req, env, url) {
     const id = (url.searchParams.get("id") || "").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 64);
     const auth = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!id || !auth || !(await shareOwnerOk(env, id, await sha256hex(auth)))) return shareJson({ error: "forbidden" }, 403);
+    if (rateHit("s:" + id, 20, 3600000) || rateHit("si:" + clientIp(req), 40, 3600000)) return tooMany();
     const text = await req.text(); if (text.length > SHARE_MAX) return shareJson({ error: "too large" }, 413);
     let body; try { body = JSON.parse(text); } catch { return shareJson({ error: "bad body" }, 400); }
     if (!body || !body.data) return shareJson({ error: "bad body" }, 400);

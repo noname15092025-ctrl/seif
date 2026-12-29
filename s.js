@@ -1,3 +1,5 @@
+// Чужая страница не должна показывать запись внутри себя и подставлять под нажатие кнопку «Открыть»
+if (self !== top) { document.documentElement.textContent = ""; throw new Error("framed"); }
 const $ = id => document.getElementById(id);
 const dec = new TextDecoder(), root = $("root");
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c])); }

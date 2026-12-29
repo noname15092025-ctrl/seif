@@ -1,0 +1,41 @@
+# Проверка безопасности SHUT: при каждом изменении, раз в неделю и вручную (Actions → Security → Run workflow).
+# Красный крестик — есть дыра. Восклицательный знак в отчёте — стоит поправить, но сборку не останавливает.
+# Репозиторий открытый, значит и отчёт видят все: сначала закройте найденное, потом включайте.
+name: Security
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0 # секреты ищем во всей истории
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      - name: Код, шифрование, зависимости
+        run: node --no-warnings security/static.mjs
+      - name: Атаки на сервер (локальная копия)
+        if: ${{ !cancelled() }}
+        run: node --no-warnings security/server.mjs
+      - name: Атаки на сайт в браузере (локальная копия)
+        if: ${{ !cancelled() }}
+        run: |
+          npm i --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund --ignore-scripts playwright@1.63.0
+          node "$RUNNER_TEMP/pw/node_modules/playwright/cli.js" install --with-deps chromium
+          PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" node --no-warnings security/browser.mjs
+      - name: Сверка сайта и APK с кодом
+        if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}
+        run: APKSIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1) node --no-warnings security/live.mjs

@@ -41,6 +41,9 @@
     try { const r = await fetch(window.shutD1.url() + "/mail/info", { cache: "no-store", referrerPolicy: "no-referrer" }); on = r.ok && !!(await r.json()).on; } catch { on = false; }
     onAt = Date.now(); return on;
   }
+  const MEET = /^(meet\.google\.com|([a-z0-9-]+\.)?zoom\.us|teams\.(microsoft|live)\.com|telemost\.yandex\.ru|telemost\.360\.yandex\.ru|meet\.jit\.si|([a-z0-9-]+\.)?webex\.com|whereby\.com|facetime\.apple\.com|([a-z0-9-]+\.)?ktalk\.ru|jazz\.sber\.ru|salutejazz\.ru)$/; // тот же список, что на сервере: чужие ссылки в письмо не попадут
+  const meetOk = u => { try { const x = new URL(u); return x.protocol === "https:" && !x.port && MEET.test(x.hostname) && !/redirect/i.test(x.pathname); } catch { return false; } };
+  let fresh = false; // сейфу меньше суток: сервер ещё не отправляет от него письма
   async function send(x, j) {
     const [S, E] = evBounds(x), f = d => cFmt(d, !!x.allDay), v = invOf(x), occ = j.day ? cParse(x.allDay ? j.day : j.day + "T" + cHm(S)) : null;
     const s = occ || S, e = occ ? new Date(occ.getTime() + (E - S)) : E;
@@ -48,6 +51,7 @@
       repeat: occ ? "" : x.repeat || "", every: +x.every || 1, until: x.until || "", ex: occ ? [] : x.ex || [], location: x.location || "", meet: x.meet || "", name: (store.get() || {}).name || "", lang };
     let r; try { r = await window.shutD1.api("/mail", "POST", body); }
     catch (err) { if (!/403/.test(err.message)) throw err; await window.shutD1.seed(); r = await window.shutD1.api("/mail", "POST", body); } // сервер ещё не знает этот сейф
+    if (r.wait) fresh = true;
     return r.res || {};
   }
 
@@ -61,7 +65,7 @@
     const ov = document.createElement("div"); ov.className = "cal-pop-ov";
     ov.innerHTML = `<div class="cal-pop inv-pop" role="dialog" aria-modal="true"><h3>${kinds.length > 1 ? T("Сообщить гостям?", "Tell the guests?") : tt(kinds[0])}</h3>
       <div class="muted inv-l">${list.map(j => `<p>${kinds.length > 1 || j.day ? `<b>${T(...LINE[j.kind])}${j.day ? " " + cParse(j.day).toLocaleDateString(lang === "en" ? "en-GB" : "ru-RU", { day: "numeric", month: "long" }) : ""}:</b> ` : ""}${esc(j.to.join(", "))}</p>`).join("")}</div>
-      <p class="inv-n">${T("Гости получат название, время, место и ссылку, а также ваше имя", "Guests will get the title, time, place and link, and your name")}${name ? " (" + esc(name) + ")" : ""}. ${T("Письмо не шифруется. Заметка не отправляется.", "The email is not encrypted. The note is not sent.")}</p>
+      <p class="inv-n">${T("Гости получат название, время, место и ссылку, а также ваше имя", "Guests will get the title, time, place and link, and your name")}${name ? " (" + esc(name) + ")" : ""}. ${T("Письмо не шифруется. Заметка не отправляется.", "The email is not encrypted. The note is not sent.")}${list.some(j => { const m = (find(j.id) || {}).meet; return m && !meetOk(m); }) ? " " + T("Ссылку на этот сервис звонков мы в письмо не добавляем: пришлите её гостям сами.", "We do not add links to this call service to the email: send it to the guests yourself.") : ""}</p>
       <p class="inv-e" role="alert"></p>
       <div class="inv-b"><button type="button" class="cp-save" data-inv-send>${T("Отправить", "Send")}</button><button type="button" class="ghost" data-inv-skip>${T("Не отправлять", "Don't send")}</button></div></div>`;
     document.body.appendChild(ov);
@@ -87,7 +91,7 @@
       if (touched) await persist();
       if (limit || fail) {
         B.forEach(b => { b.disabled = false; }); B[0].textContent = T("Повторить", "Try again");
-        E.textContent = (ok ? T("Отправлено: ", "Sent: ") + ok + ". " : "") + (fail ? navigator.onLine ? T("Не удалось отправить: ", "Not sent: ") + fail + ". " : T("Нет интернета. ", "No internet. ") : "") + (limit ? T("Лимит писем на сегодня закончился, попробуйте завтра.", "Today's email limit is reached, try tomorrow.") : "");
+        E.textContent = (ok ? T("Отправлено: ", "Sent: ") + ok + ". " : "") + (fail ? navigator.onLine ? T("Не удалось отправить: ", "Not sent: ") + fail + ". " : T("Нет интернета. ", "No internet. ") : "") + (limit ? fresh ? T("Сейф создан недавно. Письма гостям заработают через сутки: так мы защищаемся от рассылок.", "This vault is new. Guest emails start working after 24 hours: this protects against spam.") : T("Лимит писем на сегодня закончился, попробуйте завтра.", "Today's email limit is reached, try tomorrow.") : "");
         return;
       }
       close(); toast(stop && !ok ? T("Гость отказался от таких писем", "The guest opted out of these emails") : T("Писем отправлено: ", "Emails sent: ") + ok + (stop ? T(", отказались: ", ", opted out: ") + stop : ""));
