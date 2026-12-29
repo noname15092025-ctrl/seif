@@ -83,7 +83,7 @@ await check("Ссылка «Поделиться» с javascript: не стан�
   await p.goto(S + "s.html#" + h); await p.waitForSelector(".card"); const n = await p.evaluate(() => document.querySelectorAll('.pwn,a[href^="javascript"]').length + (window.pwn ? 1 : 0)); await c.close(); return n === 0 || "проникло: " + n;
 });
 await check("Угадываемые мастер-пароли не принимаются", async () => {
-  const c = await fresh(), p = await vault(c, []); const r = await p.evaluate(l => l.filter(x => !checkNewPassword(x, x)), ["Alexander1990", "Minsk2026Minsk", "Password2026!", "ivanov.ivan.1985", "Samsung12345", "qwertyuiop12", "Privet12345!", "sergey19900512"]); await c.close(); return !r.length || "приняты: " + r.join(", ");
+  const c = await fresh(), p = await vault(c, []); const r = await p.evaluate(l => l.filter(x => !checkNewPassword(x, x)), ["Alexander1990", "Minsk2026Minsk", "Password2026!", "ivanov.ivan.1985", "Samsung12345", "qwertyuiop12", "Privet12345!", "sergey19900512", "Qazwsxedc123!", "Barsik12122012!", "Zhenya1987Gomel!", "Kovalenko1991!", "Novikova_1988!", "Tatyana375291234567", "Shut2026Vault!", "Correct1Horse", "KOVALENKO1991!!", "Барсик12122012!"]); await c.close(); return !r.length || "приняты: " + r.join(", ");
 }, "warn");
 await check("Пароли из генератора и случайные фразы считаются надёжными", async () => {
   const c = await fresh(), p = await vault(c, []); const r = await p.evaluate(() => { const bad = []; for (let i = 0; i < 300; i++) { const o = [{ mode: "words", len: 24 }, { mode: "chars", len: 16, up: 1, low: 1, dig: 1, sym: 1 }][i % 2], g = genPassword(o); if (checkNewPassword(g, g)) bad.push(g); } const t = performance.now(); strength(genPassword({ mode: "chars", len: 600, up: 1, low: 1, dig: 1 })); strength("a1".repeat(400)); return [bad, performance.now() - t]; }); await c.close();
@@ -98,6 +98,21 @@ await check("Скопированный пароль стирается из б�
   await p.bringToFront(); await p.evaluate(s => copySecret(s), SECRET); await q.bringToFront(); const was = await q.evaluate(() => navigator.clipboard.readText()); await q.waitForTimeout(31500);
   await p.bringToFront(); await p.waitForTimeout(1500); const left = await p.evaluate(() => navigator.clipboard.readText()); await c.close();
   return was !== SECRET ? "проверка не смогла скопировать пароль" : left !== SECRET || "через 30 секунд и после возврата пароль всё ещё в буфере, хотя сайт обещает его стереть";
+});
+await check("Буфер: стирается при первом нажатии, если браузер требует действия человека, а чужой текст не трогается", async () => {
+  const c = await fresh(), p = await vault(c, []); // подменяем буфер правилами Firefox и Safari: запись только внутри нажатия
+  const r = await p.evaluate(async S => {
+    let buf = "", act = true, state = "denied"; const wait = () => new Promise(r => setTimeout(r, 100));
+    Object.defineProperty(navigator, "clipboard", { value: { writeText: async t => { if (!act) throw new DOMException("", "NotAllowedError"); buf = t; }, readText: async () => buf } });
+    navigator.permissions.query = async () => ({ state });
+    const tap = async (type, o) => { act = true; dispatchEvent(new (type === "keydown" ? KeyboardEvent : PointerEvent)(type, o)); await wait(); act = false; };
+    const out = {};
+    await copySecret(S); act = false; await clipClear(); dispatchEvent(new Event("focus")); await wait(); out.before = buf === S;
+    await tap("keydown", { key: "c", ctrlKey: true }); out.ctrl = buf === S; await tap("pointerup"); out.tap = buf === "";
+    act = true; await copySecret(S); document.dispatchEvent(new Event("copy")); buf = "моё"; await tap("pointerup"); out.own = buf === "моё";
+    act = true; state = "granted"; await copySecret(S); buf = "из другой программы"; await clipClear(); out.other = buf === "из другой программы" && !clipDue;
+    act = true; await copySecret(S); await clipClear(); out.same = buf === ""; return out;
+  }, SECRET); await c.close(); return Object.values(r).every(Boolean) || JSON.stringify(r);
 });
 await check("Другой сайт на том же адресе не может добраться до сейфа", async () => {
   // На GitHub Pages все репозитории владельца живут на одном адресе: /seif/ и, например, /translator/
