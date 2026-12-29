@@ -34,7 +34,6 @@ jobs:
         if: ${{ !cancelled() }}
         run: |
           npm i --prefix "$RUNNER_TEMP/pw" --no-audit --no-fund --ignore-scripts playwright@1.63.0
-          node "$RUNNER_TEMP/pw/node_modules/playwright/cli.js" install --with-deps chromium
           PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright/index.mjs" node --no-warnings security/browser.mjs
       - name: Сверка сайта и APK с кодом
         if: ${{ !cancelled() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' }}

@@ -15,7 +15,7 @@ const srv = createServer(async (q, r) => {
 }).listen(0);
 await new Promise(r => srv.once("listening", r));
 const O = "http://localhost:" + srv.address().port, S = O + "/seif/";
-const browser = await chromium.launch({ channel: process.env.CI ? undefined : "chrome", args: ["--no-sandbox"] });
+const browser = await chromium.launch({ channel: "chrome", args: ["--no-sandbox"] });
 const fresh = async () => { const c = await browser.newContext({ serviceWorkers: "block" }); await c.route(u => u.origin !== O, r => r.abort()); return c; };
 const PW = "correct-Horse-battery-77-staple", SECRET = "S3CRET-canary-9f1c";
 async function vault(c, list) {
