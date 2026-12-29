@@ -83,6 +83,25 @@ await check("Перенос строки в письме не добавляет
 await check("Сейфы нельзя создавать сотнями с одного адреса", async () => {
   const { go } = await start(); let n = 0; const dn = Date.now; let now = dn(); Date.now = () => now; try { for (let i = 0; i < 60; i++) { now += 7 * 60000; if ((await put(go, user())).status === 200) n++; } } finally { Date.now = dn; } return n <= 20 || "создано " + n;
 });
+await check("Лимиты не обойти сменой адреса внутри своей сети IPv6, а соседние сети не страдают", async () => {
+  for (const f of ["sync-worker-d1.js", "sync-worker.js", "sync-worker-r2.js"]) {
+    const w = await worker(f), m = new Map(), kv = { get: async k => m.get(k) ?? null, put: async (k, v) => { m.set(k, v); } };
+    const env = f === "sync-worker-d1.js" ? { DB: d1() } : f === "sync-worker.js" ? { VAULT: { ...kv, get: async (k, o) => m.has(k) ? (o ? JSON.parse(m.get(k)) : m.get(k)) : null } } : { BUCKET: { ...kv, get: async k => m.has(k) ? { text: async () => m.get(k) } : null } };
+    const add = ip => { const u = user(); return w.fetch(new Request(W + "/v?id=" + u.id, { method: "PUT", headers: { "CF-Connecting-IP": ip, Authorization: "Bearer " + u.auth }, body: JSON.stringify({ v: 1, vault: box }) }), env).then(r => r.status); };
+    let n = 0; for (let i = 1; i <= 25; i++) if (await add(i % 2 ? "2001:db8:1:1::" + i.toString(16) : "2001:0db8:1:1:0:0:0:" + i.toString(16)) === 200) n++;
+    if (n !== 10) return f + ": создано " + n; const other = await add("2001:db8:1:2::1"); if (other !== 200) return f + ": соседняя сеть получила " + other;
+  }
+});
+await check("Чужая ссылка не переключает подключённый Telegram-чат на другой сейф", async () => {
+  const f0 = globalThis.fetch; globalThis.fetch = async () => new Response("{}"); try {
+    const { go } = await start({ TG_SECRET: "S", TG_TOKEN: "t" }), a = user(), z = user(), key = Buffer.alloc(32).toString("base64"); await put(go, a); await put(go, z);
+    const tg = text => go("POST", "/tg", { body: { message: { chat: { id: 7 }, text } }, headers: { "X-Telegram-Bot-Api-Secret-Token": "S" } });
+    const link = (u, code) => go("PUT", "/tg/link?id=" + u.id, { auth: u.auth, body: { code, key } }), box = async u => (await (await go("GET", "/tg/inbox?id=" + u.id, { auth: u.auth })).json()).items.length;
+    await link(a, "a".repeat(20)); await tg("/start " + "a".repeat(20)); await link(z, "z".repeat(20)); await tg("/start " + "z".repeat(20)); await tg("молоко");
+    if (await box(a) !== 1 || await box(z) !== 0) return "список ушёл в чужой сейф";
+    await tg("/stop"); await tg("/start " + "z".repeat(20)); await tg("хлеб"); return await box(z) === 1 || "после /stop сменить сейф нельзя";
+  } finally { globalThis.fetch = f0; }
+});
 await check("Удаление сейфа стирает и его отметки; сетевые адреса открыто не хранятся", async () => {
   const { go, env } = await start(), a = user(); await put(go, a, 1, "203.0.113.77"); await go("DELETE", "/v?id=" + a.id, { auth: a.auth }); const t = JSON.stringify(env.DB.db.prepare("SELECT * FROM vaults").all()); return !t.includes(a.id) && !t.includes("203.0.113") || "остались следы";
 });
