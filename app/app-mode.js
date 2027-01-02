@@ -758,6 +758,9 @@ document.addEventListener("click", e => {
     const pr = pane.getBoundingClientRect();
     p.style.cssText += `;position:absolute!important;left:${pr.left - r.left}px!important;top:${pr.top - r.top}px!important;width:${pr.width}px!important;height:${pr.height}px!important;margin:0!important`;
     g.appendChild(p); v.after(g); ghost = g; gp = p;
+    // в снимке листать нечего, и закрепление не работает: ставим верхние карточки туда же, где они на экране
+    const q = "#list .wl-stack > .wl-card, #list.nstack > .tile", A = [...pane.querySelectorAll(q)], B = [...p.querySelectorAll(q)], z = pr.height / pane.offsetHeight || 1;
+    A.map((c, i) => c.getBoundingClientRect().top - B[i].getBoundingClientRect().top).forEach((d, i) => { if (Math.abs(d) > .5) B[i].style.translate = `0 ${d / z}px`; });
   };
   const start = () => { // сосед появляется сразу, в начале движения
     const i = ORDER.indexOf(typeof view !== "undefined" ? view : "home"), j = i + dir;

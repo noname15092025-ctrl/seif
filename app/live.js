@@ -18,15 +18,13 @@
   // Колесо двери за карточками (телефон): спиц шесть, пол-оборота возвращают его в тот же вид
   const wheel = back => go(document.querySelector(".ios-art .ia-door .wheel"), { rotate: ["0deg", back ? "-180deg" : "180deg"] }, { duration: 1100, easing: "cubic-bezier(.6,0,.2,1)", fill: "none" });
 
-  // Раздел или вкладка сменились: карточки раздаются снизу по очереди
+  // Раздел или вкладка сменились: карточки поднимаются на место по очереди
   const deal = () => {
     const seen = $$(CARDS).map(c => [c, c.getBoundingClientRect()]).filter(([, r]) => r.height && r.top < innerHeight).slice(0, 10);
     seen.forEach(([c, r], i) => {
-      if (app) go(c, { translate: [`0 ${Math.round((innerHeight - r.top) / zoom($("list")))}px`, "0 0"], rotate: [(i % 2 ? 5 : -5) + "deg", "0deg"] }, { duration: 560, delay: i * 50 });
+      if (app) go(c, { translate: ["0 40px", "0 0"] }, { duration: 340, delay: i * 22 });
       else go(c, { opacity: [0, 1], translate: ["0 26px", "0 0"], scale: [.97, 1] }, { duration: 420, delay: i * 40 });
-      glint(c, 380 + i * 70);
     });
-    if (app) wheel();
   };
 
   // Выбрали или закрыли карточку (телефон): она летит со своего места на новое, остальные расступаются
@@ -50,47 +48,26 @@
     wheel(!opened);
   };
 
-  // Листание стопки (телефон): карточки расходятся гармошкой и пружинят, верхние складываются друг под друга.
-  // x — растяжение пружины, pull — палец тянет, vel — скорость. Цикл живёт, только пока есть движение.
-  let x = 0, vel = 0, pull = 0, top0 = null, box0 = null, running = false, prev = 0;
-  const STEP = 70, PIN = 96, lim = (v, a, b) => Math.max(a, Math.min(b, v));
-  // У списка в приложении есть масштаб (zoom): размеры на экране и в стилях отличаются в z раз
-  const zoom = el => el && el.offsetHeight ? el.getBoundingClientRect().height / el.offsetHeight : 1;
-  const pile = () => {
-    const box = document.querySelector("#list .wl:not(.has-sel) > .wl-stack") || document.querySelector("#list.nstack");
-    const all = box && !box.querySelector(".wl-sel") ? [...box.children] : [], cards = all.filter(c => c.matches(".wl-card, .tile[data-id]"));
-    return cards.length > 1 ? { box, all, cards } : null;
+  // Стопка (телефон): наверху карточки держит сам браузер (position: sticky в css/motion.css), поэтому листание не ждёт скрипта.
+  // Здесь только прячем карточки, давно закрытые верхней: иначе телефон рисует десятки невидимых слоёв. Запас в 12 карточек (целый экран) — на резкий рывок назад.
+  const zoom = el => el && el.offsetHeight ? el.getBoundingClientRect().height / el.offsetHeight : 1; // у приложения есть масштаб (zoom)
+  let pile = null, hid = 0;
+  const thin = () => {
+    if (!pile || !pile.box.isConnected) return;
+    const n = Math.max(0, Math.min(pile.cards.length, Math.floor((pile.pin - pile.box.getBoundingClientRect().top - pile.pad) / pile.step) - 12));
+    for (; hid < n; hid++) pile.cards[hid].style.visibility = "hidden";
+    while (hid > n) pile.cards[--hid].style.visibility = "";
   };
-  const place = () => {
-    const p = pile(); if (!p) { top0 = box0 = null; return; }
-    const z = zoom(p.box), y0 = p.box.getBoundingClientRect().top / z, y = p.all.map(c => y0 + c.offsetTop - p.box.offsetTop); // места без сдвигов
-    const lastY = y[p.cards.length - 1], pin = Math.min(PIN, lastY);
-    if (box0 === p.box && top0 !== null) vel += lim(top0 - y0, -60, 60) * .16;
-    top0 = y0; box0 = p.box;
-    p.all.forEach((c, i) => {
-      if (y[i] > innerHeight / z + 300) { if (c.style.translate) c.style.translate = c.style.scale = ""; return; }
-      const card = i < p.cards.length, held = card ? Math.max(0, pin - y[i]) : 0, deep = Math.min(4, held / STEP);
-      const s = held ? held - deep * 7 : x * lim((Math.min(y[i], lastY) - Math.max(pin, y[0])) / STEP, 0, 9);
-      c.style.translate = Math.abs(s) > .2 ? `0 ${s.toFixed(1)}px` : ""; c.style.scale = deep > .01 ? (1 - deep * .035).toFixed(4) : "";
-    });
-    const b = document.querySelector(".ios-art .ia-door .bolts"); if (b) b.style.rotate = ((y[0] - x * 6) * -.12).toFixed(2) + "deg"; // дверь на фоне поворачивается вместе с листанием
+  const stack = () => {
+    pile = null; hid = 0;
+    const box = document.querySelector("#list .wl:not(.has-sel) > .wl-stack") || document.querySelector("#list.nstack:not(:has(.wl-sel))"); if (!box) return;
+    const cards = [...box.children].filter(c => c.matches(".wl-card, .tile[data-id]")); if (cards.length < 16) return;
+    const z = zoom(box), a = getComputedStyle(cards[0]), b = getComputedStyle(cards[1]);
+    pile = { box, cards, step: (cards[0].offsetHeight + parseFloat(a.marginBottom) + parseFloat(b.marginTop)) * z, pin: parseFloat(a.top) * z, pad: parseFloat(getComputedStyle(box).paddingTop) * z };
+    if (!(pile.step > 10 && pile.pin >= 0)) { pile = null; return; }
+    thin();
   };
-  const tick = t => {
-    const dt = Math.min(2, (t - prev) / 16.7) || 1; prev = t;
-    vel += (pull - x) * .09 * dt; vel *= Math.pow(.82, dt); x = lim(x + vel * dt, -22, 30);
-    place();
-    if (Math.abs(vel) > .03 || Math.abs(pull - x) > .1) requestAnimationFrame(tick);
-    else { x = pull; vel = 0; running = false; place(); vel = 0; }
-  };
-  const kick = () => { if (!running && !mq.matches && pile()) { running = true; prev = performance.now(); requestAnimationFrame(tick); } };
-  if (app) {
-    let y1 = null;
-    addEventListener("scroll", kick, { passive: true });
-    document.addEventListener("touchstart", e => { y1 = e.touches.length === 1 && e.target.closest("#list") ? e.touches[0].clientY : null; }, { passive: true });
-    document.addEventListener("touchmove", e => { if (y1 === null) return; const d = e.touches[0].clientY - y1; pull = 26 * Math.tanh(d / 260); kick(); }, { passive: true });
-    for (const n of ["touchend", "touchcancel"]) document.addEventListener(n, () => { y1 = null; pull = 0; kick(); }, { passive: true });
-    addEventListener("wheel", e => { if (document.scrollingElement.scrollHeight <= innerHeight + 2 && e.target.closest("#list")) { vel -= lim(e.deltaY, -60, 60) * .05; kick(); } }, { passive: true }); // мышь, когда листать нечего
-  }
+  if (app) addEventListener("scroll", thin, { passive: true });
 
   const key = () => [view, view === "notes" ? notesViewMode : filter + listMode].join();
   let was = null, sel = null;
@@ -100,7 +77,7 @@
     if (app && cards && !mq.matches && wlSel !== sel) spots(sel).forEach((c, id) => from.set(id, c.getBoundingClientRect()));
     const out = base.apply(this, a);
     const k = key();
-    if (app && cards && !mq.matches) { top0 = null; place(); }
+    if (app) stack();
     if (!mq.matches && !$("v-vault").classList.contains("hidden")) {
       if (k !== was) { if (cards && !document.querySelector(".swp-ghost")) deal(); } // при листании пальцем экран уже едет сам
       else if (from.size && wlSel !== sel) fly(from, !!wlSel);

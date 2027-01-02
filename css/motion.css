@@ -98,3 +98,15 @@ html.is-ios:root body #v-vault#v-vault #list#list.nstack>.tile:not(.tile-new) { 
 html.is-ios:root body #v-vault#v-vault #list#list.nstack>.tile.tile-new { background: rgba(255,255,255,.03) !important; box-shadow: none !important; }
 html.is-ios:root body #v-vault#v-vault #list#list.nstack>.tile .tile-n { font-size: 17px !important; line-height: 1.55 !important; }
 html.is-ios:root body #v-vault#v-vault #list#list.nstack>.tile .tile-u { color: #A4ABB5 !important; line-height: 1.3 !important; }
+
+/* ---------- Телефон: стопка карточек. Верхние держит сам браузер (sticky) — он двигает их вместе с пальцем, без опозданий скрипта ---------- */
+html.is-ios:root body #v-vault:is(.ws-vault,.ws-notes) .list-pane { overflow: clip visible !important; }
+html.is-ios:root body #v-vault#v-vault #list .wl:not(.has-sel) > .wl-stack > .wl-card, html.is-ios:root body #v-vault#v-vault #list#list.nstack:not(:has(.wl-sel)) > .tile:not(.tile-new) { position: sticky; top: 84px; }
+html.is-ios:root body #v-vault#v-vault #list .wl-stack .wl-card .wl-n { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Дверь за карточками почти не видна, а крутилась всегда и отнимала силы у листания */
+html.is-ios:root body #v-vault.ws-vault .ios-art .ia-door :is(.ring,.bolts,.sheen,.wheel) { animation-play-state: paused; }
+/* Переход между разделами сразу показывает верх страницы: плавный доезд спорил с пальцем */
+html.is-ios:root { scroll-behavior: auto !important; }
+/* Размытие под карточками пересчитывалось каждый кадр, хотя фон за ними почти чёрный. Остаётся только у нижней панели и круглых кнопок */
+html.is-ios:root body #v-vault#v-vault .list-pane :is(.g2-card,.g2-tile,.field,.cal-nav,.cal-segs):not(#_) { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.is-ios:root body #v-vault#v-vault.ws-home .list-pane :is(.g2-card,.g2-tile,.field):not(#_):not(#_) { background: rgba(17,18,21,.94) !important; }
