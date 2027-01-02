@@ -970,7 +970,7 @@ document.addEventListener("click", e => {
     widget() {
       const fail = () => toast(T("Не удалось обновить виджет", "Could not update the widget"));
       const how = T("удерживайте пустое место на главном экране, нажмите «Изменить», затем «Добавить виджет» и выберите SHUT", "hold an empty spot on the Home Screen, tap Edit, then Add Widget, and choose SHUT");
-      const off = () => !widgetInfo.widget ? note(T("В этой установке SHUT виджета нет. Поставьте файл SHUT-widget.ipa поверх приложения и не включайте в программе установки удаление расширений (Remove app extensions).", "This copy of SHUT has no widget. Install SHUT-widget.ipa over the app and keep app extensions when installing.")) + note(widgetInfo.why)
+      const off = () => !widgetInfo.widget ? note(T("В этой установке SHUT виджета нет. Поставьте свежий файл SHUT.ipa поверх приложения и не включайте в программе установки удаление расширений (Remove app extensions).", "This copy of SHUT has no widget. Install the latest SHUT.ipa over the app and keep app extensions when installing.")) + note(widgetInfo.why)
         : note(T("Сначала добавьте виджет на экран: " + how + ". Потом вернитесь сюда: здесь появится выбор дел и заметок.", "First add the widget: " + how + ". Then come back here to choose plans and notes."))
           + box(item("again", T("Проверить ещё раз", "Check again")))
           + note(T("Виджет уже на экране, а выбора нет? Значит, подпись приложения не разрешает передавать ему данные. Кнопки в виджете работают и так.", "Widget already added but nothing to choose? Then this app signature does not allow sharing data with it. The widget buttons still work.")) + note(T("Код для поддержки: ", "Support code: ") + esc(widgetInfo.why));
