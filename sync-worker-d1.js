@@ -31,7 +31,15 @@ function rateHit(key, limit, windowMs) {
   if (RL.size > 20000) for (const [k, v] of RL) { if (now - v.t > 3600000) RL.delete(k); } // уборка старых счётчиков
   return r.n > limit;
 }
-const clientIp = req => req.headers.get("CF-Connecting-IP") || "unknown";
+// IPv6 считаем по сети /64: провайдер выдаёт её одному абоненту целиком, иначе лимиты обходятся сменой адреса
+const clientIp = req => {
+  const ip = req.headers.get("CF-Connecting-IP") || "unknown";
+  if (!ip.includes(":")) return ip;
+  if (ip.includes(".")) return ip.slice(ip.lastIndexOf(":") + 1); // IPv4 внутри IPv6
+  const [h, t] = ip.split("::"), a = h ? h.split(":") : [], b = t ? t.split(":") : [];
+  if (t !== undefined) while (a.length + b.length < 8) a.push("0");
+  return a.concat(b).slice(0, 4).map(x => parseInt(x, 16).toString(16)).join(":") + "::/64";
+};
 const tooMany = () => new Response(JSON.stringify({ error: "rate" }), { status: 429, headers: { ...CORS, "Content-Type": "application/json", "Retry-After": "60" } });
 const tooBig = () => new Response(JSON.stringify({ error: "too large", max: MAX_VAULT }), { status: 413, headers: { ...CORS, "Content-Type": "application/json" } });
 function guard(req) {
@@ -137,6 +145,13 @@ async function tgWebhook(req, env) {
   if (/^\/id(?:@\w+)?$/.test(text)) { await tgSend(env, chat, "Номер этого чата: " + chat); return new Response("ok"); }
   const st = text.match(/^\/start(?:@\w+)?\s+([A-Za-z0-9_-]{16,64})$/);
   if (st) {
+    // Чат уже подключён к другому сейфу: молча не переключаем, иначе по чужой ссылке списки начали бы уходить чужому человеку
+    const was = await env.DB.prepare("SELECT vault FROM vaults WHERE id=? AND a='tgchat'").bind("c~" + chat).first();
+    const next = was && await env.DB.prepare("SELECT v, vault FROM vaults WHERE id=? AND a='tglink'").bind("l~" + st[1]).first();
+    if (next && next.v >= Date.now() && JSON.parse(next.vault).box !== JSON.parse(was.vault).box) {
+      await tgSend(env, chat, "Этот чат уже подключён к другому сейфу SHUT, поэтому ничего не изменилось.\n\nЕсли вы сами хотите сменить сейф: отправьте /stop и откройте ссылку ещё раз. Если ссылку прислал кто-то другой, не делайте этого: ваши списки попадут к нему.");
+      return new Response("ok");
+    }
     const l = await env.DB.prepare("DELETE FROM vaults WHERE id=? AND a='tglink' RETURNING v, vault").bind("l~" + st[1]).first();
     if (!l || l.v < Date.now()) { await tgSend(env, chat, "Ссылка устарела. Откройте в SHUT «Telegram-бот» и нажмите «Подключить» ещё раз."); return new Response("ok"); }
     const { box, key } = JSON.parse(l.vault);

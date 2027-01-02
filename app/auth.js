@@ -7,17 +7,27 @@ const COMMON = ("password passw0rd parol qwerty qwertyuiop qwert asdfgh asdf zxc
   "moscow moskva minsk piter kiev kyiv russia rossia belarus ukraine london paris berlin gomel brest grodno vitebsk mogilev kazan sochi samara omsk " +
   "пароль йцукен йцуке фыва ячсм привет любовь солнце мама папа семья секрет спартак зенит москва минск россия беларусь украина питер киев гомель брест гродно витебск могилев " +
   "александр алексей андрей антон артем борис даниил денис дмитрий дима евгений егор иван игорь илья кирилл максим михаил никита николай олег павел роман сергей виктор владимир влад юрий анна анастасия настя дарья диана екатерина катя елена ирина юлия кристина ксения марина мария наталья наташа оксана ольга полина светлана татьяна таня валентина виктория иванов петров сидоров смирнов кузнецов").split(" ").sort((a, b) => b.length - a.length);
-const KEYROWS = ["01234567890", "abcdefghijklmnopqrstuvwxyz", "qwertyuiop", "asdfghjkl", "zxcvbnm", "1q2w3e4r5t6y", "1qaz2wsx3edc", "йцукенгшщзхъ", "фывапролджэ", "ячсмитьбю"].flatMap(r => [r, [...r].reverse().join("")]);
+const KEYROWS = ["01234567890", "abcdefghijklmnopqrstuvwxyz", "qwertyuiop", "asdfghjkl", "zxcvbnm", "1q2w3e4r5t6y", "1qaz2wsx3edc", "qazwsxedcrfvtgb", "йцукенгшщзхъ", "фывапролджэ", "ячсмитьбю"].flatMap(r => [r, [...r].reverse().join("")]);
+const DATE = /(?:19|20)\d\d[.\-/]?(?:0[1-9]|1[0-2])[.\-/]?(?:[0-2]\d|3[01])|(?:[0-2]\d|3[01])[.\-/]?(?:0[1-9]|1[0-2])[.\-/]?(?:19|20)\d\d/g, YEAR = /19[3-9]\d|20[0-4]\d/g;
 /* Оценка снизу: подбирают не по одной букве, а словами, именами, датами и рядами клавиш. Такой кусок стоит столько, сколько вариантов в списке у взломщика. */
 function guessBits(pw, per) {
   let s = pw.toLowerCase().replace(/[@$]/g, c => c === "@" ? "a" : "s"), bits = 0;
   const cut = (re, n) => { s = s.replace(re, () => { bits += n; return "\u0000"; }); };
   for (let m; (m = /([^\u0000]{4,}).*?\1/.exec(s));) { const i = s.indexOf(m[1], m.index + m[1].length); s = s.slice(0, i) + "\u0000" + s.slice(i + m[1].length); bits += 2; } // повтор куска
-  cut(/(?:19|20)\d\d[.\-/]?(?:0[1-9]|1[0-2])[.\-/]?(?:[0-2]\d|3[01])|(?:[0-2]\d|3[01])[.\-/]?(?:0[1-9]|1[0-2])[.\-/]?(?:19|20)\d\d/g, 15); // дата
+  cut(DATE, 15); // дата
   for (const w of COMMON) while (s.includes(w)) { s = s.replace(w, "\u0000"); bits += 10; }
-  cut(/19[3-9]\d|20[0-4]\d/g, 7); // год
+  cut(YEAR, 7); // год
   for (const r of KEYROWS) for (let n = r.length; n >= 4; n--) for (let i = 0; i + n <= r.length; i++) { const p = r.slice(i, i + n); while (s.includes(p)) { s = s.replace(p, "\u0000"); bits += 7; } }
   cut(/(.)\1{2,}/g, 8); // одинаковые знаки подряд
+  return bits + s.replace(/\u0000/g, "").length * per;
+}
+/* Вторая оценка: любое слово, даже которого нет в списке (фамилия, кличка), взломщик берёт из словаря целиком, а цифры перебирает как цифры. */
+function wordBits(pw, per) {
+  let s = pw.replace(/[@$]/g, c => c === "@" ? "a" : "s"), bits = 0;
+  const cut = (re, f) => { s = s.replace(re, m => { bits += f(m.length); return "\u0000"; }); };
+  cut(DATE, () => 15); cut(YEAR, () => 7);
+  cut(/[A-ZА-ЯЁ]{4,}|[A-ZА-ЯЁ]?[a-zа-яё]+/g, n => n >= 4 && n <= 12 ? Math.min(16, n * per) : n * per);
+  cut(/\d+/g, n => n * Math.log2(10));
   return bits + s.replace(/\u0000/g, "").length * per;
 }
 function strength(pw) {
@@ -25,7 +35,8 @@ function strength(pw) {
   let pool = 0;
   if (/[a-z]/.test(pw)) pool += 26; if (/[A-Z]/.test(pw)) pool += 26; if (/[0-9]/.test(pw)) pool += 10;
   if (/[а-яё]/.test(pw)) pool += 33; if (/[А-ЯЁ]/.test(pw)) pool += 33; if (/[^a-zA-Z0-9а-яёА-ЯЁ]/.test(pw)) pool += 33;
-  let bits = guessBits(pw, Math.log2(Math.max(pool, 2)));
+  const per = Math.log2(Math.max(pool, 2));
+  let bits = Math.min(guessBits(pw, per), wordBits(pw, per));
   if (new Set(pw).size < pw.length / 3) bits -= 15;
   const score = bits < 40 ? 1 : bits < 60 ? 2 : bits < 80 ? 3 : 4;
   const label = [, T("Слабый", "Weak"), T("Средний", "Fair"), T("Хороший", "Good"), T("Отличный", "Strong")][score];

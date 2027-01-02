@@ -332,19 +332,32 @@ async function copySecret(text) {
     // плашка с таймером над карточкой
     $("detail-view").querySelector(".d-head")?.after(box);
     box.classList.remove("hidden"); tm.classList.remove("run"); void tm.getBoundingClientRect(); tm.classList.add("run");
-  } else toast(T("Скопировано. Сотрём через 30 с или когда вернётесь сюда", "Copied. Cleared in 30 s or when you come back here"));
+  } else toast(T("Скопировано. Сотрём через 30 с или при первом нажатии здесь после возврата", "Copied. Cleared in 30 s, or on your first tap here when you come back"));
   clearTimeout(copySecret.t);
-  clipDue = false;
+  clipDue = false; copySecret.h = await clipHash(text);
+  clearTimeout(copySecret.t);
   copySecret.t = setTimeout(() => { clipClear(); box.classList.add("hidden"); tm.classList.remove("run"); }, 30000);
 }
 // Браузер не даёт менять буфер, пока человек в другой вкладке или программе. Тогда стираем сразу, как он вернётся.
 let clipDue = false;
 async function clipClear() {
   clipDue = true;
+  if (await clipForeign()) { clipDue = false; return; }
   try { await navigator.clipboard.writeText(""); clipDue = false; } catch {}
 }
+// Человек успел скопировать что-то своё? Проверяем, только если читать буфер уже разрешено: сами разрешение не спрашиваем.
+async function clipForeign() {
+  try {
+    if ((await navigator.permissions.query({ name: "clipboard-read" })).state !== "granted") return false;
+    return await clipHash(await navigator.clipboard.readText()) !== copySecret.h;
+  } catch { return false; }
+}
+const clipHash = async s => b64(await C.digest("SHA-256", enc.encode(s))); // сам пароль в памяти не держим
 addEventListener("focus", () => { if (clipDue) clipClear(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden && clipDue) clipClear(); });
+// Firefox и Safari меняют буфер только сразу после действия человека, поэтому стираем ещё и при первом нажатии. Ctrl/Cmd пропускаем: это может быть «Копировать».
+for (const t of ["pointerup", "keydown"]) addEventListener(t, e => { if (clipDue && !e.ctrlKey && !e.metaKey) clipClear(); }, true);
+for (const t of ["copy", "cut"]) document.addEventListener(t, () => { clipDue = false; clearTimeout(copySecret.t); }); // в буфере уже другое
 async function markUsed(x) { x.used = Date.now(); await persist(); }
 $("detail-view").onclick = async e => {
   const btn = e.target.closest("[data-act]"); if (!btn) return;

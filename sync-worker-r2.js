@@ -29,7 +29,15 @@ function rateHit(key, limit, windowMs) {
   if (RL.size > 20000) for (const [k, v] of RL) { if (now - v.t > 3600000) RL.delete(k); } // уборка старых счётчиков
   return r.n > limit;
 }
-const clientIp = req => req.headers.get("CF-Connecting-IP") || "unknown";
+// IPv6 считаем по сети /64: провайдер выдаёт её одному абоненту целиком, иначе лимиты обходятся сменой адреса
+const clientIp = req => {
+  const ip = req.headers.get("CF-Connecting-IP") || "unknown";
+  if (!ip.includes(":")) return ip;
+  if (ip.includes(".")) return ip.slice(ip.lastIndexOf(":") + 1); // IPv4 внутри IPv6
+  const [h, t] = ip.split("::"), a = h ? h.split(":") : [], b = t ? t.split(":") : [];
+  if (t !== undefined) while (a.length + b.length < 8) a.push("0");
+  return a.concat(b).slice(0, 4).map(x => parseInt(x, 16).toString(16)).join(":") + "::/64";
+};
 const tooMany = () => new Response(JSON.stringify({ error: "rate" }), { status: 429, headers: { ...CORS, "Content-Type": "application/json", "Retry-After": "60" } });
 const tooBig = () => new Response(JSON.stringify({ error: "too large", max: MAX_VAULT }), { status: 413, headers: { ...CORS, "Content-Type": "application/json" } });
 function guard(req) {
