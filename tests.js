@@ -148,17 +148,17 @@
 
   /* ---------- QR-код ---------- */
   section("QR-код подключения устройства");
-  const qrDecodeAt = async (text, px) => {
+  const qrDecodeAt = async (text, px, tilt) => {
     const svg = qrSvg(text, px).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ');
     const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
     const img = new Image(); img.src = url; await img.decode();
     const cv = document.createElement("canvas"); cv.width = 640; cv.height = 640; const c = cv.getContext("2d");
-    c.fillStyle = "#fff"; c.fillRect(0, 0, 640, 640); c.drawImage(img, 20, 20, px, px); URL.revokeObjectURL(url);
+    c.fillStyle = "#fff"; c.fillRect(0, 0, 640, 640); c.translate(320, 320); c.rotate(tilt); c.drawImage(img, -px / 2, -px / 2, px, px); URL.revokeObjectURL(url);
     try { const h = new Map(); h.set(ZXing.DecodeHintType.POSSIBLE_FORMATS, [ZXing.BarcodeFormat.QR_CODE]); const rd = new ZXing.MultiFormatReader(); rd.setHints(h);
       return rd.decode(new ZXing.BinaryBitmap(new ZXing.HybridBinarizer(new ZXing.HTMLCanvasElementLuminanceSource(cv)))).getText(); } catch (e) { return "ERR " + e; }
   };
-  // ZXing не читает около 7% исправных кодов одного размера; камера видит код по-разному, поэтому и здесь пробуем несколько размеров
-  const qrDecode = async text => { let r; for (const px of [600, 560, 520, 480, 441, 392, 343, 300]) if ((r = await qrDecodeAt(text, px)) === text) break; return r; };
+  // ZXing не читает около 7% исправных кодов одного размера; камера видит код по-разному, поэтому и здесь пробуем размеры и наклоны
+  const qrDecode = async text => { let r; for (const [px, tilt] of [[600, 0], [520, .05], [480, -.08], [560, .03], [440, .12], [500, -.04], [460, .07], [400, -.11], [530, .09], [420, -.02], [490, .14], [510, -.13]]) if ((r = await qrDecodeAt(text, px, tilt)) === text) break; return r; };
   for (const t of ["SHUT", "Привет, мир!", "SHUT1:" + "A".repeat(102), "x".repeat(60), "SHUT1:" + btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(76)))).replace(/=+$/, "")])
     eq("QR распознаётся (" + t.length + " симв., версия " + qrEncode(t).version + ")", await qrDecode(t), t);
   ok("Слишком длинные данные — понятная ошибка", (() => { try { qrEncode("x".repeat(500)); return false; } catch (e) { return /длинные/.test(e.message); } })());
